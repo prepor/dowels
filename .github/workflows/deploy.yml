@@ -1,0 +1,106 @@
+name: Build and deploy dowels.prepor.dev
+
+# Every push to main, every pull request and every manual run: build the website into dist/ (Node only, from the lock
+# file) and check that folder. Only a push to main, or a manual run on main, deploys dist/ to Cloudflare Pages (direct
+# upload, as the maintainer's other sites do). Pull requests are built and checked, never deployed, and never see the
+# secrets: only the deploy job names them, and it runs nothing from the repository.
+#
+# The Pages project (prepor-dev-dowels), its custom domain (dowels.prepor.dev) and its DNS record are made once by
+# hand, not here. No step prints an API response, an account or zone id, or anything derived from a secret.
+#
+# What runs here needs neither FreeCAD nor the maintainer's Mac. The timed check scripts (generator/*.sh,
+# web/check.sh) stay local gates: their 30 s limits are tuned for that machine and most need FreeCAD or Chrome. The
+# names scan here reads only the built files: it does NOT cover what the generator page makes in a browser (the kit
+# zip, STL and STEP files and their names). That is the `names` check of generator/page.sh, a local gate before a push.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# one run at a time on a branch; a newer pull request run replaces an older one, a run on main is never cut short
+concurrency:
+  group: dowels-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # the dependencies live outside the working tree (generator/deps.mjs resolves them from there)
+      - name: Set the dependency folder
+        run: echo "DOWEL_REPLICAD_DEPS=$RUNNER_TEMP/dowel-replicad" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: generator/package-lock.json
+
+      - name: Install the dependencies from the lock file
+        run: |
+          set -eu
+          mkdir -p "$DOWEL_REPLICAD_DEPS"
+          cp generator/package.json generator/package-lock.json "$DOWEL_REPLICAD_DEPS/"
+          npm ci --prefix "$DOWEL_REPLICAD_DEPS" --no-audit --no-fund
+
+      - name: What the repository publishes (no notes, home paths, credentials or big files; links; licence fields)
+        run: node check-public.mjs
+
+      - name: Typecheck
+        run: node generator/typecheck.mjs
+
+      - name: Build the site into dist/
+        run: npm --prefix generator run build:site
+
+      - name: Build it again elsewhere, the same bytes
+        run: |
+          set -eu
+          node --import ./generator/deps.mjs generator/demo/serve.mjs --build-only --out-dir "$RUNNER_TEMP/dist-again"
+          diff -r dist "$RUNNER_TEMP/dist-again"
+          echo "two builds, the same bytes"
+
+      - name: Links and hosts on every page
+        run: node --import ./generator/deps.mjs web/links.mjs --root dist
+
+      - name: Names in the built files (not the downloads, see above)
+        run: node generator/demo/names.mjs --root dist
+
+      - name: Limits, public-site files and tags, headers, source link, third-party notices
+        run: node --import ./generator/deps.mjs generator/demo/sitecheck.mjs static dist
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: dowels-deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist
+          path: dist
+
+      - name: Deploy dist/ to Cloudflare Pages (prepor-dev-dowels, dowels.prepor.dev)
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name prepor-dev-dowels --branch main

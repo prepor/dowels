@@ -1,0 +1,2860 @@
+{
+  "gates": {
+    "files_current": {
+      "status": "PASS",
+      "evidence": {
+        "ring-holder": {
+          "volume": 22787.5,
+          "mass_g": 28.5,
+          "size": [
+            44.9,
+            82.8,
+            37.0
+          ]
+        },
+        "ring-coupon": {
+          "volume": 9495.1,
+          "mass_g": 11.9,
+          "size": [
+            165.7,
+            48.4,
+            8.0
+          ]
+        }
+      },
+      "negatives": [
+        {
+          "variant": "ring 1 mm closer than the saved part",
+          "failed_as_required": true,
+          "message": "ring-holder.step is not the current build"
+        }
+      ]
+    },
+    "ring_holder_preview_record": {
+      "status": "PASS",
+      "evidence": {
+        "file": "hero-ring-holder.png",
+        "bytes": 1071574
+      },
+      "negatives": [
+        {
+          "variant": "stale hero image digest",
+          "failed_as_required": true,
+          "message": "stale hero render digest"
+        }
+      ]
+    },
+    "print_pose_support_free": {
+      "status": "PASS",
+      "evidence": {
+        "ring-holder": {
+          "overhang_mm2": 0.0,
+          "bed_contact_mm2": 468,
+          "max_bed_chamfer_overhang_deg": 45.0,
+          "limit_deg": 45
+        },
+        "ring-coupon": {
+          "overhang_mm2": 0.0,
+          "bed_contact_mm2": 892,
+          "max_bed_chamfer_overhang_deg": 45.0,
+          "limit_deg": 45
+        }
+      },
+      "negatives": [
+        {
+          "variant": "ring starts 1.5 mm above the bed",
+          "failed_as_required": true,
+          "message": "broken: 446.2 mm\u00b2 of overhang outside the bed chamfers and hook-j bridges (lowest at z 1.50)"
+        },
+        {
+          "variant": "44.5-degree underside (must be at least 45)",
+          "failed_as_required": true,
+          "message": "shallow ramp: 25.2 mm\u00b2 of overhang outside the bed chamfers and hook-j bridges (lowest at z 11.05)"
+        }
+      ]
+    },
+    "interface_identical_to_hook_j": {
+      "status": "PASS",
+      "evidence": {
+        "volume": 6330.52,
+        "xor_mm3": 0.0
+      },
+      "negatives": [
+        {
+          "variant": "flank clearance 0.00 instead of -0.05",
+          "failed_as_required": true,
+          "message": "tongue/plate/lock differ from hook-j by 27.455 mm\u00b3"
+        }
+      ]
+    },
+    "ring_bore_throat_spec": {
+      "status": "PASS",
+      "evidence": {
+        "bore_d": 33.395,
+        "preload_per_side": 0.853,
+        "throat": 27.1,
+        "opening_per_side": 4.0,
+        "wrap_deg": 256.8,
+        "mouth": 41.5,
+        "top_face_mm2": 144,
+        "barrel_axis_y": 80.5,
+        "barrel_axis_from_wall": 101.5,
+        "front_from_wall": 120.1,
+        "width": 44.9
+      },
+      "negatives": [
+        {
+          "variant": "3-notch fit -0.20: too loose per Andrey's test",
+          "failed_as_required": true,
+          "message": "preload 0.65 a side < 0.80: too loose per Andrey's coupon test (RING_FIT -0.20 was still too loose)"
+        }
+      ]
+    },
+    "ring_unchanged_30mm_translation": {
+      "status": "PASS",
+      "evidence": {
+        "reference": {
+          "commit": "5b5641e",
+          "cut_y": 58.11,
+          "axis_y": 80.5,
+          "axis_from_wall": 101.5,
+          "volume_mm3": 9619.880411693428,
+          "area_mm2": 8133.564919509605,
+          "bbox": [
+            -22.464222803641125,
+            22.464222803641153,
+            58.11,
+            99.07224848378313,
+            -14.0,
+            23.0
+          ],
+          "bore_d": 33.4,
+          "throat": 27.1
+        },
+        "measured_volume_mm3": 9619.88040182081,
+        "measured_area_mm2": 8133.564917859112,
+        "measured_bbox": [
+          -22.464222803641437,
+          22.464222803641437,
+          58.11,
+          99.0722484837818,
+          -14.000000000262023,
+          23.000000000002476
+        ],
+        "measured_bore_d": 33.394707554089095
+      },
+      "negatives": [
+        {
+          "variant": "29 mm extension instead of 30",
+          "failed_as_required": true,
+          "message": "barrel axis must stay at y=80.5 (the requested 30 mm move)"
+        },
+        {
+          "variant": "ring tip wall 2.1 instead of frozen 2.0 mm",
+          "failed_as_required": true,
+          "message": "ring volume drift from 5b5641e: 9883.837536"
+        }
+      ]
+    },
+    "coupon_slices": {
+      "status": "PASS",
+      "evidence": {
+        "1": {
+          "fit": 0.2,
+          "bore_d": 34.595,
+          "throat": 28.3,
+          "preload_per_side": 0.252,
+          "opening_per_side": 3.4
+        },
+        "2": {
+          "fit": 0.0,
+          "bore_d": 34.195,
+          "throat": 27.9,
+          "preload_per_side": 0.452,
+          "opening_per_side": 3.6
+        },
+        "3": {
+          "fit": -0.2,
+          "bore_d": 33.795,
+          "throat": 27.5,
+          "preload_per_side": 0.653,
+          "opening_per_side": 3.8
+        }
+      },
+      "negatives": [
+        {
+          "variant": "notch marks swapped",
+          "failed_as_required": true,
+          "message": "slice 1: bore \u00d834.60, throat 28.30 is not fit -0.20"
+        }
+      ]
+    },
+    "snap_strain": {
+      "status": "PASS",
+      "evidence": {
+        "worst_snap": "tight_mu0.5_e0.5",
+        "snap_pct": 1.463,
+        "at_deg": 71.3,
+        "worst_hold": "tight_mu0.5_e0.0",
+        "hold_pct": 0.484,
+        "limits_pct": [
+          1.5,
+          0.5
+        ],
+        "limit_status": "screening limit, not proven: needs test"
+      },
+      "negatives": [
+        {
+          "variant": "throat 5 mm narrower than this part",
+          "failed_as_required": true,
+          "message": "snap strain 1.94 % > 1.5 % screening limit (tight_mu0.5_e0.5)"
+        },
+        {
+          "variant": "RING_FIT -0.5 printed to CAD",
+          "failed_as_required": true,
+          "message": "snap strain 1.51 % > 1.5 % screening limit (tight_mu0.5_e0.5)"
+        }
+      ]
+    },
+    "snap_entry_full_catch_range": {
+      "status": "PASS",
+      "evidence": {
+        "mouth": 41.53,
+        "catch": 3.21,
+        "k_hand": 4.0,
+        "limit_status": "screening limit, not proven: needs test",
+        "worst": {
+          "case": "tight",
+          "offset": 3.27,
+          "eps_pct": 1.444,
+          "push": 78.7,
+          "pull": 82.1
+        },
+        "rows": [
+          {
+            "case": "nominal",
+            "offset": 1.09,
+            "eps_pct": 1.2,
+            "push": 38.7,
+            "pull": 40.6,
+            "barrel_x_max": 1.03
+          },
+          {
+            "case": "nominal",
+            "offset": 2.18,
+            "eps_pct": 1.258,
+            "push": 38.9,
+            "pull": 40.8,
+            "barrel_x_max": 2.06
+          },
+          {
+            "case": "nominal",
+            "offset": 3.27,
+            "eps_pct": 1.314,
+            "push": 39.1,
+            "pull": 41.0,
+            "barrel_x_max": 2.76
+          },
+          {
+            "case": "tight",
+            "offset": 1.09,
+            "eps_pct": 1.349,
+            "push": 77.7,
+            "pull": 82.1,
+            "barrel_x_max": 0.98
+          },
+          {
+            "case": "tight",
+            "offset": 2.18,
+            "eps_pct": 1.4,
+            "push": 78.1,
+            "pull": 82.1,
+            "barrel_x_max": 2.16
+          },
+          {
+            "case": "tight",
+            "offset": 3.27,
+            "eps_pct": 1.444,
+            "push": 78.7,
+            "pull": 82.1,
+            "barrel_x_max": 2.85
+          }
+        ]
+      },
+      "negatives": [
+        {
+          "variant": "the old check: rigid hold, 0.5 mm only",
+          "failed_as_required": true,
+          "message": "the entry check covers +-0.50 mm of the +-3.21 mm the lips catch"
+        }
+      ]
+    },
+    "snap_hold_no_wobble": {
+      "status": "PASS",
+      "evidence": {
+        "nominal_mu0.0_e0.0": {
+          "push": 19.6,
+          "pull": 20.8,
+          "eps_pct": 1.089,
+          "eps_comp_pct": 1.006,
+          "at_deg": 69.2,
+          "opening": 3.79,
+          "hug_per_arm": 24.6,
+          "seat_eps_pct": 0.342,
+          "seat_y": 0.738
+        },
+        "nominal_mu0.3_e0.0": {
+          "push": 38.9,
+          "pull": 40.6,
+          "eps_pct": 1.141,
+          "eps_comp_pct": 1.055,
+          "at_deg": 71.0,
+          "opening": 3.79,
+          "hug_per_arm": 24.6,
+          "seat_eps_pct": 0.342,
+          "seat_y": 0.738
+        },
+        "nominal_mu0.5_e0.0": {
+          "push": 55.0,
+          "pull": 57.1,
+          "eps_pct": 1.178,
+          "eps_comp_pct": 1.09,
+          "at_deg": 71.9,
+          "opening": 3.8,
+          "hug_per_arm": 24.6,
+          "seat_eps_pct": 0.342,
+          "seat_y": 0.738
+        },
+        "loose_mu0.0_e0.0": {
+          "push": 13.9,
+          "pull": 14.5,
+          "eps_pct": 1.012,
+          "eps_comp_pct": 0.935,
+          "at_deg": 70.1,
+          "opening": 3.66,
+          "hug_per_arm": 14.7,
+          "seat_eps_pct": 0.257,
+          "seat_y": 0.576
+        },
+        "loose_mu0.3_e0.0": {
+          "push": 27.7,
+          "pull": 28.6,
+          "eps_pct": 1.059,
+          "eps_comp_pct": 0.979,
+          "at_deg": 71.6,
+          "opening": 3.67,
+          "hug_per_arm": 14.7,
+          "seat_eps_pct": 0.257,
+          "seat_y": 0.576
+        },
+        "tight_mu0.5_e0.0": {
+          "push": 78.4,
+          "pull": 82.1,
+          "eps_pct": 1.298,
+          "eps_comp_pct": 1.2,
+          "at_deg": 71.3,
+          "opening": 4.0,
+          "hug_per_arm": 42.2,
+          "seat_eps_pct": 0.484,
+          "seat_y": 1.003
+        },
+        "tight_mu0.5_e0.5": {
+          "push": 78.7,
+          "pull": 82.3,
+          "eps_pct": 1.463,
+          "eps_comp_pct": 1.352,
+          "at_deg": 71.3,
+          "opening": 4.49,
+          "hug_per_arm": 42.2,
+          "seat_eps_pct": 0.484,
+          "seat_y": 1.003
+        }
+      },
+      "negatives": [
+        {
+          "variant": "the first print: bore \u00d835.5 / throat 32.9",
+          "failed_as_required": true,
+          "message": "seated hug 0.0 N a side < 2.0 N (loose): it wobbles"
+        },
+        {
+          "variant": "RING_FIT -0.5 printed to CAD",
+          "failed_as_required": true,
+          "message": "push-in 83.5 N > 80.0 N (tight, printed to CAD, mu 0.5, centred 82.9 / rigid 0.5 mm off-centre 83.5)"
+        }
+      ]
+    },
+    "hanging_load": {
+      "status": "PASS",
+      "evidence": {
+        "limits": {
+          "sigma": 17.0,
+          "tau": 6.7,
+          "tau_momentary": 13.5,
+          "bearing": 2.0
+        },
+        "limit_status": "screening limit, not proven: needs test",
+        "W": 49.05,
+        "W_sustained": 24.525,
+        "W_arm": 49.05,
+        "lip_share": 1.0,
+        "y_load": 99.587,
+        "neck_area": 234.507,
+        "neck_sigma": 2.453,
+        "neck_tau": 0.314,
+        "arm_sigma": 2.443,
+        "arm_tau": 10.986,
+        "arm_tau_sustained": 5.493,
+        "head_on_back_only_pushout_N": 23.266,
+        "lock_moment_Nm": 3.728,
+        "hookj_moment_Nm": 1.241,
+        "top_area": 143.834,
+        "bearing_MPa": 1.364
+      },
+      "negatives": [
+        {
+          "variant": "one-lip set-down judged by the old (sustained) limit",
+          "failed_as_required": true,
+          "message": "set-down, all on one lip: arm torsion 11.0 MPa > 6.7 MPa momentary screening limit"
+        }
+      ]
+    },
+    "clamp_load_budget": {
+      "status": "PASS",
+      "evidence": {
+        "acceptance": "2026-10-30: Andrey asked for the 30 mm move; clamp load ~1.5x a 5 kg J hook at rest, to be confirmed by his load test. Bound 2.5 kg hanging to 1.6x at the lock line and 1.1x about the rod; bound the x2 set-down case to 3.1x at either axis. These are load-comparison budgets, not a tested clamp rating.",
+        "limits": {
+          "hang_lock": 1.6,
+          "hang_rod": 1.1,
+          "set_down": 3.1
+        },
+        "moments": {
+          "hang_2kg": {
+            "lock_line_Nm": 1.4911200000000002,
+            "lock_line_versus_j_5kg": 1.2015810276679844,
+            "rod_axis_Nm": 1.87371,
+            "rod_axis_versus_j_5kg": 0.8526785714285714
+          },
+          "hang_2_5kg": {
+            "lock_line_Nm": 1.8639000000000001,
+            "lock_line_versus_j_5kg": 1.5019762845849804,
+            "rod_axis_Nm": 2.3421375,
+            "rod_axis_versus_j_5kg": 1.0658482142857144
+          },
+          "set_down_2_5kg_x2": {
+            "lock_line_Nm": 3.7278000000000002,
+            "lock_line_versus_j_5kg": 3.003952569169961,
+            "rod_axis_Nm": 4.684275,
+            "rod_axis_versus_j_5kg": 2.131696428571429
+          }
+        },
+        "hook_j_5kg_lock_line_Nm": 1.2409649999999999,
+        "hook_j_5kg_rod_axis_Nm": 2.19744
+      },
+      "negatives": [
+        {
+          "variant": "40 mm extension exceeds the clamp-load budget",
+          "failed_as_required": true,
+          "message": "2.5 kg hanging at lock line: 1.700x the 5 kg J hook exceeds the 1.6x budget"
+        }
+      ]
+    },
+    "web_plate_tongue_lock_strength": {
+      "status": "PASS",
+      "evidence": {
+        "cases": {
+          "hang_2kg": {
+            "W": 19.62,
+            "web_bending": 1.0201984856469428,
+            "web_interlayer_shear": 1.2253999839345715,
+            "plate_tongue_z_tension": 5.209288513698549,
+            "plate_tongue_z_compression": 8.20211148835269,
+            "sections": [
+              {
+                "z": -13.5,
+                "tension": 4.602510271422155,
+                "compression": 5.714446773078114
+              },
+              {
+                "z": -11.05,
+                "tension": 4.602510271422155,
+                "compression": 5.714446773078114
+              },
+              {
+                "z": -10.99,
+                "tension": 5.0186707602405045,
+                "compression": 7.592022077005095
+              },
+              {
+                "z": -10.8,
+                "tension": 5.0186707602405045,
+                "compression": 7.592022077005095
+              },
+              {
+                "z": -10.45,
+                "tension": 5.209288513698549,
+                "compression": 8.20211148835269
+              },
+              {
+                "z": -8.21,
+                "tension": 5.209288513698549,
+                "compression": 8.20211148835269
+              },
+              {
+                "z": -8.19,
+                "tension": 4.602510271422155,
+                "compression": 5.714446773078114
+              },
+              {
+                "z": -6.01,
+                "tension": 4.602510271422155,
+                "compression": 5.714446773078114
+              },
+              {
+                "z": -5.99,
+                "tension": 4.569676679647611,
+                "compression": 5.405370286488886
+              },
+              {
+                "z": 0,
+                "tension": 4.569676679647611,
+                "compression": 5.405370286488886
+              },
+              {
+                "z": 20,
+                "tension": 4.569676679647611,
+                "compression": 5.405370286488886
+              }
+            ],
+            "ring_bending": 1.0378410138659409,
+            "ring_interlayer_shear": 4.778587287130222,
+            "lock_nut_roof_bearing": 1.001829059556995,
+            "lock_nut_roof_shear": 0.45165918187800863,
+            "lock_shank_tension": 3.900596421471173
+          },
+          "hang_2_5kg": {
+            "W": 24.525000000000002,
+            "web_bending": 1.2752481070586785,
+            "web_interlayer_shear": 1.5317499799182148,
+            "plate_tongue_z_tension": 6.511610642123188,
+            "plate_tongue_z_compression": 10.252639360440863,
+            "sections": [
+              {
+                "z": -13.5,
+                "tension": 5.753137839277695,
+                "compression": 7.143058466347645
+              },
+              {
+                "z": -11.05,
+                "tension": 5.753137839277695,
+                "compression": 7.143058466347645
+              },
+              {
+                "z": -10.99,
+                "tension": 6.273338450300631,
+                "compression": 9.49002759625637
+              },
+              {
+                "z": -10.8,
+                "tension": 6.273338450300631,
+                "compression": 9.49002759625637
+              },
+              {
+                "z": -10.45,
+                "tension": 6.511610642123188,
+                "compression": 10.252639360440863
+              },
+              {
+                "z": -8.21,
+                "tension": 6.511610642123188,
+                "compression": 10.252639360440863
+              },
+              {
+                "z": -8.19,
+                "tension": 5.753137839277694,
+                "compression": 7.143058466347645
+              },
+              {
+                "z": -6.01,
+                "tension": 5.753137839277695,
+                "compression": 7.143058466347645
+              },
+              {
+                "z": -5.99,
+                "tension": 5.712095849559515,
+                "compression": 6.7567128581111096
+              },
+              {
+                "z": 0,
+                "tension": 5.712095849559515,
+                "compression": 6.7567128581111096
+              },
+              {
+                "z": 20,
+                "tension": 5.712095849559515,
+                "compression": 6.7567128581111096
+              }
+            ],
+            "ring_bending": 1.297301267332426,
+            "ring_interlayer_shear": 5.973234108912779,
+            "lock_nut_roof_bearing": 1.2522863244462437,
+            "lock_nut_roof_shear": 0.5645739773475108,
+            "lock_shank_tension": 4.8757455268389664
+          },
+          "set_down_2_5kg_x2": {
+            "W": 49.050000000000004,
+            "web_bending": 2.550496214117357,
+            "web_interlayer_shear": 3.0634999598364296,
+            "plate_tongue_z_tension": 13.023221284246375,
+            "plate_tongue_z_compression": 20.505278720881726,
+            "sections": [
+              {
+                "z": -13.5,
+                "tension": 11.50627567855539,
+                "compression": 14.28611693269529
+              },
+              {
+                "z": -11.05,
+                "tension": 11.50627567855539,
+                "compression": 14.28611693269529
+              },
+              {
+                "z": -10.99,
+                "tension": 12.546676900601263,
+                "compression": 18.98005519251274
+              },
+              {
+                "z": -10.8,
+                "tension": 12.546676900601263,
+                "compression": 18.98005519251274
+              },
+              {
+                "z": -10.45,
+                "tension": 13.023221284246375,
+                "compression": 20.505278720881726
+              },
+              {
+                "z": -8.21,
+                "tension": 13.023221284246375,
+                "compression": 20.505278720881726
+              },
+              {
+                "z": -8.19,
+                "tension": 11.506275678555388,
+                "compression": 14.28611693269529
+              },
+              {
+                "z": -6.01,
+                "tension": 11.50627567855539,
+                "compression": 14.28611693269529
+              },
+              {
+                "z": -5.99,
+                "tension": 11.42419169911903,
+                "compression": 13.513425716222219
+              },
+              {
+                "z": 0,
+                "tension": 11.42419169911903,
+                "compression": 13.513425716222219
+              },
+              {
+                "z": 20,
+                "tension": 11.42419169911903,
+                "compression": 13.513425716222219
+              }
+            ],
+            "ring_bending": 2.594602534664852,
+            "ring_interlayer_shear": 11.946468217825558,
+            "lock_nut_roof_bearing": 2.5045726488924873,
+            "lock_nut_roof_shear": 1.1291479546950216,
+            "lock_shank_tension": 9.751491053677933
+          }
+        },
+        "sag_mm": {
+          "ring_two_lips": 0.5133280441801695,
+          "web": 0.051392717592188136,
+          "interface_bound": 1.2747283120880515,
+          "two_lips_total": 1.839449073860409,
+          "one_lip_total": 2.628979150822005,
+          "fixed_interface_two_lips": 0.5647207617723577,
+          "E_xy": 1755.0,
+          "E_z": 1566.0,
+          "G_z": 559.2857142857143,
+          "limit_mm": 2.0
+        },
+        "clamp_moments": {
+          "hang_2kg": {
+            "lock_line_Nm": 1.4911200000000002,
+            "lock_line_versus_j_5kg": 1.2015810276679844,
+            "rod_axis_Nm": 1.87371,
+            "rod_axis_versus_j_5kg": 0.8526785714285714
+          },
+          "hang_2_5kg": {
+            "lock_line_Nm": 1.8639000000000001,
+            "lock_line_versus_j_5kg": 1.5019762845849804,
+            "rod_axis_Nm": 2.3421375,
+            "rod_axis_versus_j_5kg": 1.0658482142857144
+          },
+          "set_down_2_5kg_x2": {
+            "lock_line_Nm": 3.7278000000000002,
+            "lock_line_versus_j_5kg": 3.003952569169961,
+            "rod_axis_Nm": 4.684275,
+            "rod_axis_versus_j_5kg": 2.131696428571429
+          }
+        },
+        "hook_j_5kg_Nm": 1.2409649999999999,
+        "hook_j_5kg_rod_axis_Nm": 2.19744,
+        "z_limits": {
+          "sustained": 11.666666666666666,
+          "momentary": 23.333333333333332
+        },
+        "nut_roof_area": 19.584179369558207,
+        "nut_punching_area": 43.43983425382745,
+        "roof_net_area": 169.4085913111881,
+        "slot_net_area": 142.8312567061081,
+        "web": {
+          "area": 221.59548667764628,
+          "cy": 28.109999999999992,
+          "cz": 4.507877167939517,
+          "ix": 25190.334280235576,
+          "iy": 25853.052760633153,
+          "xmin": -3.0000000000000004,
+          "xmax": 3.0000000000000004,
+          "ymin": 28.11,
+          "ymax": 28.110000000000003,
+          "zmin": -14.000000000000009,
+          "zmax": 23.0
+        },
+        "assumptions": "Nominal beam screens, not FEA or a rating. Measure the web and net tongue/plate sections.\n\n    Conservatively carry the complete load/moment across each interface section, ignoring the\n    receiver's distributed support. Cover the nut-slot ramp, bore and uncut section explicitly.\n    The horizontal section stresses include biaxial bending for the ONE-lip case. Its front is\n    in interlayer tension; rear compression is also screened against the Z tensile allowable.\n    The dovetail takes the pitch couple. Gravity seats the tongue; nevertheless charge the lock\n    with the entire vertical load, including nut-roof bearing and punching shear. Bolt preload,\n    receiver flexibility/slip and long-term creep are not modelled.\n\n    Sag uses Castigliano bending + rectangular-section torsion + transverse shear at the ring,\n    and the measured web. Also report an intentionally soft interface bound: the whole 33.5 mm\n    tongue/plate is a vertical cantilever, fixed only at its bottom. Integrate its net sections\n    between every slot/ramp/bore transition. Dovetail support should reduce that component;\n    clamp/rod motion is extra. Nominal CAD sections use the existing solid-beam screening\n    assumption; actual perimeter/infill stiffness and creep need the physical hang test.\n    "
+      },
+      "negatives": [
+        {
+          "variant": "web narrowed from 6 to 2 mm",
+          "failed_as_required": true,
+          "message": "hang_2kg web_interlayer_shear: 9.516 > 6.7 MPa"
+        },
+        {
+          "variant": "rear tongue thinned by 1.5 mm at nut slot",
+          "failed_as_required": true,
+          "message": "hang_2_5kg plate_tongue_z_compression: 14.226 > 11.667 MPa"
+        }
+      ]
+    },
+    "elastic_tip_sag": {
+      "status": "PASS",
+      "evidence": {
+        "ring_two_lips": 0.5133280441801695,
+        "web": 0.051392717592188136,
+        "interface_bound": 1.2747283120880515,
+        "two_lips_total": 1.839449073860409,
+        "one_lip_total": 2.628979150822005,
+        "fixed_interface_two_lips": 0.5647207617723577,
+        "E_xy": 1755.0,
+        "E_z": 1566.0,
+        "G_z": 559.2857142857143,
+        "limit_mm": 2.0,
+        "one_lip_limit_mm": 3.0,
+        "one_lip_limit_basis": "2 kg on one lip: serviceability screen of 3 mm (about 8% of the 37 mm ring height) for asymmetric seating; normal two-lip seating retains its 2 mm limit. Immediate elastic sag only; creep and clamp/rod slip still require the hang test."
+      },
+      "negatives": [
+        {
+          "variant": "80 mm extension: excessive sag",
+          "failed_as_required": true,
+          "message": "2 kg two-lip tip sag 4.297 > 2.000 mm"
+        },
+        {
+          "variant": "40 mm extension; two-lip limit relaxed to isolate one-lip gate",
+          "failed_as_required": true,
+          "message": "2 kg one-lip tip sag 3.085 > 3.000 mm"
+        }
+      ]
+    },
+    "clearance_clamp_cover_rod": {
+      "status": "PASS",
+      "evidence": {
+        "cover_gap": 0.3,
+        "cover_path_steps": 21,
+        "rod_gap": 5.3,
+        "barrel_to_plate": 35.65,
+        "tube_positions": 54
+      },
+      "negatives": [
+        {
+          "variant": "ring 5 mm inside the original cover clearance",
+          "failed_as_required": true,
+          "message": "cover removal blocked at (0, 2.5, 0): 10.16 mm\u00b3"
+        }
+      ]
+    },
+    "default_stl_bytes": {
+      "status": "PASS",
+      "evidence": {
+        "sha256": "0529cff3e03b6ae3c604c3dedaa82d349538175118131e889db3f03562aa8ed4",
+        "bytes": 2320884
+      },
+      "negatives": [
+        {
+          "variant": "a build 0.01 mm a side tighter meshes to other bytes",
+          "failed_as_required": true,
+          "message": "a fresh build meshes to other bytes (4b9e52bbbc9e) than the saved STL",
+          "reason": "^a fresh build meshes to other bytes \\("
+        }
+      ]
+    },
+    "ring_rule_record": {
+      "status": "PASS",
+      "evidence": {
+        "classes": [
+          "standard"
+        ],
+        "range": [
+          23.0,
+          40.0
+        ]
+      },
+      "negatives": [
+        {
+          "variant": "a record offering 22 to 40 mm",
+          "failed_as_required": true,
+          "message": "ring-holder.json records another ring rule: run scripts/ring_holder.py",
+          "reason": "^ring-holder\\.json records another ring rule"
+        }
+      ]
+    },
+    "diameter_23_ring": {
+      "status": "PASS",
+      "evidence": {
+        "design": {
+          "item_diameter": 23.0,
+          "height": 42.454545454545446,
+          "extension": 30.0,
+          "preload": 0.024545454545454537,
+          "delta": 1.418181818181818,
+          "throat_r": 2.118181818181818,
+          "t_root": 2.418181818181818,
+          "t_tip": 1.618181818181818,
+          "taper": [
+            0.5,
+            40.0
+          ],
+          "neck_half": 2.454545454545454,
+          "neck_round": 0.8,
+          "root_round": 1.627272727272727,
+          "lip_len": 5.436363636363636,
+          "lip_angle": 50.0,
+          "cover_travel": 4.0,
+          "neck_clear": 0.3,
+          "top_round": 0.05454545454545454,
+          "bed_chamfer": 0.3363636363636363,
+          "reach": 34.87272727272727
+        },
+        "section": {
+          "item_diameter": 23.0,
+          "rule": {
+            "preload": 0.42455,
+            "delta": 1.81818,
+            "t_root": 2.41818,
+            "t_tip": 1.61818,
+            "throat_r": 2.11818,
+            "root_round": 1.62727,
+            "neck_half": 2.45455,
+            "lip_len": 5.43636,
+            "height": 42.45455,
+            "reach": 34.87273,
+            "top_round": 0.05455,
+            "bed_chamfer": 0.33636
+          },
+          "measured_radii": {
+            "thin wall": 12.69364,
+            "root wall": 13.49364,
+            "throat round": 2.11818,
+            "root fillet": 1.62727
+          }
+        },
+        "spec": {
+          "bore_d": 22.143,
+          "preload_per_side": 0.428,
+          "throat": 19.364,
+          "opening_per_side": 1.818,
+          "wrap_deg": 242.7,
+          "mouth": 29.0,
+          "top_face_mm2": 125,
+          "barrel_axis_y": 62.172727272727265,
+          "barrel_axis_from_wall": 83.17272727272726,
+          "front_from_wall": 94.4,
+          "width": 32.0
+        },
+        "strain": {
+          "worst_snap": "tight_mu0.5_e0.5",
+          "snap_pct": 1.365,
+          "at_deg": 65.2,
+          "worst_hold": "tight_mu0.5_e0.0",
+          "hold_pct": 0.416,
+          "limits_pct": [
+            1.5,
+            0.5
+          ],
+          "limit_status": "screening limit, not proven: needs test"
+        },
+        "hold": {
+          "nominal_mu0.0_e0.0": {
+            "push": 11.3,
+            "pull": 13.5,
+            "eps_pct": 0.819,
+            "eps_comp_pct": 0.744,
+            "at_deg": 61.9,
+            "opening": 1.64,
+            "hug_per_arm": 13.2,
+            "seat_eps_pct": 0.189,
+            "seat_y": 0.242
+          },
+          "nominal_mu0.3_e0.0": {
+            "push": 24.5,
+            "pull": 30.5,
+            "eps_pct": 0.857,
+            "eps_comp_pct": 0.779,
+            "at_deg": 64.3,
+            "opening": 1.64,
+            "hug_per_arm": 13.2,
+            "seat_eps_pct": 0.189,
+            "seat_y": 0.242
+          },
+          "nominal_mu0.5_e0.0": {
+            "push": 34.7,
+            "pull": 44.6,
+            "eps_pct": 0.887,
+            "eps_comp_pct": 0.807,
+            "at_deg": 65.4,
+            "opening": 1.64,
+            "hug_per_arm": 13.2,
+            "seat_eps_pct": 0.189,
+            "seat_y": 0.242
+          },
+          "loose_mu0.0_e0.0": {
+            "push": 7.0,
+            "pull": 8.3,
+            "eps_pct": 0.711,
+            "eps_comp_pct": 0.646,
+            "at_deg": 63.1,
+            "opening": 1.5,
+            "hug_per_arm": 3.3,
+            "seat_eps_pct": 0.061,
+            "seat_y": 0.082
+          },
+          "loose_mu0.3_e0.0": {
+            "push": 15.6,
+            "pull": 18.9,
+            "eps_pct": 0.743,
+            "eps_comp_pct": 0.676,
+            "at_deg": 65.2,
+            "opening": 1.5,
+            "hug_per_arm": 3.3,
+            "seat_eps_pct": 0.061,
+            "seat_y": 0.082
+          },
+          "tight_mu0.5_e0.0": {
+            "push": 56.7,
+            "pull": 73.4,
+            "eps_pct": 1.066,
+            "eps_comp_pct": 0.97,
+            "at_deg": 64.6,
+            "opening": 1.86,
+            "hug_per_arm": 35.7,
+            "seat_eps_pct": 0.416,
+            "seat_y": 0.501
+          },
+          "tight_mu0.5_e0.5": {
+            "push": 57.0,
+            "pull": 74.5,
+            "eps_pct": 1.365,
+            "eps_comp_pct": 1.242,
+            "at_deg": 65.2,
+            "opening": 2.35,
+            "hug_per_arm": 35.7,
+            "seat_eps_pct": 0.416,
+            "seat_y": 0.501
+          }
+        },
+        "live_difference": 0.0,
+        "cover_root": {
+          "ring_radius": 13.493636363636362,
+          "inside_seam": false,
+          "oy_cover": 38.67483710423827
+        }
+      },
+      "negatives": []
+    },
+    "diameter_23_entry": {
+      "status": "PASS",
+      "evidence": {
+        "mouth": 28.96,
+        "catch": 2.98,
+        "k_hand": 4.0,
+        "limit_status": "screening limit, not proven: needs test",
+        "worst": {
+          "case": "tight",
+          "offset": 3.1,
+          "eps_pct": 1.196,
+          "push": 56.2,
+          "pull": 73.6
+        },
+        "rows": [
+          {
+            "case": "nominal",
+            "offset": 1.03,
+            "eps_pct": 0.912,
+            "push": 24.2,
+            "pull": 30.3,
+            "barrel_x_max": 0.97
+          },
+          {
+            "case": "nominal",
+            "offset": 2.07,
+            "eps_pct": 0.967,
+            "push": 24.2,
+            "pull": 30.3,
+            "barrel_x_max": 2.04
+          },
+          {
+            "case": "nominal",
+            "offset": 3.1,
+            "eps_pct": 1.022,
+            "push": 24.6,
+            "pull": 30.3,
+            "barrel_x_max": 2.99
+          },
+          {
+            "case": "tight",
+            "offset": 1.03,
+            "eps_pct": 1.11,
+            "push": 56.2,
+            "pull": 73.5,
+            "barrel_x_max": 1.0
+          },
+          {
+            "case": "tight",
+            "offset": 2.07,
+            "eps_pct": 1.153,
+            "push": 56.1,
+            "pull": 73.5,
+            "barrel_x_max": 1.98
+          },
+          {
+            "case": "tight",
+            "offset": 3.1,
+            "eps_pct": 1.196,
+            "push": 56.2,
+            "pull": 73.6,
+            "barrel_x_max": 2.94
+          }
+        ]
+      },
+      "negatives": []
+    },
+    "diameter_23_loads": {
+      "status": "PASS",
+      "evidence": {
+        "hanging": {
+          "limits": {
+            "sigma": 17.0,
+            "tau": 6.7,
+            "tau_momentary": 13.5,
+            "bearing": 2.0
+          },
+          "limit_status": "screening limit, not proven: needs test",
+          "W": 49.05,
+          "W_sustained": 24.525,
+          "W_arm": 49.05,
+          "lip_share": 1.0,
+          "y_load": 73.687,
+          "neck_area": 223.177,
+          "neck_sigma": 1.434,
+          "neck_tau": 0.33,
+          "arm_sigma": 1.552,
+          "arm_tau": 11.146,
+          "arm_tau_sustained": 5.573,
+          "head_on_back_only_pushout_N": 16.46,
+          "lock_moment_Nm": 2.829,
+          "hookj_moment_Nm": 1.241,
+          "top_area": 125.119,
+          "bearing_MPa": 1.568
+        },
+        "support": {
+          "W": 24.525000000000002,
+          "web_bending": 0.7545355053695775,
+          "web_interlayer_shear": 1.3613583005003695,
+          "plate_tongue_z_tension": 4.290396971083471,
+          "plate_tongue_z_compression": 6.858819295793558,
+          "sections": [
+            {
+              "z": -13.5,
+              "tension": 3.812577244911405,
+              "compression": 4.817001877458055
+            },
+            {
+              "z": -11.05,
+              "tension": 3.8125772449113784,
+              "compression": 4.817001877458022
+            },
+            {
+              "z": -10.99,
+              "tension": 4.136644281086513,
+              "compression": 6.359046198057952
+            },
+            {
+              "z": -10.8,
+              "tension": 4.136644281086513,
+              "compression": 6.359046198057952
+            },
+            {
+              "z": -10.45,
+              "tension": 4.290396971083471,
+              "compression": 6.858819295793558
+            },
+            {
+              "z": -8.21,
+              "tension": 4.290396971083471,
+              "compression": 6.858819295793558
+            },
+            {
+              "z": -8.19,
+              "tension": 3.812577244911379,
+              "compression": 4.817001877458022
+            },
+            {
+              "z": -6.01,
+              "tension": 3.812577244911379,
+              "compression": 4.817001877458022
+            },
+            {
+              "z": -5.99,
+              "tension": 3.79069951531364,
+              "compression": 4.562414024607652
+            },
+            {
+              "z": 0,
+              "tension": 3.7906995153136402,
+              "compression": 4.562414024607652
+            },
+            {
+              "z": 20,
+              "tension": 3.7906995153136407,
+              "compression": 4.562414024607652
+            }
+          ],
+          "ring_bending": 0.7906178439928824,
+          "ring_interlayer_shear": 5.988461189930333,
+          "lock_nut_roof_bearing": 1.2522863244462437,
+          "lock_nut_roof_shear": 0.5645739773475108,
+          "lock_shank_tension": 4.8757455268389664
+        },
+        "sag": {
+          "ring_two_lips": 0.2542540090899336,
+          "web": 0.013988602028326516,
+          "interface_bound": 0.5610168298630148,
+          "two_lips_total": 0.8292594409812749,
+          "one_lip_total": 1.2179357011091863,
+          "fixed_interface_two_lips": 0.26824261111826014,
+          "E_xy": 1755.0,
+          "E_z": 1566.0,
+          "G_z": 559.2857142857143,
+          "limit_mm": 2.0,
+          "one_lip_limit_mm": 3.0,
+          "one_lip_limit_basis": "2 kg on one lip: serviceability screen of 3 mm (about 8% of the 37 mm ring height) for asymmetric seating; normal two-lip seating retains its 2 mm limit. Immediate elastic sag only; creep and clamp/rod slip still require the hang test."
+        },
+        "clamp": {
+          "hang_2kg": {
+            "lock_line_Nm": 1.131538909090909,
+            "lock_line_versus_j_5kg": 0.9118217750628816,
+            "rod_axis_Nm": 1.5141289090909087,
+            "rod_axis_versus_j_5kg": 0.6890422077922076
+          },
+          "hang_2_5kg": {
+            "lock_line_Nm": 1.4144236363636362,
+            "lock_line_versus_j_5kg": 1.1397772188286022,
+            "rod_axis_Nm": 1.892661136363636,
+            "rod_axis_versus_j_5kg": 0.8613027597402596
+          },
+          "set_down_2_5kg_x2": {
+            "lock_line_Nm": 2.8288472727272724,
+            "lock_line_versus_j_5kg": 2.2795544376572043,
+            "rod_axis_Nm": 3.785322272727272,
+            "rod_axis_versus_j_5kg": 1.7226055194805192
+          }
+        },
+        "clearances": {
+          "cover_gap": 0.3,
+          "cover_path_steps": 21,
+          "rod_gap": 5.3,
+          "barrel_to_plate": 23.37,
+          "tube_positions": 54
+        },
+        "interface": {
+          "volume": 6330.52,
+          "xor_mm3": 0.0
+        },
+        "print": {
+          "ring-holder \u00d823": {
+            "overhang_mm2": 0.0,
+            "bed_contact_mm2": 324,
+            "max_bed_chamfer_overhang_deg": 45.0,
+            "limit_deg": 45
+          }
+        },
+        "mass_g": 19.9
+      },
+      "negatives": []
+    },
+    "diameter_23.1_ring": {
+      "status": "PASS",
+      "evidence": {
+        "design": {
+          "item_diameter": 23.1,
+          "height": 42.409090909090914,
+          "extension": 30.0,
+          "preload": 0.028090909090909166,
+          "delta": 1.436363636363637,
+          "throat_r": 2.1213636363636366,
+          "t_root": 2.4263636363636367,
+          "t_tip": 1.6213636363636366,
+          "taper": [
+            0.5,
+            40.0
+          ],
+          "neck_half": 2.4590909090909094,
+          "neck_round": 0.8,
+          "root_round": 1.6345454545454547,
+          "lip_len": 5.457727272727274,
+          "lip_angle": 50.0,
+          "cover_travel": 4.0,
+          "neck_clear": 0.3,
+          "top_round": 0.05909090909090917,
+          "bed_chamfer": 0.33772727272727276,
+          "reach": 35.02545454545455
+        },
+        "section": {
+          "item_diameter": 23.1,
+          "rule": {
+            "preload": 0.42809,
+            "delta": 1.83636,
+            "t_root": 2.42636,
+            "t_tip": 1.62136,
+            "throat_r": 2.12136,
+            "root_round": 1.63455,
+            "neck_half": 2.45909,
+            "lip_len": 5.45773,
+            "height": 42.40909,
+            "reach": 35.02545,
+            "top_round": 0.05909,
+            "bed_chamfer": 0.33773
+          },
+          "measured_radii": {
+            "thin wall": 12.74327,
+            "root wall": 13.54827,
+            "throat round": 2.12136,
+            "root fillet": 1.63455
+          }
+        },
+        "spec": {
+          "bore_d": 22.236,
+          "preload_per_side": 0.432,
+          "throat": 19.427,
+          "opening_per_side": 1.836,
+          "wrap_deg": 243.1,
+          "mouth": 29.1,
+          "top_face_mm2": 128,
+          "barrel_axis_y": 62.32545454545455,
+          "barrel_axis_from_wall": 83.32545454545455,
+          "front_from_wall": 94.7,
+          "width": 32.1
+        },
+        "strain": {
+          "worst_snap": "tight_mu0.5_e0.5",
+          "snap_pct": 1.385,
+          "at_deg": 64.9,
+          "worst_hold": "tight_mu0.5_e0.0",
+          "hold_pct": 0.428,
+          "limits_pct": [
+            1.5,
+            0.5
+          ],
+          "limit_status": "screening limit, not proven: needs test"
+        },
+        "hold": {
+          "nominal_mu0.0_e0.0": {
+            "push": 11.6,
+            "pull": 13.8,
+            "eps_pct": 0.837,
+            "eps_comp_pct": 0.76,
+            "at_deg": 62.0,
+            "opening": 1.66,
+            "hug_per_arm": 13.6,
+            "seat_eps_pct": 0.196,
+            "seat_y": 0.249
+          },
+          "nominal_mu0.3_e0.0": {
+            "push": 25.2,
+            "pull": 31.0,
+            "eps_pct": 0.874,
+            "eps_comp_pct": 0.795,
+            "at_deg": 64.3,
+            "opening": 1.66,
+            "hug_per_arm": 13.6,
+            "seat_eps_pct": 0.196,
+            "seat_y": 0.249
+          },
+          "nominal_mu0.5_e0.0": {
+            "push": 35.7,
+            "pull": 45.2,
+            "eps_pct": 0.903,
+            "eps_comp_pct": 0.822,
+            "at_deg": 65.8,
+            "opening": 1.66,
+            "hug_per_arm": 13.6,
+            "seat_eps_pct": 0.196,
+            "seat_y": 0.249
+          },
+          "loose_mu0.0_e0.0": {
+            "push": 7.2,
+            "pull": 8.4,
+            "eps_pct": 0.726,
+            "eps_comp_pct": 0.66,
+            "at_deg": 63.4,
+            "opening": 1.52,
+            "hug_per_arm": 3.5,
+            "seat_eps_pct": 0.065,
+            "seat_y": 0.087
+          },
+          "loose_mu0.3_e0.0": {
+            "push": 16.0,
+            "pull": 19.3,
+            "eps_pct": 0.758,
+            "eps_comp_pct": 0.69,
+            "at_deg": 65.2,
+            "opening": 1.52,
+            "hug_per_arm": 3.5,
+            "seat_eps_pct": 0.065,
+            "seat_y": 0.087
+          },
+          "tight_mu0.5_e0.0": {
+            "push": 58.3,
+            "pull": 74.5,
+            "eps_pct": 1.085,
+            "eps_comp_pct": 0.987,
+            "at_deg": 64.9,
+            "opening": 1.88,
+            "hug_per_arm": 36.6,
+            "seat_eps_pct": 0.428,
+            "seat_y": 0.512
+          },
+          "tight_mu0.5_e0.5": {
+            "push": 58.6,
+            "pull": 75.3,
+            "eps_pct": 1.385,
+            "eps_comp_pct": 1.261,
+            "at_deg": 64.9,
+            "opening": 2.37,
+            "hug_per_arm": 36.6,
+            "seat_eps_pct": 0.428,
+            "seat_y": 0.512
+          }
+        },
+        "live_difference": 0.0,
+        "cover_root": {
+          "ring_radius": 13.548272727272728,
+          "inside_seam": false,
+          "oy_cover": 38.77433568235746
+        }
+      },
+      "negatives": []
+    },
+    "diameter_23.1_entry": {
+      "status": "PASS",
+      "evidence": {
+        "mouth": 29.06,
+        "catch": 2.98,
+        "k_hand": 4.0,
+        "limit_status": "screening limit, not proven: needs test",
+        "worst": {
+          "case": "tight",
+          "offset": 3.1,
+          "eps_pct": 1.216,
+          "push": 58.2,
+          "pull": 74.7
+        },
+        "rows": [
+          {
+            "case": "nominal",
+            "offset": 1.03,
+            "eps_pct": 0.929,
+            "push": 25.1,
+            "pull": 30.6,
+            "barrel_x_max": 0.92
+          },
+          {
+            "case": "nominal",
+            "offset": 2.07,
+            "eps_pct": 0.984,
+            "push": 25.2,
+            "pull": 30.8,
+            "barrel_x_max": 1.99
+          },
+          {
+            "case": "nominal",
+            "offset": 3.1,
+            "eps_pct": 1.038,
+            "push": 25.1,
+            "pull": 30.9,
+            "barrel_x_max": 2.93
+          },
+          {
+            "case": "tight",
+            "offset": 1.03,
+            "eps_pct": 1.128,
+            "push": 58.0,
+            "pull": 74.5,
+            "barrel_x_max": 0.96
+          },
+          {
+            "case": "tight",
+            "offset": 2.07,
+            "eps_pct": 1.172,
+            "push": 58.1,
+            "pull": 74.6,
+            "barrel_x_max": 1.92
+          },
+          {
+            "case": "tight",
+            "offset": 3.1,
+            "eps_pct": 1.216,
+            "push": 58.2,
+            "pull": 74.7,
+            "barrel_x_max": 3.07
+          }
+        ]
+      },
+      "negatives": []
+    },
+    "diameter_23.1_loads": {
+      "status": "PASS",
+      "evidence": {
+        "hanging": {
+          "limits": {
+            "sigma": 17.0,
+            "tau": 6.7,
+            "tau_momentary": 13.5,
+            "bearing": 2.0
+          },
+          "limit_status": "screening limit, not proven: needs test",
+          "W": 49.05,
+          "W_sustained": 24.525,
+          "W_arm": 49.05,
+          "lip_share": 1.0,
+          "y_load": 73.898,
+          "neck_area": 223.322,
+          "neck_sigma": 1.441,
+          "neck_tau": 0.329,
+          "arm_sigma": 1.558,
+          "arm_tau": 11.147,
+          "arm_tau_sustained": 5.573,
+          "head_on_back_only_pushout_N": 16.509,
+          "lock_moment_Nm": 2.836,
+          "hookj_moment_Nm": 1.241,
+          "top_area": 127.51,
+          "bearing_MPa": 1.539
+        },
+        "support": {
+          "W": 24.525000000000002,
+          "web_bending": 0.7582477693088627,
+          "web_interlayer_shear": 1.362512717390624,
+          "plate_tongue_z_tension": 4.3084820099446635,
+          "plate_tongue_z_compression": 6.886522130867066,
+          "sections": [
+            {
+              "z": -13.5,
+              "tension": 3.828368022660613,
+              "compression": 4.835970381873553
+            },
+            {
+              "z": -11.05,
+              "tension": 3.8283680226605874,
+              "compression": 4.835970381873521
+            },
+            {
+              "z": -10.99,
+              "tension": 4.154037996259881,
+              "compression": 6.384598790959706
+            },
+            {
+              "z": -10.8,
+              "tension": 4.154037996259881,
+              "compression": 6.384598790959706
+            },
+            {
+              "z": -10.45,
+              "tension": 4.3084820099446635,
+              "compression": 6.886522130867066
+            },
+            {
+              "z": -8.21,
+              "tension": 4.3084820099446635,
+              "compression": 6.886522130867066
+            },
+            {
+              "z": -8.19,
+              "tension": 3.8283680226605874,
+              "compression": 4.83597038187352
+            },
+            {
+              "z": -6.01,
+              "tension": 3.8283680226605874,
+              "compression": 4.83597038187352
+            },
+            {
+              "z": -5.99,
+              "tension": 3.8063336076914505,
+              "compression": 4.580304658097969
+            },
+            {
+              "z": 0,
+              "tension": 3.8063336076914505,
+              "compression": 4.58030465809797
+            },
+            {
+              "z": 20,
+              "tension": 3.806333607691451,
+              "compression": 4.58030465809797
+            }
+          ],
+          "ring_bending": 0.7938242293346207,
+          "ring_interlayer_shear": 5.988774478714606,
+          "lock_nut_roof_bearing": 1.2522863244462437,
+          "lock_nut_roof_shear": 0.5645739773475108,
+          "lock_shank_tension": 4.8757455268389664
+        },
+        "sag": {
+          "ring_two_lips": 0.2480765346399899,
+          "web": 0.014059781560918612,
+          "interface_bound": 0.5656806203964586,
+          "two_lips_total": 0.8278169365973671,
+          "one_lip_total": 1.2100710109154402,
+          "fixed_interface_two_lips": 0.26213631620090855,
+          "E_xy": 1755.0,
+          "E_z": 1566.0,
+          "G_z": 559.2857142857143,
+          "limit_mm": 2.0,
+          "one_lip_limit_mm": 3.0,
+          "one_lip_limit_basis": "2 kg on one lip: serviceability screen of 3 mm (about 8% of the 37 mm ring height) for asymmetric seating; normal two-lip seating retains its 2 mm limit. Immediate elastic sag only; creep and clamp/rod slip still require the hang test."
+        },
+        "clamp": {
+          "hang_2kg": {
+            "lock_line_Nm": 1.1345354181818184,
+            "lock_line_versus_j_5kg": 0.9142364355012579,
+            "rod_axis_Nm": 1.5171254181818183,
+            "rod_axis_versus_j_5kg": 0.6904058441558442
+          },
+          "hang_2_5kg": {
+            "lock_line_Nm": 1.418169272727273,
+            "lock_line_versus_j_5kg": 1.1427955443765723,
+            "rod_axis_Nm": 1.8964067727272729,
+            "rod_axis_versus_j_5kg": 0.8630073051948053
+          },
+          "set_down_2_5kg_x2": {
+            "lock_line_Nm": 2.836338545454546,
+            "lock_line_versus_j_5kg": 2.2855910887531445,
+            "rod_axis_Nm": 3.7928135454545457,
+            "rod_axis_versus_j_5kg": 1.7260146103896106
+          }
+        },
+        "clearances": {
+          "cover_gap": 0.3,
+          "cover_path_steps": 21,
+          "rod_gap": 5.3,
+          "barrel_to_plate": 23.48,
+          "tube_positions": 54
+        },
+        "interface": {
+          "volume": 6330.52,
+          "xor_mm3": 0.0
+        },
+        "print": {
+          "ring-holder \u00d823.1": {
+            "overhang_mm2": 0.0,
+            "bed_contact_mm2": 325,
+            "max_bed_chamfer_overhang_deg": 45.0,
+            "limit_deg": 45
+          }
+        },
+        "mass_g": 20.0
+      },
+      "negatives": []
+    },
+    "diameter_25_ring": {
+      "status": "PASS",
+      "evidence": {
+        "design": {
+          "item_diameter": 25.0,
+          "height": 41.54545454545455,
+          "extension": 30.0,
+          "preload": 0.09545454545454546,
+          "delta": 1.7818181818181817,
+          "throat_r": 2.290909090909091,
+          "t_root": 2.5818181818181816,
+          "t_tip": 1.6818181818181817,
+          "taper": [
+            0.5,
+            40.0
+          ],
+          "neck_half": 2.545454545454545,
+          "neck_round": 0.8,
+          "root_round": 1.7727272727272727,
+          "lip_len": 5.863636363636364,
+          "lip_angle": 50.0,
+          "cover_travel": 4.0,
+          "neck_clear": 0.3,
+          "top_round": 0.14545454545454545,
+          "bed_chamfer": 0.36363636363636365,
+          "reach": 37.92727272727272
+        },
+        "section": {
+          "item_diameter": 25.0,
+          "rule": {
+            "preload": 0.49545,
+            "delta": 2.18182,
+            "t_root": 2.58182,
+            "t_tip": 1.68182,
+            "throat_r": 2.29091,
+            "root_round": 1.77273,
+            "neck_half": 2.54545,
+            "lip_len": 5.86364,
+            "height": 41.54545,
+            "reach": 37.92727,
+            "top_round": 0.14545,
+            "bed_chamfer": 0.36364
+          },
+          "measured_radii": {
+            "thin wall": 13.68636,
+            "root wall": 14.58636,
+            "throat round": 2.29091,
+            "root fillet": 1.77273
+          }
+        },
+        "spec": {
+          "bore_d": 24.002,
+          "preload_per_side": 0.499,
+          "throat": 20.636,
+          "opening_per_side": 2.182,
+          "wrap_deg": 246.3,
+          "mouth": 31.1,
+          "top_face_mm2": 132,
+          "barrel_axis_y": 65.22727272727272,
+          "barrel_axis_from_wall": 86.22727272727272,
+          "front_from_wall": 98.7,
+          "width": 34.2
+        },
+        "strain": {
+          "worst_snap": "tight_mu0.5_e0.5",
+          "snap_pct": 1.399,
+          "at_deg": 66.6,
+          "worst_hold": "tight_mu0.5_e0.0",
+          "hold_pct": 0.436,
+          "limits_pct": [
+            1.5,
+            0.5
+          ],
+          "limit_status": "screening limit, not proven: needs test"
+        },
+        "hold": {
+          "nominal_mu0.0_e0.0": {
+            "push": 13.1,
+            "pull": 15.5,
+            "eps_pct": 0.894,
+            "eps_comp_pct": 0.815,
+            "at_deg": 63.6,
+            "opening": 2.0,
+            "hug_per_arm": 16.1,
+            "seat_eps_pct": 0.229,
+            "seat_y": 0.322
+          },
+          "nominal_mu0.3_e0.0": {
+            "push": 27.9,
+            "pull": 33.5,
+            "eps_pct": 0.935,
+            "eps_comp_pct": 0.854,
+            "at_deg": 65.7,
+            "opening": 2.0,
+            "hug_per_arm": 16.1,
+            "seat_eps_pct": 0.229,
+            "seat_y": 0.322
+          },
+          "nominal_mu0.5_e0.0": {
+            "push": 39.3,
+            "pull": 48.4,
+            "eps_pct": 0.968,
+            "eps_comp_pct": 0.884,
+            "at_deg": 67.2,
+            "opening": 2.0,
+            "hug_per_arm": 16.1,
+            "seat_eps_pct": 0.229,
+            "seat_y": 0.322
+          },
+          "loose_mu0.0_e0.0": {
+            "push": 8.4,
+            "pull": 9.7,
+            "eps_pct": 0.793,
+            "eps_comp_pct": 0.724,
+            "at_deg": 65.1,
+            "opening": 1.86,
+            "hug_per_arm": 5.9,
+            "seat_eps_pct": 0.109,
+            "seat_y": 0.163
+          },
+          "loose_mu0.3_e0.0": {
+            "push": 18.3,
+            "pull": 21.6,
+            "eps_pct": 0.828,
+            "eps_comp_pct": 0.756,
+            "at_deg": 66.6,
+            "opening": 1.87,
+            "hug_per_arm": 5.9,
+            "seat_eps_pct": 0.109,
+            "seat_y": 0.163
+          },
+          "tight_mu0.5_e0.0": {
+            "push": 62.0,
+            "pull": 77.0,
+            "eps_pct": 1.135,
+            "eps_comp_pct": 1.037,
+            "at_deg": 66.3,
+            "opening": 2.22,
+            "hug_per_arm": 37.8,
+            "seat_eps_pct": 0.436,
+            "seat_y": 0.584
+          },
+          "tight_mu0.5_e0.5": {
+            "push": 62.5,
+            "pull": 77.6,
+            "eps_pct": 1.399,
+            "eps_comp_pct": 1.278,
+            "at_deg": 66.6,
+            "opening": 2.71,
+            "hug_per_arm": 37.8,
+            "seat_eps_pct": 0.436,
+            "seat_y": 0.584
+          }
+        },
+        "live_difference": 0.0,
+        "cover_root": {
+          "ring_radius": 14.586363636363636,
+          "inside_seam": false,
+          "oy_cover": 40.523448603002635
+        }
+      },
+      "negatives": []
+    },
+    "diameter_25_entry": {
+      "status": "PASS",
+      "evidence": {
+        "mouth": 31.05,
+        "catch": 3.03,
+        "k_hand": 4.0,
+        "limit_status": "screening limit, not proven: needs test",
+        "worst": {
+          "case": "tight",
+          "offset": 3.13,
+          "eps_pct": 1.269,
+          "push": 61.6,
+          "pull": 77.2
+        },
+        "rows": [
+          {
+            "case": "nominal",
+            "offset": 1.04,
+            "eps_pct": 0.991,
+            "push": 27.6,
+            "pull": 33.2,
+            "barrel_x_max": 1.03
+          },
+          {
+            "case": "nominal",
+            "offset": 2.09,
+            "eps_pct": 1.047,
+            "push": 27.8,
+            "pull": 33.4,
+            "barrel_x_max": 2.0
+          },
+          {
+            "case": "nominal",
+            "offset": 3.13,
+            "eps_pct": 1.103,
+            "push": 27.9,
+            "pull": 33.5,
+            "barrel_x_max": 3.11
+          },
+          {
+            "case": "tight",
+            "offset": 1.04,
+            "eps_pct": 1.181,
+            "push": 61.5,
+            "pull": 77.0,
+            "barrel_x_max": 0.96
+          },
+          {
+            "case": "tight",
+            "offset": 2.09,
+            "eps_pct": 1.224,
+            "push": 61.5,
+            "pull": 77.1,
+            "barrel_x_max": 1.94
+          },
+          {
+            "case": "tight",
+            "offset": 3.13,
+            "eps_pct": 1.269,
+            "push": 61.6,
+            "pull": 77.2,
+            "barrel_x_max": 3.08
+          }
+        ]
+      },
+      "negatives": []
+    },
+    "diameter_25_loads": {
+      "status": "PASS",
+      "evidence": {
+        "hanging": {
+          "limits": {
+            "sigma": 17.0,
+            "tau": 6.7,
+            "tau_momentary": 13.5,
+            "bearing": 2.0
+          },
+          "limit_status": "screening limit, not proven: needs test",
+          "W": 49.05,
+          "W_sustained": 24.525,
+          "W_arm": 49.05,
+          "lip_share": 1.0,
+          "y_load": 78.023,
+          "neck_area": 225.917,
+          "neck_sigma": 1.584,
+          "neck_tau": 0.326,
+          "arm_sigma": 1.683,
+          "arm_tau": 11.135,
+          "arm_tau_sustained": 5.567,
+          "head_on_back_only_pushout_N": 17.465,
+          "lock_moment_Nm": 2.979,
+          "hookj_moment_Nm": 1.241,
+          "top_area": 131.967,
+          "bearing_MPa": 1.487
+        },
+        "support": {
+          "W": 24.525000000000002,
+          "web_bending": 0.8317884126401146,
+          "web_interlayer_shear": 1.3874182038059837,
+          "plate_tongue_z_tension": 4.661503415415483,
+          "plate_tongue_z_compression": 7.4265834232103485,
+          "sections": [
+            {
+              "z": -13.5,
+              "tension": 4.136696620022878,
+              "compression": 5.205940635948117
+            },
+            {
+              "z": -11.05,
+              "tension": 4.136696620022877,
+              "compression": 5.205940635948117
+            },
+            {
+              "z": -10.99,
+              "tension": 4.493596195256977,
+              "compression": 6.882788723873954
+            },
+            {
+              "z": -10.8,
+              "tension": 4.493596195256977,
+              "compression": 6.882788723873954
+            },
+            {
+              "z": -10.45,
+              "tension": 4.661503415415483,
+              "compression": 7.4265834232103485
+            },
+            {
+              "z": -8.21,
+              "tension": 4.661503415415483,
+              "compression": 7.4265834232103485
+            },
+            {
+              "z": -8.19,
+              "tension": 4.136696620022878,
+              "compression": 5.205940635948117
+            },
+            {
+              "z": -6.01,
+              "tension": 4.136696620022878,
+              "compression": 5.205940635948117
+            },
+            {
+              "z": -5.99,
+              "tension": 4.111610159120568,
+              "compression": 4.929285499919824
+            },
+            {
+              "z": 0,
+              "tension": 4.111610159120568,
+              "compression": 4.929285499919824
+            },
+            {
+              "z": 20,
+              "tension": 4.111610159120568,
+              "compression": 4.929285499919824
+            }
+          ],
+          "ring_bending": 0.8625250811605504,
+          "ring_interlayer_shear": 5.986523113251474,
+          "lock_nut_roof_bearing": 1.2522863244462437,
+          "lock_nut_roof_shear": 0.5645739773475108,
+          "lock_shank_tension": 4.8757455268389664
+        },
+        "sag": {
+          "ring_two_lips": 0.28977124309178487,
+          "web": 0.01759433521861666,
+          "interface_bound": 0.6603602575850336,
+          "two_lips_total": 0.9677258358954351,
+          "one_lip_total": 1.411620061297109,
+          "fixed_interface_two_lips": 0.30736557831040157,
+          "E_xy": 1755.0,
+          "E_z": 1566.0,
+          "G_z": 559.2857142857143,
+          "limit_mm": 2.0,
+          "one_lip_limit_mm": 3.0,
+          "one_lip_limit_basis": "2 kg on one lip: serviceability screen of 3 mm (about 8% of the 37 mm ring height) for asymmetric seating; normal two-lip seating retains its 2 mm limit. Immediate elastic sag only; creep and clamp/rod slip still require the hang test."
+        },
+        "clamp": {
+          "hang_2kg": {
+            "lock_line_Nm": 1.1914690909090908,
+            "lock_line_versus_j_5kg": 0.9601149838303987,
+            "rod_axis_Nm": 1.5740590909090908,
+            "rod_axis_versus_j_5kg": 0.716314935064935
+          },
+          "hang_2_5kg": {
+            "lock_line_Nm": 1.4893363636363635,
+            "lock_line_versus_j_5kg": 1.2001437297879987,
+            "rod_axis_Nm": 1.9675738636363636,
+            "rod_axis_versus_j_5kg": 0.8953936688311688
+          },
+          "set_down_2_5kg_x2": {
+            "lock_line_Nm": 2.978672727272727,
+            "lock_line_versus_j_5kg": 2.4002874595759973,
+            "rod_axis_Nm": 3.935147727272727,
+            "rod_axis_versus_j_5kg": 1.7907873376623376
+          }
+        },
+        "clearances": {
+          "cover_gap": 0.3,
+          "cover_path_steps": 21,
+          "rod_gap": 5.3,
+          "barrel_to_plate": 25.43,
+          "tube_positions": 54
+        },
+        "interface": {
+          "volume": 6330.52,
+          "xor_mm3": 0.0
+        },
+        "print": {
+          "ring-holder \u00d825": {
+            "overhang_mm2": 0.0,
+            "bed_contact_mm2": 345,
+            "max_bed_chamfer_overhang_deg": 45.0,
+            "limit_deg": 45
+          }
+        },
+        "mass_g": 21.3
+      },
+      "negatives": []
+    },
+    "diameter_30_ring": {
+      "status": "PASS",
+      "evidence": {
+        "design": {
+          "item_diameter": 30.0,
+          "height": 39.27272727272727,
+          "extension": 30.0,
+          "preload": 0.2727272727272726,
+          "delta": 2.690909090909091,
+          "throat_r": 2.7454545454545456,
+          "t_root": 2.9909090909090907,
+          "t_tip": 1.8409090909090908,
+          "taper": [
+            0.5,
+            40.0
+          ],
+          "neck_half": 2.7727272727272725,
+          "neck_round": 0.8,
+          "root_round": 2.1363636363636362,
+          "lip_len": 6.931818181818182,
+          "lip_angle": 50.0,
+          "cover_travel": 4.0,
+          "neck_clear": 0.3,
+          "top_round": 0.3727272727272727,
+          "bed_chamfer": 0.43181818181818177,
+          "reach": 45.56363636363636
+        },
+        "section": {
+          "item_diameter": 30.0,
+          "rule": {
+            "preload": 0.67273,
+            "delta": 3.09091,
+            "t_root": 2.99091,
+            "t_tip": 1.84091,
+            "throat_r": 2.74545,
+            "root_round": 2.13636,
+            "neck_half": 2.77273,
+            "lip_len": 6.93182,
+            "height": 39.27273,
+            "reach": 45.56364,
+            "top_round": 0.37273,
+            "bed_chamfer": 0.43182
+          },
+          "measured_radii": {
+            "thin wall": 16.16818,
+            "root wall": 17.31818,
+            "throat round": 2.74545,
+            "root fillet": 2.13636
+          }
+        },
+        "spec": {
+          "bore_d": 28.649,
+          "preload_per_side": 0.675,
+          "throat": 23.818,
+          "opening_per_side": 3.091,
+          "wrap_deg": 252.8,
+          "mouth": 36.2,
+          "top_face_mm2": 141,
+          "barrel_axis_y": 72.86363636363636,
+          "barrel_axis_from_wall": 93.86363636363636,
+          "front_from_wall": 109.5,
+          "width": 39.6
+        },
+        "strain": {
+          "worst_snap": "tight_mu0.5_e0.5",
+          "snap_pct": 1.446,
+          "at_deg": 69.4,
+          "worst_hold": "tight_mu0.5_e0.0",
+          "hold_pct": 0.467,
+          "limits_pct": [
+            1.5,
+            0.5
+          ],
+          "limit_status": "screening limit, not proven: needs test"
+        },
+        "hold": {
+          "nominal_mu0.0_e0.0": {
+            "push": 16.9,
+            "pull": 18.8,
+            "eps_pct": 1.017,
+            "eps_comp_pct": 0.934,
+            "at_deg": 66.9,
+            "opening": 2.89,
+            "hug_per_arm": 21.3,
+            "seat_eps_pct": 0.298,
+            "seat_y": 0.525
+          },
+          "nominal_mu0.3_e0.0": {
+            "push": 34.3,
+            "pull": 38.3,
+            "eps_pct": 1.065,
+            "eps_comp_pct": 0.979,
+            "at_deg": 68.8,
+            "opening": 2.9,
+            "hug_per_arm": 21.3,
+            "seat_eps_pct": 0.298,
+            "seat_y": 0.525
+          },
+          "nominal_mu0.5_e0.0": {
+            "push": 48.4,
+            "pull": 54.5,
+            "eps_pct": 1.101,
+            "eps_comp_pct": 1.013,
+            "at_deg": 70.0,
+            "opening": 2.91,
+            "hug_per_arm": 21.3,
+            "seat_eps_pct": 0.298,
+            "seat_y": 0.525
+          },
+          "loose_mu0.0_e0.0": {
+            "push": 11.5,
+            "pull": 12.7,
+            "eps_pct": 0.929,
+            "eps_comp_pct": 0.854,
+            "at_deg": 67.9,
+            "opening": 2.77,
+            "hug_per_arm": 11.1,
+            "seat_eps_pct": 0.198,
+            "seat_y": 0.366
+          },
+          "loose_mu0.3_e0.0": {
+            "push": 23.6,
+            "pull": 26.1,
+            "eps_pct": 0.972,
+            "eps_comp_pct": 0.893,
+            "at_deg": 69.7,
+            "opening": 2.78,
+            "hug_per_arm": 11.1,
+            "seat_eps_pct": 0.198,
+            "seat_y": 0.366
+          },
+          "tight_mu0.5_e0.0": {
+            "push": 71.6,
+            "pull": 81.3,
+            "eps_pct": 1.24,
+            "eps_comp_pct": 1.14,
+            "at_deg": 69.4,
+            "opening": 3.11,
+            "hug_per_arm": 40.9,
+            "seat_eps_pct": 0.467,
+            "seat_y": 0.791
+          },
+          "tight_mu0.5_e0.5": {
+            "push": 72.3,
+            "pull": 81.8,
+            "eps_pct": 1.446,
+            "eps_comp_pct": 1.329,
+            "at_deg": 69.4,
+            "opening": 3.6,
+            "hug_per_arm": 40.9,
+            "seat_eps_pct": 0.467,
+            "seat_y": 0.791
+          }
+        },
+        "live_difference": 0.0,
+        "cover_root": {
+          "ring_radius": 17.318181818181817,
+          "inside_seam": false,
+          "oy_cover": 44.423620746105215
+        }
+      },
+      "negatives": []
+    },
+    "diameter_30_entry": {
+      "status": "PASS",
+      "evidence": {
+        "mouth": 36.23,
+        "catch": 3.12,
+        "k_hand": 4.0,
+        "limit_status": "screening limit, not proven: needs test",
+        "worst": {
+          "case": "tight",
+          "offset": 3.2,
+          "eps_pct": 1.384,
+          "push": 71.6,
+          "pull": 81.6
+        },
+        "rows": [
+          {
+            "case": "nominal",
+            "offset": 1.07,
+            "eps_pct": 1.123,
+            "push": 34.0,
+            "pull": 38.2,
+            "barrel_x_max": 1.02
+          },
+          {
+            "case": "nominal",
+            "offset": 2.13,
+            "eps_pct": 1.181,
+            "push": 34.0,
+            "pull": 38.4,
+            "barrel_x_max": 2.02
+          },
+          {
+            "case": "nominal",
+            "offset": 3.2,
+            "eps_pct": 1.234,
+            "push": 34.6,
+            "pull": 38.5,
+            "barrel_x_max": 3.14
+          },
+          {
+            "case": "tight",
+            "offset": 1.07,
+            "eps_pct": 1.288,
+            "push": 71.5,
+            "pull": 81.3,
+            "barrel_x_max": 0.96
+          },
+          {
+            "case": "tight",
+            "offset": 2.13,
+            "eps_pct": 1.336,
+            "push": 71.3,
+            "pull": 81.4,
+            "barrel_x_max": 2.12
+          },
+          {
+            "case": "tight",
+            "offset": 3.2,
+            "eps_pct": 1.384,
+            "push": 71.6,
+            "pull": 81.6,
+            "barrel_x_max": 3.12
+          }
+        ]
+      },
+      "negatives": []
+    },
+    "diameter_30_loads": {
+      "status": "PASS",
+      "evidence": {
+        "hanging": {
+          "limits": {
+            "sigma": 17.0,
+            "tau": 6.7,
+            "tau_momentary": 13.5,
+            "bearing": 2.0
+          },
+          "limit_status": "screening limit, not proven: needs test",
+          "W": 49.05,
+          "W_sustained": 24.525,
+          "W_arm": 49.05,
+          "lip_share": 1.0,
+          "y_load": 88.824,
+          "neck_area": 231.275,
+          "neck_sigma": 1.99,
+          "neck_tau": 0.318,
+          "arm_sigma": 2.037,
+          "arm_tau": 11.052,
+          "arm_tau_sustained": 5.526,
+          "head_on_back_only_pushout_N": 20.182,
+          "lock_moment_Nm": 3.353,
+          "hookj_moment_Nm": 1.241,
+          "top_area": 141.039,
+          "bearing_MPa": 1.391
+        },
+        "support": {
+          "W": 24.525000000000002,
+          "web_bending": 1.0393804580807584,
+          "web_interlayer_shear": 1.454590292398713,
+          "plate_tongue_z_tension": 5.586516141333437,
+          "plate_tongue_z_compression": 8.840911696518116,
+          "sections": [
+            {
+              "z": -13.5,
+              "tension": 4.944703728620169,
+              "compression": 6.175033690107483
+            },
+            {
+              "z": -11.05,
+              "tension": 4.944703728620168,
+              "compression": 6.175033690107482
+            },
+            {
+              "z": -10.99,
+              "tension": 5.3833667142270025,
+              "compression": 8.187515697572271
+            },
+            {
+              "z": -10.8,
+              "tension": 5.3833667142270025,
+              "compression": 8.187515697572271
+            },
+            {
+              "z": -10.45,
+              "tension": 5.586516141333437,
+              "compression": 8.840911696518116
+            },
+            {
+              "z": -8.21,
+              "tension": 5.586516141333436,
+              "compression": 8.840911696518116
+            },
+            {
+              "z": -8.19,
+              "tension": 4.944703728620169,
+              "compression": 6.175033690107483
+            },
+            {
+              "z": -6.01,
+              "tension": 4.944703728620168,
+              "compression": 6.175033690107482
+            },
+            {
+              "z": -5.99,
+              "tension": 4.911627274515255,
+              "compression": 5.843437048532333
+            },
+            {
+              "z": 0,
+              "tension": 4.911627274515255,
+              "compression": 5.843437048532333
+            },
+            {
+              "z": 20,
+              "tension": 4.911627274515255,
+              "compression": 5.8434370485323335
+            }
+          ],
+          "ring_bending": 1.061472360878716,
+          "ring_interlayer_shear": 5.967482098902274,
+          "lock_nut_roof_bearing": 1.2522863244462437,
+          "lock_nut_roof_shear": 0.5645739773475108,
+          "lock_shank_tension": 4.8757455268389664
+        },
+        "sag": {
+          "ring_two_lips": 0.39389349371560367,
+          "web": 0.030570677950607465,
+          "interface_bound": 0.9429955684705404,
+          "two_lips_total": 1.3674597401367516,
+          "one_lip_total": 1.9715603511351663,
+          "fixed_interface_two_lips": 0.42446417166621114,
+          "E_xy": 1755.0,
+          "E_z": 1566.0,
+          "G_z": 559.2857142857143,
+          "limit_mm": 2.0,
+          "one_lip_limit_mm": 3.0,
+          "one_lip_limit_basis": "2 kg on one lip: serviceability screen of 3 mm (about 8% of the 37 mm ring height) for asymmetric seating; normal two-lip seating retains its 2 mm limit. Immediate elastic sag only; creep and clamp/rod slip still require the hang test."
+        },
+        "clamp": {
+          "hang_2kg": {
+            "lock_line_Nm": 1.3412945454545455,
+            "lock_line_versus_j_5kg": 1.0808480057491916,
+            "rod_axis_Nm": 1.7238845454545455,
+            "rod_axis_versus_j_5kg": 0.7844967532467533
+          },
+          "hang_2_5kg": {
+            "lock_line_Nm": 1.676618181818182,
+            "lock_line_versus_j_5kg": 1.3510600071864896,
+            "rod_axis_Nm": 2.154855681818182,
+            "rod_axis_versus_j_5kg": 0.9806209415584416
+          },
+          "set_down_2_5kg_x2": {
+            "lock_line_Nm": 3.353236363636364,
+            "lock_line_versus_j_5kg": 2.702120014372979,
+            "rod_axis_Nm": 4.309711363636364,
+            "rod_axis_versus_j_5kg": 1.9612418831168832
+          }
+        },
+        "clearances": {
+          "cover_gap": 0.3,
+          "cover_path_steps": 21,
+          "rod_gap": 5.3,
+          "barrel_to_plate": 30.56,
+          "tube_positions": 54
+        },
+        "interface": {
+          "volume": 6330.52,
+          "xor_mm3": 0.0
+        },
+        "print": {
+          "ring-holder \u00d830": {
+            "overhang_mm2": 0.0,
+            "bed_contact_mm2": 404,
+            "max_bed_chamfer_overhang_deg": 45.0,
+            "limit_deg": 45
+          }
+        },
+        "mass_g": 24.9
+      },
+      "negatives": []
+    },
+    "diameter_40_ring": {
+      "status": "PASS",
+      "evidence": {
+        "design": {
+          "item_diameter": 40.0,
+          "height": 37.0,
+          "extension": 30.0,
+          "preload": 0.45,
+          "delta": 3.6,
+          "throat_r": 3.2,
+          "t_root": 3.4,
+          "t_tip": 2.0,
+          "taper": [
+            0.5,
+            40.0
+          ],
+          "neck_half": 3.0,
+          "neck_round": 0.8,
+          "root_round": 2.5,
+          "lip_len": 8.0,
+          "lip_angle": 50.0,
+          "cover_travel": 4.0,
+          "neck_clear": 0.3,
+          "top_round": 0.6,
+          "bed_chamfer": 0.5,
+          "reach": 50.2
+        },
+        "section": {
+          "item_diameter": 40.0,
+          "rule": {
+            "preload": 0.85,
+            "delta": 4.0,
+            "t_root": 3.4,
+            "t_tip": 2.0,
+            "throat_r": 3.2,
+            "root_round": 2.5,
+            "neck_half": 3.0,
+            "lip_len": 8.0,
+            "height": 37.0,
+            "reach": 50.2,
+            "top_round": 0.6,
+            "bed_chamfer": 0.5
+          },
+          "measured_radii": {
+            "thin wall": 21.15,
+            "root wall": 22.55,
+            "throat round": 3.2,
+            "root fillet": 2.5
+          }
+        },
+        "spec": {
+          "bore_d": 38.296,
+          "preload_per_side": 0.852,
+          "throat": 32.0,
+          "opening_per_side": 4.0,
+          "wrap_deg": 251.1,
+          "mouth": 46.4,
+          "top_face_mm2": 156,
+          "barrel_axis_y": 77.5,
+          "barrel_axis_from_wall": 98.5,
+          "front_from_wall": 117.8,
+          "width": 49.8
+        },
+        "strain": {
+          "worst_snap": "tight_mu0.5_e0.5",
+          "snap_pct": 1.163,
+          "at_deg": 69.9,
+          "worst_hold": "tight_mu0.5_e0.0",
+          "hold_pct": 0.376,
+          "limits_pct": [
+            1.5,
+            0.5
+          ],
+          "limit_status": "screening limit, not proven: needs test"
+        },
+        "hold": {
+          "nominal_mu0.0_e0.0": {
+            "push": 12.3,
+            "pull": 13.8,
+            "eps_pct": 0.866,
+            "eps_comp_pct": 0.808,
+            "at_deg": 67.5,
+            "opening": 3.8,
+            "hug_per_arm": 16.3,
+            "seat_eps_pct": 0.266,
+            "seat_y": 0.738
+          },
+          "nominal_mu0.3_e0.0": {
+            "push": 25.0,
+            "pull": 27.8,
+            "eps_pct": 0.906,
+            "eps_comp_pct": 0.845,
+            "at_deg": 69.3,
+            "opening": 3.8,
+            "hug_per_arm": 16.3,
+            "seat_eps_pct": 0.266,
+            "seat_y": 0.738
+          },
+          "nominal_mu0.5_e0.0": {
+            "push": 35.2,
+            "pull": 39.6,
+            "eps_pct": 0.936,
+            "eps_comp_pct": 0.874,
+            "at_deg": 70.5,
+            "opening": 3.8,
+            "hug_per_arm": 16.3,
+            "seat_eps_pct": 0.266,
+            "seat_y": 0.738
+          },
+          "loose_mu0.0_e0.0": {
+            "push": 8.7,
+            "pull": 9.6,
+            "eps_pct": 0.804,
+            "eps_comp_pct": 0.75,
+            "at_deg": 68.4,
+            "opening": 3.67,
+            "hug_per_arm": 9.7,
+            "seat_eps_pct": 0.199,
+            "seat_y": 0.578
+          },
+          "loose_mu0.3_e0.0": {
+            "push": 17.8,
+            "pull": 19.6,
+            "eps_pct": 0.84,
+            "eps_comp_pct": 0.784,
+            "at_deg": 69.9,
+            "opening": 3.67,
+            "hug_per_arm": 9.7,
+            "seat_eps_pct": 0.199,
+            "seat_y": 0.578
+          },
+          "tight_mu0.5_e0.0": {
+            "push": 50.0,
+            "pull": 57.0,
+            "eps_pct": 1.032,
+            "eps_comp_pct": 0.963,
+            "at_deg": 69.9,
+            "opening": 4.02,
+            "hug_per_arm": 28.1,
+            "seat_eps_pct": 0.376,
+            "seat_y": 1.007
+          },
+          "tight_mu0.5_e0.5": {
+            "push": 50.2,
+            "pull": 57.0,
+            "eps_pct": 1.163,
+            "eps_comp_pct": 1.086,
+            "at_deg": 69.9,
+            "opening": 4.51,
+            "hug_per_arm": 28.1,
+            "seat_eps_pct": 0.376,
+            "seat_y": 1.007
+          }
+        },
+        "live_difference": 0.0,
+        "cover_root": {
+          "ring_radius": 22.55,
+          "inside_seam": false,
+          "oy_cover": 50.814417746886534
+        }
+      },
+      "negatives": []
+    },
+    "diameter_40_entry": {
+      "status": "PASS",
+      "evidence": {
+        "mouth": 46.42,
+        "catch": 3.21,
+        "k_hand": 4.0,
+        "limit_status": "screening limit, not proven: needs test",
+        "worst": {
+          "case": "tight",
+          "offset": 3.27,
+          "eps_pct": 1.187,
+          "push": 50.5,
+          "pull": 57.1
+        },
+        "rows": [
+          {
+            "case": "nominal",
+            "offset": 1.09,
+            "eps_pct": 0.967,
+            "push": 24.8,
+            "pull": 27.9,
+            "barrel_x_max": 1.04
+          },
+          {
+            "case": "nominal",
+            "offset": 2.18,
+            "eps_pct": 1.027,
+            "push": 25.1,
+            "pull": 28.0,
+            "barrel_x_max": 1.55
+          },
+          {
+            "case": "nominal",
+            "offset": 3.27,
+            "eps_pct": 1.089,
+            "push": 25.3,
+            "pull": 28.2,
+            "barrel_x_max": 2.05
+          },
+          {
+            "case": "tight",
+            "offset": 1.09,
+            "eps_pct": 1.085,
+            "push": 49.8,
+            "pull": 56.9,
+            "barrel_x_max": 1.08
+          },
+          {
+            "case": "tight",
+            "offset": 2.18,
+            "eps_pct": 1.137,
+            "push": 49.9,
+            "pull": 56.9,
+            "barrel_x_max": 1.54
+          },
+          {
+            "case": "tight",
+            "offset": 3.27,
+            "eps_pct": 1.187,
+            "push": 50.5,
+            "pull": 57.1,
+            "barrel_x_max": 1.99
+          }
+        ]
+      },
+      "negatives": []
+    },
+    "diameter_40_loads": {
+      "status": "PASS",
+      "evidence": {
+        "hanging": {
+          "limits": {
+            "sigma": 17.0,
+            "tau": 6.7,
+            "tau_momentary": 13.5,
+            "bearing": 2.0
+          },
+          "limit_status": "screening limit, not proven: needs test",
+          "W": 49.05,
+          "W_sustained": 24.525,
+          "W_arm": 49.05,
+          "lip_share": 1.0,
+          "y_load": 97.283,
+          "neck_area": 234.507,
+          "neck_sigma": 2.374,
+          "neck_tau": 0.314,
+          "arm_sigma": 2.647,
+          "arm_tau": 12.146,
+          "arm_tau_sustained": 6.073,
+          "head_on_back_only_pushout_N": 24.89,
+          "lock_moment_Nm": 3.581,
+          "hookj_moment_Nm": 1.241,
+          "top_area": 155.521,
+          "bearing_MPa": 1.262
+        },
+        "support": {
+          "W": 24.525000000000002,
+          "web_bending": 1.2337275343388519,
+          "web_interlayer_shear": 1.6876400017114894,
+          "plate_tongue_z_tension": 6.48268836824007,
+          "plate_tongue_z_compression": 10.069748011399712,
+          "sections": [
+            {
+              "z": -13.5,
+              "tension": 5.745963989025544,
+              "compression": 7.054049615501032
+            },
+            {
+              "z": -11.05,
+              "tension": 5.745963989025544,
+              "compression": 7.054049615501032
+            },
+            {
+              "z": -10.99,
+              "tension": 6.2517533383616115,
+              "compression": 9.330670526323534
+            },
+            {
+              "z": -10.8,
+              "tension": 6.2517533383616115,
+              "compression": 9.330670526323534
+            },
+            {
+              "z": -10.45,
+              "tension": 6.48268836824007,
+              "compression": 10.069748011399712
+            },
+            {
+              "z": -8.21,
+              "tension": 6.48268836824007,
+              "compression": 10.069748011399712
+            },
+            {
+              "z": -8.19,
+              "tension": 5.745963989025543,
+              "compression": 7.0540496155010315
+            },
+            {
+              "z": -6.01,
+              "tension": 5.745963989025544,
+              "compression": 7.054049615501032
+            },
+            {
+              "z": -5.99,
+              "tension": 5.706452061567261,
+              "compression": 6.679464569476061
+            },
+            {
+              "z": 0,
+              "tension": 5.706452061567261,
+              "compression": 6.679464569476061
+            },
+            {
+              "z": 20,
+              "tension": 5.706452061567261,
+              "compression": 6.679464569476061
+            }
+          ],
+          "ring_bending": 1.405861713877358,
+          "ring_interlayer_shear": 6.572149453737706,
+          "lock_nut_roof_bearing": 1.2522863244462437,
+          "lock_nut_roof_shear": 0.5645739773475108,
+          "lock_shank_tension": 4.8757455268389664
+        },
+        "sag": {
+          "ring_two_lips": 0.6699313599160497,
+          "web": 0.04337291515212673,
+          "interface_bound": 1.1983308555888876,
+          "two_lips_total": 1.911635130657064,
+          "one_lip_total": 2.8775910162279237,
+          "fixed_interface_two_lips": 0.7133042750681764,
+          "E_xy": 1755.0,
+          "E_z": 1566.0,
+          "G_z": 559.2857142857143,
+          "limit_mm": 2.0,
+          "one_lip_limit_mm": 3.0,
+          "one_lip_limit_basis": "2 kg on one lip: serviceability screen of 3 mm (about 8% of the 37 mm ring height) for asymmetric seating; normal two-lip seating retains its 2 mm limit. Immediate elastic sag only; creep and clamp/rod slip still require the hang test."
+        },
+        "clamp": {
+          "hang_2kg": {
+            "lock_line_Nm": 1.43226,
+            "lock_line_versus_j_5kg": 1.1541501976284585,
+            "rod_axis_Nm": 1.81485,
+            "rod_axis_versus_j_5kg": 0.8258928571428572
+          },
+          "hang_2_5kg": {
+            "lock_line_Nm": 1.790325,
+            "lock_line_versus_j_5kg": 1.4426877470355732,
+            "rod_axis_Nm": 2.2685625,
+            "rod_axis_versus_j_5kg": 1.0323660714285714
+          },
+          "set_down_2_5kg_x2": {
+            "lock_line_Nm": 3.58065,
+            "lock_line_versus_j_5kg": 2.8853754940711465,
+            "rod_axis_Nm": 4.537125,
+            "rod_axis_versus_j_5kg": 2.064732142857143
+          }
+        },
+        "clearances": {
+          "cover_gap": 0.3,
+          "cover_path_steps": 21,
+          "rod_gap": 5.3,
+          "barrel_to_plate": 30.2,
+          "tube_positions": 54
+        },
+        "interface": {
+          "volume": 6330.52,
+          "xor_mm3": 0.0
+        },
+        "print": {
+          "ring-holder \u00d840": {
+            "overhang_mm2": 0.0,
+            "bed_contact_mm2": 454,
+            "max_bed_chamfer_overhang_deg": 45.0,
+            "limit_deg": 45
+          }
+        },
+        "mass_g": 28.0
+      },
+      "negatives": []
+    },
+    "diameter_negatives_1": {
+      "status": "PASS",
+      "evidence": {
+        "\u00d822.5, the first size below the limit: retention": {
+          "fails": "frictionless pull-out 7.85 N < 8.0 N (loose)",
+          "reason": "^frictionless pull-out [\\d.]+ N < 8\\.0 N \\(loose\\)$",
+          "unbroken_passes": "8.298934044766789"
+        },
+        "\u00d820 (the study's rejected size): retention": {
+          "fails": "frictionless pull-out 5.81 N < 8.0 N (loose)",
+          "reason": "^frictionless pull-out [\\d.]+ N < 8\\.0 N",
+          "unbroken_passes": "8.298934044766789"
+        },
+        "\u00d820: wrap": {
+          "fails": "wrap 233.7 deg < 235.0 (\u00d820)",
+          "reason": "^wrap [\\d.]+ deg < 235\\.0 \\(\u00d820\\)$",
+          "unbroken_passes": "242.6727152663266"
+        },
+        "\u00d820: head bearing face": {
+          "fails": "head bearing face 101.1 mm\u00b2 <= 120 (\u00d820)",
+          "reason": "^head bearing face [\\d.]+ mm\u00b2 <= 120 \\(\u00d820\\)$",
+          "unbroken_passes": "125.1192336884947"
+        },
+        "\u00d815 (the study's rejected size): snap strain": {
+          "fails": "snap strain 3.883 % > 1.5 % (tight_mu0.5_e0.0)",
+          "reason": "^snap strain [\\d.]+ % > 1\\.5 %",
+          "unbroken_passes": "0.013648791203577912"
+        },
+        "\u00d815: held strain": {
+          "fails": "seated strain 0.702 % > 0.5 % (tight_mu0.5_e0.0)",
+          "reason": "^seated strain [\\d.]+ % > 0\\.5 %",
+          "unbroken_passes": "0.004163368421388079"
+        }
+      },
+      "negatives": []
+    },
+    "diameter_negatives_2": {
+      "status": "PASS",
+      "evidence": {
+        "\u00d815: wrap": {
+          "fails": "wrap 228.4 deg < 235.0 (\u00d815)",
+          "reason": "^wrap [\\d.]+ deg < 235\\.0 \\(\u00d815\\)$",
+          "unbroken_passes": "242.6727152663266"
+        },
+        "\u00d815: head bearing face": {
+          "fails": "head bearing face 65.3 mm\u00b2 <= 120 (\u00d815)",
+          "reason": "^head bearing face [\\d.]+ mm\u00b2 <= 120 \\(\u00d815\\)$",
+          "unbroken_passes": "125.1192336884947"
+        },
+        "\u00d823 with 0.25 more preload a side: held strain": {
+          "fails": "seated strain 0.656 % > 0.5 % (tight_mu0.5_e0.0)",
+          "reason": "^seated strain [\\d.]+ % > 0\\.5 %",
+          "unbroken_passes": "0.004163368421388079"
+        },
+        "\u00d823 with 0.24 less opening a side: retention": {
+          "fails": "frictionless pull-out 6.66 N < 8.0 N (loose)",
+          "reason": "^frictionless pull-out [\\d.]+ N < 8\\.0 N",
+          "unbroken_passes": "8.298934044766789"
+        },
+        "\u00d825 with arms 0.4 thinner: retention": {
+          "fails": "frictionless pull-out 4.91 N < 8.0 N (loose)",
+          "reason": "^frictionless pull-out [\\d.]+ N < 8\\.0 N",
+          "unbroken_passes": "{'push_max': 8.442103428810613, 'pull_max': 9.736278494371113, 'eps_max': 0.00793167468029145, 'eps_comp_max': 0.0072354"
+        },
+        "\u00d823 12 mm shorter: hanging torsion": {
+          "fails": "hanging, all on one lip: arm torsion 7.9 MPa > 6.7 MPa sustained screening limit",
+          "reason": "arm torsion [\\d.]+ MPa > 6\\.7 MPa sustained",
+          "unbroken_passes": "[{'limits': {'sigma': 17.0, 'tau': 6.7, 'tau_momentary': 13.5, 'bearing': 2.0}, 'limit_status': 'screening limit, not pr"
+        }
+      },
+      "negatives": []
+    },
+    "diameter_negatives_3": {
+      "status": "PASS",
+      "evidence": {
+        "\u00d823 40 mm farther out: clamp budget": {
+          "fails": "2.5 kg hanging at lock line: 1.930x the 5 kg J hook exceeds the 1.6x budget",
+          "reason": "^2\\.5 kg hanging at lock line: [\\d.]+x the 5 kg J hook exceeds the 1\\.6x budget$",
+          "unbroken_passes": "[{'acceptance': '2026-10-30: Andrey asked for the 30 mm move; clamp load ~1.5x a 5 kg J hook at rest, to be confirmed by"
+        },
+        "\u00d825 with throat radius under tip + 0.5": {
+          "fails": "throat_r must leave >= 0.5 on the outer bend",
+          "reason": "^throat_r must leave >= 0\\.5 on the outer bend$",
+          "unbroken_passes": "{'item_diameter': 25.0, 'height': 41.54545454545455, 'extension': 20.72727272727272, 'preload': 0.09545454545454546, 'de"
+        },
+        "\u00d823 moved 3 mm into the cover path: cover removal blocked": {
+          "fails": "cover removal blocked at (0, 3.0, 0): 3.04 mm\u00b3",
+          "reason": "^cover removal blocked at \\(",
+          "unbroken_passes": "[(0, 0.0, 0), (0, 0.5, 0), (0, 1.0, 0), (0, 1.5, 0), (0, 2.0, 0), (0, 2.5, 0), (0, 3.0, 0), (0, 3.5, 0), (0, 4.0, 0), (0"
+        },
+        "the default section on a \u00d825 ring": {
+          "fails": "section: thin wall radius 14.0045, the rule wants 13.6864 for \u00d825 (ring_holder.ring_section)",
+          "reason": "^section: thin wall radius [\\d.]+, the rule wants [\\d.]+ for \u00d825",
+          "unbroken_passes": "{'item_diameter': 25.0, 'rule': {'preload': 0.49545, 'delta': 2.18182, 't_root': 2.58182, 't_tip': 1.68182, 'throat_r': "
+        },
+        "the cover root 1 mm off at \u00d815 (a ring inside the seam)": {
+          "fails": "cover root: oy_cover 32.3000 is not 31.3000 for a ring of radius 8.86 (the seam's half-width 11.3)",
+          "reason": "^cover root: oy_cover [\\d.]+ is not 31\\.3000 for a ring of radius 8\\.86",
+          "unbroken_passes": "{'ring_radius': 8.863636363636363, 'inside_seam': True, 'oy_cover': 31.299999999999997}"
+        },
+        "the cover root 1 mm off at \u00d823 (a ring past the seam)": {
+          "fails": "cover root: oy_cover 37.6748 is not 38.6748 for a ring of radius 13.49 (the seam's half-width 11.3)",
+          "reason": "^cover root: oy_cover [\\d.]+ is not [\\d.]+ for a ring of radius 13\\.",
+          "unbroken_passes": "{'ring_radius': 13.493636363636362, 'inside_seam': False, 'oy_cover': 38.67483710423827}"
+        },
+        "a stale rule record (\u00d824 anchor preload 0.47)": {
+          "fails": "ring-holder.json records another ring rule: run scripts/ring_holder.py",
+          "reason": "^ring-holder\\.json records another ring rule",
+          "unbroken_passes": "{'classes': ['standard'], 'range': [23.0, 40.0]}"
+        }
+      },
+      "negatives": []
+    }
+  },
+  "failed": [],
+  "limit_status": "screening limit, not proven: needs test"
+}

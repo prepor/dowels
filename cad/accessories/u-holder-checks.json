@@ -1,0 +1,1504 @@
+{
+ "gates": {
+  "files_current": {
+   "status": "PASS",
+   "evidence": {
+    "step_vertex_dev": 8.782308213994838e-12,
+    "step_edge_length_dev": 8.357758929378178e-12,
+    "step_volume_dev": 0.0,
+    "stl_sha256": "ba9ddfa79662803f80f21b434740d632b4e828b5e3cd73ceb9ba36b847bf34a2",
+    "stl_facets": 157678,
+    "size": [
+     94.0,
+     134.2,
+     37.0
+    ]
+   },
+   "negatives": [
+    {
+     "variant": "built with a 71 mm pocket",
+     "failed_as_required": true,
+     "message": "u-holder.step is not the current build (vertices 0.5 mm, edge lengths 1 mm, volume 224.260 mm\u00b3 off)"
+    },
+    {
+     "variant": "STL with one vertex moved 1 \u00b5m",
+     "failed_as_required": true,
+     "message": "u-holder.stl is not the fresh build's print mesh (sha256 fbe1a15fde73, fresh ba9ddfa79662)"
+    }
+   ]
+  },
+  "clean_solid": {
+   "status": "PASS",
+   "evidence": {
+    "max_edge_tolerance": 2e-07,
+    "faces": 160,
+    "volume": 45693.53,
+    "mass_g_petg": 57.1
+   },
+   "negatives": [
+    {
+     "variant": "a stray second solid",
+     "failed_as_required": true,
+     "message": "not one valid closed solid"
+    }
+   ]
+  },
+  "interface_identical_to_hook_j": {
+   "status": "PASS",
+   "evidence": {
+    "xor_mm3": 0.0,
+    "flank_clearance": [
+     -0.05,
+     -0.05
+    ],
+    "stop_z": -14.0,
+    "reference": "cad/accessories/hook-j.step"
+   },
+   "negatives": [
+    {
+     "variant": "plate top front edges R1",
+     "failed_as_required": true,
+     "message": "tongue/plate/lock differ from hook-j by 4.9250 mm\u00b3"
+    },
+    {
+     "variant": "nut slot filled",
+     "failed_as_required": true,
+     "message": "tongue/plate/lock differ from hook-j by 79.2560 mm\u00b3"
+    }
+   ]
+  },
+  "print_pose_support_free_45": {
+   "status": "PASS",
+   "evidence": {
+    "brep_faces": 160,
+    "stl_facets": 157678,
+    "bed_contact_mm2": 2524,
+    "bridges": [
+     "tongue nut-slot roof",
+     "tongue nut bore closure"
+    ],
+    "pose": "collar flat on the bed with the tongue bottom, no rotation"
+   },
+   "negatives": [
+    {
+     "variant": "bed edges rounded down to horizontal (no run-out)",
+     "failed_as_required": true,
+     "message": "BRep faces steeper than 45 deg off the bed: [{'face': 28, 'surface': 'Part::GeomCylinder', 'deg_from_horizontal': 39.375, 'at': [29.0, 32.77, -13.52]}, {'face': 35, 'surface': 'Part::GeomToroid', 'deg_from_horizontal': 39.375, 'at': [29.0, 32.77, -13.52]}, {'face': 37, 'surface': 'Part::GeomToroid', 'deg_from_horizontal': 39.375, 'at': [-29.0, 32.77, -13.52]}]"
+    },
+    {
+     "variant": "a 2 mm shelf off the lip",
+     "failed_as_required": true,
+     "message": "BRep faces steeper than 45 deg off the bed: [{'face': 140, 'surface': 'Part::GeomPlane', 'deg_from_horizontal': 0.0, 'at': [24.0, 150.65, -6.0]}]"
+    }
+   ]
+  },
+  "pocket_opening_dimensions": {
+   "status": "PASS",
+   "evidence": {
+    "pocket_w": 70.0,
+    "pocket_w_root": 70.00000000000006,
+    "pocket_w_tip": 70.0,
+    "pocket_d": 100.0,
+    "opening": 40.0,
+    "opening_centre_x": 0.0,
+    "side_walls": [
+     6.5,
+     6.5
+    ],
+    "arm_root": [
+     11.998230988938559,
+     11.998230988938559
+    ],
+    "arm_tip": [
+     6.5,
+     6.5
+    ],
+    "back_wall": 12.0,
+    "back_wall_pieces": 2,
+    "lip": 6.5,
+    "lips": [
+     17.407585860400047,
+     17.40758586040002
+    ],
+    "pocket_y": [
+     44.0,
+     144.0
+    ],
+    "back_face_y": 32.0,
+    "front_face_y": 150.5,
+    "side_x": [
+     -35.0,
+     35.0
+    ],
+    "collar_z": [
+     -14.00000010000001,
+     1.0000001000000045
+    ],
+    "collar_x": [
+     -47.0000001,
+     47.0000001
+    ],
+    "collar_y": [
+     27.31,
+     150.5000001
+    ],
+    "at_z": -7.075073009829134,
+    "from_wall": {
+     "back": 53.0,
+     "pocket": [
+      65.0,
+      165.0
+     ],
+     "front": 171.5
+    }
+   },
+   "negatives": [
+    {
+     "variant": "pocket 68 wide",
+     "failed_as_required": true,
+     "message": "pocket width 68.0000, not 70.0"
+    },
+    {
+     "variant": "opening 44",
+     "failed_as_required": true,
+     "message": "opening 44.0000, not 40.0"
+    },
+    {
+     "variant": "a lug in a rounded pocket corner",
+     "failed_as_required": true,
+     "message": "material inside the pocket outline (corners included): 144.021 mm\u00b3"
+    }
+   ]
+  },
+  "racket_envelope_clear": {
+   "status": "PASS",
+   "evidence": {
+    "clearance_mm": {
+     "pocket": 0.01,
+     "above_rims_over_slots": 0.01,
+     "handle_path": 0.01
+    },
+    "rim_z": 1.0
+   },
+   "negatives": [
+    {
+     "variant": "a lug in a rounded pocket corner",
+     "failed_as_required": true,
+     "message": "material in the racket envelope (pocket): 144.021 mm\u00b3"
+    },
+    {
+     "variant": "a stiffening rib inside the pocket",
+     "failed_as_required": true,
+     "message": "material in the racket envelope (pocket): 748.500 mm\u00b3"
+    },
+    {
+     "variant": "an outer flange raised 4 mm above the rim",
+     "failed_as_required": true,
+     "message": "material in the racket envelope (above_rims_over_slots): 359.100 mm\u00b3"
+    }
+   ]
+  },
+  "box_section_skins": {
+   "status": "PASS",
+   "evidence": {
+    "voids": [
+     {
+      "skin_mm": 3.0,
+      "volume_mm3": 1551.4,
+      "bbox": [
+       -44.0,
+       -12.0,
+       35.0,
+       50.0,
+       -11.0,
+       -2.0
+      ]
+     },
+     {
+      "skin_mm": 3.0,
+      "volume_mm3": 1551.4,
+      "bbox": [
+       12.0,
+       44.0,
+       35.0,
+       50.0,
+       -11.0,
+       -2.0
+      ]
+     }
+    ],
+    "skin_nominal": 3.0,
+    "roof_deg": 50.0
+   },
+   "negatives": [
+    {
+     "variant": "skins 1.5 mm",
+     "failed_as_required": true,
+     "message": "a void only 1.50 mm under the surface (< 2.9)"
+    },
+    {
+     "variant": "no box (cdad0bb walls)",
+     "failed_as_required": true,
+     "message": "0 voids, expected 2 (the box section)"
+    }
+   ]
+  },
+  "fe_cache_never_reuses_other_inputs": {
+   "status": "PASS",
+   "evidence": {
+    "pair_apart_mm3": 25.133,
+    "solves": 8,
+    "key": "sha256 of the cleaned BRep + design + every FE setting (TONGUE_FRONT included) + every argument; held / rigid callbacks bypass the cache"
+   },
+   "negatives": [
+    {
+     "variant": "the 424fd26 fingerprint key",
+     "failed_as_required": true,
+     "message": "the rotated-cylinder part was answered from the other one's solve (25.133 mm\u00b3 apart)"
+    },
+    {
+     "variant": "a key without TONGUE_FRONT",
+     "failed_as_required": true,
+     "message": "a changed TONGUE_FRONT was answered from the old solve"
+    },
+    {
+     "variant": "a key that caches held / rigid callbacks",
+     "failed_as_required": true,
+     "message": "a held / rigid callback was answered from a cached solve"
+    }
+   ]
+  },
+  "saved_results_sealed": {
+   "status": "PASS",
+   "evidence": {
+    "seals": {
+     "FE": "3e5590b56f32fe72",
+     "cdad0bb FE": "3c0305dcb9302665",
+     "bed-edge": "901a09f78a3254ef"
+    },
+    "stiffer": "recomputed from the sealed FE blocks: equal",
+    "fresh": false,
+    "note": "the reuse paths (fe(), bed_edges()) verify the same seals"
+   },
+   "negatives": [
+    {
+     "variant": "FE block edited by hand (realistic/nominal d70 + 0.01 mm)",
+     "failed_as_required": true,
+     "message": "u-holder.json: the saved FE block does not match its seal (edited by hand?): run scripts/u_holder.py"
+    },
+    {
+     "variant": "cdad0bb's FE block edited by hand (realistic/nominal d40 + 0.01 mm)",
+     "failed_as_required": true,
+     "message": "u-holder.json: the saved FE block does not match its seal (edited by hand?): run scripts/u_holder.py"
+    },
+    {
+     "variant": "a bed-edge row edited by hand (its deburr flag flipped)",
+     "failed_as_required": true,
+     "message": "u-holder.json: the saved bed-edge block does not match its seal (edited by hand?): run scripts/u_holder.py"
+    },
+    {
+     "variant": "the record checked as it is, with the FE block edited",
+     "failed_as_required": true,
+     "message": "u-holder.json: the saved FE block does not match its seal (edited by hand?): run scripts/u_holder.py"
+    },
+    {
+     "variant": "the top-level stiffer summary edited by hand (realistic/nominal d70 ratio + 0.01)",
+     "failed_as_required": true,
+     "message": "u-holder.json: its stiffer summary is not the sealed FE blocks' (edited by hand?): {'realistic/nominal': {'d70': 4.6526385128787, 'd40': 4.5749354833206315, 'down': 2.7567531217798993, 'drop': 3.9792889966077567}, 'realistic/none': {'d70': 4.656082164446456, 'd40': 4.586192161118628, 'down': 2.7205800493470327, 'drop': 4.214200054787468}, 'design/nominal': {'d70': 4.5595514584604055, 'd40': 4.4634"
+    }
+   ]
+  },
+  "spreading_3x_less_than_cdad0bb": {
+   "status": "PASS",
+   "evidence": {
+    "reference": "historical cdad0bb:cad/accessories/racket-holder.step (its copy cad/accessories/archive/cdad0bb-racket-holder.step)",
+    "cases": {
+     "realistic/nominal": {
+      "new": {
+       "d70": 0.926,
+       "d40": 1.124,
+       "down": 0.433,
+       "drop": 1.232
+      },
+      "cdad0bb": {
+       "d70": 4.297,
+       "d40": 5.142,
+       "down": 1.194,
+       "drop": 4.901
+      },
+      "less": {
+       "d70": 4.64,
+       "d40": 4.57,
+       "down": 2.76,
+       "drop": 3.98
+      }
+     },
+     "realistic/none": {
+      "new": {
+       "d70": 1.697,
+       "d40": 2.056,
+       "down": 0.433,
+       "drop": 1.897
+      },
+      "cdad0bb": {
+       "d70": 7.901,
+       "d40": 9.43,
+       "down": 1.178,
+       "drop": 7.993
+      },
+      "less": {
+       "d70": 4.66,
+       "d40": 4.59,
+       "down": 2.72,
+       "drop": 4.21
+      }
+     }
+    },
+    "fe_nodes": 35120,
+    "model": "C3D10 (gmsh, h <= 2.5 mm), CalculiX linear static, solid PETG E 1950 MPa nu 0.38; the tongue held rigid over its footprint on the plate (receiver, clamp and rod rigid: their part is estimated separately); each racket a line load on both inner rim rounds over its frame thickness, front-packed against the lips; stresses: element integration points, not within 4 mm of a load node or of the held face, nominal (no notch, anisotropy or creep); each load case solved alone"
+   },
+   "negatives": [
+    {
+     "variant": "cdad0bb itself",
+     "failed_as_required": true,
+     "message": "realistic/nominal: the gaps open 4.30 / 5.14 mm, only 1.00x / 1.00x less than cdad0bb (4.30 / 5.14); needs 3.0x"
+    },
+    {
+     "variant": "the new part first, then cdad0bb (cache)",
+     "failed_as_required": true,
+     "message": "realistic/nominal: the gaps open 4.30 / 5.14 mm, only 1.00x / 1.00x less than cdad0bb (4.30 / 5.14); needs 3.0x"
+    },
+    {
+     "variant": "a solid 8 mm back, no box",
+     "failed_as_required": true,
+     "message": "realistic/nominal: the gaps open 2.08 / 2.49 mm, only 2.07x / 2.06x less than cdad0bb (4.30 / 5.14); needs 3.0x"
+    }
+   ]
+  },
+  "rim_radii_no_sharp_edges": {
+   "status": "PASS",
+   "evidence": {
+    "inner_rim_faces": 4,
+    "inner_rim_radius": 3.0,
+    "other_radius_min": 2.0911,
+    "smooth_edges_checked": 247,
+    "concave_edges": 40,
+    "excluded": "bed edges (the bed_edges gate), the neck behind the back wall, hook-j behind the plate front, the voids"
+   },
+   "negatives": [
+    {
+     "variant": "rim rounds R1.5 with a flat top",
+     "failed_as_required": true,
+     "message": "inner rim rounds [1.5] (not R3.0)"
+    },
+    {
+     "variant": "lower rounds R1.5 (63e8e2c)",
+     "failed_as_required": true,
+     "message": "25 rounds under R2.0: [(1.5, [20.0, 32.1, -13.0]), (1.5, [-20.0, 32.1, -13.0]), (1.5, [40.4, 38.6, -13.0])]"
+    },
+    {
+     "variant": "lower rounds R2.0: skewed to R1.98 on the arm taper",
+     "failed_as_required": true,
+     "message": "4 rounds under R2.0: [(1.991, [44.1, 72.0, -12.9]), (1.991, [-44.1, 72.0, -12.9]), (2.0, [-35.2, 72.0, -12.9])]"
+    },
+    {
+     "variant": "flat (sharp-edged) lip ends",
+     "failed_as_required": true,
+     "message": "18 sharp convex collar edges, e.g. [{'at': [-20.0, 144.7, -13.75], 'deg': 90.0}, {'at': [-20.0, 149.8, -13.75], 'deg': 90.0}, {'at': [-20.0, 150.33, -12.85], 'deg': 90.0}]"
+    }
+   ]
+  },
+  "bed_edges_reachable_protected_deburred": {
+   "status": "PASS",
+   "evidence": {
+    "edges": 27,
+    "reachable": 27,
+    "inconclusive": [],
+    "deburred": 27,
+    "min_exposure_collar_deg": 24.25,
+    "phi_min": 20.0,
+    "neck": [
+     {
+      "mid": [
+       11.0,
+       28.105,
+       -14.0
+      ],
+      "reach": "reachable",
+      "probe": {
+       "at": [
+        11.0,
+        32.911,
+        -14.0
+       ],
+       "deg": 80.0
+      },
+      "exposure_deg": 0.0,
+      "deburred": true
+     },
+     {
+      "mid": [
+       -11.0,
+       28.105,
+       -14.0
+      ],
+      "reach": "reachable",
+      "probe": {
+       "at": [
+        -11.0,
+        32.911,
+        -14.0
+       ],
+       "deg": 80.0
+      },
+      "exposure_deg": 0.0,
+      "deburred": true
+     }
+    ],
+    "counterexample": [
+     {
+      "sphere": [
+       -11.0,
+       32.85,
+       -19.5
+      ],
+      "touches": [
+       -11.0,
+       32.85,
+       -14.0
+      ],
+      "edge_reach": "reachable",
+      "edge_probe": {
+       "at": [
+        -11.0,
+        32.911,
+        -14.0
+       ],
+       "deg": 80.0
+      }
+     },
+     {
+      "sphere": [
+       11.0,
+       32.85,
+       -19.5
+      ],
+      "touches": [
+       11.0,
+       32.85,
+       -14.0
+      ],
+      "edge_reach": "reachable",
+      "edge_probe": {
+       "at": [
+        11.0,
+        32.911,
+        -14.0
+       ],
+       "deg": 80.0
+      }
+     }
+    ],
+    "bulge": 0.2,
+    "probe_r": 5.5,
+    "probe_deg": [
+     45.0,
+     50.0,
+     65.0,
+     80.0,
+     89.0,
+     90.0
+    ],
+    "probe_samples": [
+     0.0,
+     0.25,
+     0.5,
+     0.75,
+     1.0
+    ],
+    "finish": "after printing, break every bottom edge in front of the plate with a deburring tool, about 0.3 mm: the collar's walls, corners, lips and lip ends, inside and outside, and the neck's two sides",
+    "elephant_foot": "Elephant foot compensation 0.15 mm (the Bambu default): keep it",
+    "rows": [
+     {
+      "mid": [
+       11.0,
+       28.105,
+       -14.0
+      ],
+      "normal": [
+       1.0,
+       -0.0
+      ],
+      "length": 9.61,
+      "neck": true,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        11.0,
+        32.911,
+        -14.0
+       ],
+       "deg": 80.0
+      },
+      "exposure_deg": 0.0,
+      "finish": true
+     },
+     {
+      "mid": [
+       -11.0,
+       28.105,
+       -14.0
+      ],
+      "normal": [
+       -1.0,
+       -0.0
+      ],
+      "length": 9.61,
+      "neck": true,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        -11.0,
+        32.911,
+        -14.0
+       ],
+       "deg": 80.0
+      },
+      "exposure_deg": 0.0,
+      "finish": true
+     },
+     {
+      "mid": [
+       -20.0,
+       32.911,
+       -14.0
+      ],
+      "normal": [
+       0.0,
+       -1.0
+      ],
+      "length": 18.0,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        -11.0,
+        32.911,
+        -14.0
+       ],
+       "deg": 89.0
+      },
+      "exposure_deg": 25.0,
+      "finish": true
+     },
+     {
+      "mid": [
+       -41.084,
+       37.916,
+       -14.0
+      ],
+      "normal": [
+       -0.707,
+       -0.707
+      ],
+      "length": 26.84,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        -29.0,
+        32.911,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 25.0,
+      "finish": true
+     },
+     {
+      "mid": [
+       -33.887,
+       45.113,
+       -14.0
+      ],
+      "normal": [
+       0.707,
+       0.707
+      ],
+      "length": 10.86,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        -29.0,
+        43.089,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.5,
+      "finish": true
+     },
+     {
+      "mid": [
+       0.0,
+       43.089,
+       -14.0
+      ],
+      "normal": [
+       0.0,
+       1.0
+      ],
+      "length": 58.0,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        29.0,
+        43.089,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.5,
+      "finish": true
+     },
+     {
+      "mid": [
+       33.887,
+       45.113,
+       -14.0
+      ],
+      "normal": [
+       -0.707,
+       0.707
+      ],
+      "length": 10.86,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        29.0,
+        43.089,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 25.0,
+      "finish": true
+     },
+     {
+      "mid": [
+       41.084,
+       37.916,
+       -14.0
+      ],
+      "normal": [
+       0.707,
+       -0.707
+      ],
+      "length": 26.84,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        29.0,
+        32.911,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.5,
+      "finish": true
+     },
+     {
+      "mid": [
+       20.0,
+       32.911,
+       -14.0
+      ],
+      "normal": [
+       -0.0,
+       -1.0
+      ],
+      "length": 18.0,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        11.0,
+        32.911,
+        -14.0
+       ],
+       "deg": 89.0
+      },
+      "exposure_deg": 24.5,
+      "finish": true
+     },
+     {
+      "mid": [
+       -43.339,
+       72.0,
+       -14.0
+      ],
+      "normal": [
+       -0.981,
+       0.193
+      ],
+      "length": 44.42,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        -46.089,
+        50.0,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.25,
+      "finish": true
+     },
+     {
+      "mid": [
+       -35.911,
+       72.0,
+       -14.0
+      ],
+      "normal": [
+       1.0,
+       -0.0
+      ],
+      "length": 44.0,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        -35.911,
+        50.0,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.5,
+      "finish": true
+     },
+     {
+      "mid": [
+       43.339,
+       72.0,
+       -14.0
+      ],
+      "normal": [
+       0.981,
+       0.193
+      ],
+      "length": 44.42,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        46.089,
+        50.0,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.5,
+      "finish": true
+     },
+     {
+      "mid": [
+       35.911,
+       72.0,
+       -14.0
+      ],
+      "normal": [
+       -1.0,
+       -0.0
+      ],
+      "length": 44.0,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        35.911,
+        50.0,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.5,
+      "finish": true
+     },
+     {
+      "mid": [
+       -35.911,
+       116.0,
+       -14.0
+      ],
+      "normal": [
+       1.0,
+       -0.0
+      ],
+      "length": 44.0,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        -35.911,
+        94.0,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.75,
+      "finish": true
+     },
+     {
+      "mid": [
+       -33.887,
+       142.887,
+       -14.0
+      ],
+      "normal": [
+       0.707,
+       -0.707
+      ],
+      "length": 10.86,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        -35.911,
+        138.0,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.75,
+      "finish": true
+     },
+     {
+      "mid": [
+       -26.125,
+       144.911,
+       -14.0
+      ],
+      "normal": [
+       0.0,
+       -1.0
+      ],
+      "length": 5.75,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        -29.0,
+        144.911,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.75,
+      "finish": true
+     },
+     {
+      "mid": [
+       -20.911,
+       147.25,
+       -14.0
+      ],
+      "normal": [
+       1.0,
+       0.0
+      ],
+      "length": 7.35,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        -23.25,
+        149.589,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.75,
+      "finish": true
+     },
+     {
+      "mid": [
+       -26.125,
+       149.589,
+       -14.0
+      ],
+      "normal": [
+       -0.0,
+       1.0
+      ],
+      "length": 5.75,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        -29.0,
+        149.589,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.75,
+      "finish": true
+     },
+     {
+      "mid": [
+       -37.195,
+       146.195,
+       -14.0
+      ],
+      "normal": [
+       -0.707,
+       0.707
+      ],
+      "length": 18.2,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        -40.589,
+        138.0,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.75,
+      "finish": true
+     },
+     {
+      "mid": [
+       -40.589,
+       116.0,
+       -14.0
+      ],
+      "normal": [
+       -1.0,
+       0.0
+      ],
+      "length": 44.0,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        -40.589,
+        94.0,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.75,
+      "finish": true
+     },
+     {
+      "mid": [
+       35.911,
+       116.0,
+       -14.0
+      ],
+      "normal": [
+       -1.0,
+       0.0
+      ],
+      "length": 44.0,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        35.911,
+        94.0,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 25.0,
+      "finish": true
+     },
+     {
+      "mid": [
+       33.887,
+       142.887,
+       -14.0
+      ],
+      "normal": [
+       -0.707,
+       -0.707
+      ],
+      "length": 10.86,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        35.911,
+        138.0,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 25.0,
+      "finish": true
+     },
+     {
+      "mid": [
+       26.125,
+       144.911,
+       -14.0
+      ],
+      "normal": [
+       0.0,
+       -1.0
+      ],
+      "length": 5.75,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        29.0,
+        144.911,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 25.0,
+      "finish": true
+     },
+     {
+      "mid": [
+       20.911,
+       147.25,
+       -14.0
+      ],
+      "normal": [
+       -1.0,
+       0.0
+      ],
+      "length": 7.35,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        23.25,
+        149.589,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.75,
+      "finish": true
+     },
+     {
+      "mid": [
+       26.125,
+       149.589,
+       -14.0
+      ],
+      "normal": [
+       0.0,
+       1.0
+      ],
+      "length": 5.75,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        29.0,
+        149.589,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.5,
+      "finish": true
+     },
+     {
+      "mid": [
+       37.195,
+       146.195,
+       -14.0
+      ],
+      "normal": [
+       0.707,
+       0.707
+      ],
+      "length": 18.2,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        40.589,
+        138.0,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.5,
+      "finish": true
+     },
+     {
+      "mid": [
+       40.589,
+       116.0,
+       -14.0
+      ],
+      "normal": [
+       1.0,
+       0.0
+      ],
+      "length": 44.0,
+      "neck": false,
+      "reach": "reachable",
+      "reachable": true,
+      "probe": {
+       "at": [
+        40.589,
+        94.0,
+        -14.0
+       ],
+       "deg": 45.0
+      },
+      "exposure_deg": 24.5,
+      "finish": true
+     }
+    ]
+   },
+   "negatives": [
+    {
+     "variant": "plain 90-deg bed edges (no round, no run-out)",
+     "failed_as_required": true,
+     "message": "collar bed edge exposed below 20.0 deg: 0.000"
+    },
+    {
+     "variant": "deburr list of a27b92f (the neck exempt)",
+     "failed_as_required": true,
+     "message": "2 bed edges (0 of them inconclusive) not on the deburr list, e.g. [[11.0, 28.105, -14.0], [-11.0, 28.105, -14.0]]"
+    },
+    {
+     "variant": "deburr list only the pocket-facing edges",
+     "failed_as_required": true,
+     "message": "16 bed edges (0 of them inconclusive) not on the deburr list, e.g. [[11.0, 28.105, -14.0], [-11.0, 28.105, -14.0], [-20.0, 32.911, -14.0]]"
+    },
+    {
+     "variant": "the a27b92f probe (10-90 % of each edge, 4 directions)",
+     "failed_as_required": true,
+     "message": "neck bed edge at x -11 (the counterexample sphere touches it from (-11.0, 32.85, -19.5)) came out inconclusive"
+    }
+   ]
+  },
+  "clamp_cover_pull_off": {
+   "status": "PASS",
+   "evidence": {
+    "travel_mm": 4.0,
+    "drop_mm": 45.0,
+    "gap_at_rest": 0.3,
+    "gap_pulled": 0.3,
+    "neck_half": 11.000000000000075,
+    "cover_seam_half": 11.3
+   },
+   "negatives": [
+    {
+     "variant": "collar back face at y 31.0",
+     "failed_as_required": true,
+     "message": "pulling the cover 4 mm forward, it hits the holder (70.532 mm\u00b3)"
+    },
+    {
+     "variant": "neck 23 wide (past the cover seam)",
+     "failed_as_required": true,
+     "message": "the cover meets the holder at rest (1.800 mm\u00b3)"
+    }
+   ]
+  },
+  "collar_stress_sustained": {
+   "status": "PASS",
+   "evidence": {
+    "collar_fe": {
+     "realistic/none": {
+      "sigma_along": 3.35,
+      "at": [
+       34.7,
+       45.8,
+       -0.7
+      ],
+      "sigma_z": 1.25,
+      "tau_interlayer": 0.78
+     },
+     "design/none": {
+      "sigma_along": 4.53,
+      "at": [
+       34.7,
+       45.8,
+       -0.7
+      ],
+      "sigma_z": 1.68,
+      "tau_interlayer": 1.05
+     },
+     "front/none": {
+      "sigma_along": 7.5,
+      "at": [
+       34.7,
+       45.8,
+       -0.7
+      ],
+      "sigma_z": 2.78,
+      "tau_interlayer": 1.7
+     }
+    },
+    "interface": {
+     "spread": {
+      "tongue_z_tension": 2.4,
+      "tongue_z_compression": 4.26,
+      "nut_slot_z": 2.4,
+      "nut_roof_bearing": 0.67,
+      "nut_roof_shear": 0.28,
+      "shank": 2.34
+     },
+     "front": {
+      "tongue_z_tension": 3.8,
+      "tongue_z_compression": 6.62,
+      "nut_slot_z": 3.8,
+      "nut_roof_bearing": 0.67,
+      "nut_roof_shear": 0.28,
+      "shank": 2.34
+     }
+    },
+    "limits": {
+     "sigma_along": 17.0,
+     "tau_interlayer": 6.7,
+     "z": 11.666666666666666,
+     "basis": "the Ring holder's hanging screens: strengths / 3"
+    }
+   },
+   "negatives": [
+    {
+     "variant": "cdad0bb (6 mm walls), all on the front frame",
+     "failed_as_required": true,
+     "message": "front/none x1: 17.99 MPa along the layers at [34.8, 41.2, -3.1] (> 17.0)"
+    }
+   ]
+  },
+  "momentary_drop_2x_stress": {
+   "status": "PASS",
+   "evidence": {
+    "collar_fe": {
+     "realistic/none": {
+      "sigma_along": 6.7,
+      "at": [
+       34.7,
+       45.8,
+       -0.7
+      ],
+      "sigma_z": 2.49,
+      "tau_interlayer": 1.56
+     },
+     "design/none": {
+      "sigma_along": 9.07,
+      "at": [
+       34.7,
+       45.8,
+       -0.7
+      ],
+      "sigma_z": 3.37,
+      "tau_interlayer": 2.11
+     },
+     "front/none": {
+      "sigma_along": 15.01,
+      "at": [
+       34.7,
+       45.8,
+       -0.7
+      ],
+      "sigma_z": 5.56,
+      "tau_interlayer": 3.39
+     }
+    },
+    "interface": {
+     "spread_drop_x2": {
+      "tongue_z_tension": 4.79,
+      "tongue_z_compression": 8.52,
+      "nut_slot_z": 4.79,
+      "nut_roof_bearing": 1.33,
+      "nut_roof_shear": 0.56,
+      "shank": 4.68
+     },
+     "front_drop_x2": {
+      "tongue_z_tension": 7.6,
+      "tongue_z_compression": 13.24,
+      "nut_slot_z": 7.6,
+      "nut_roof_bearing": 1.33,
+      "nut_roof_shear": 0.56,
+      "shank": 4.68
+     }
+    },
+    "limits": {
+     "sigma_along": 17.0,
+     "tau_interlayer": 13.5,
+     "z": 23.333333333333332,
+     "basis": "the Ring holder's set-down screens (ring_holder_check.support_strength): along the layers unchanged, interlayer shear and Z tension / 1.5"
+    }
+   },
+   "negatives": [
+    {
+     "variant": "cdad0bb (6 mm walls), all on the front frame",
+     "failed_as_required": true,
+     "message": "front/none x2: 35.99 MPa along the layers at [34.8, 41.2, -3.1] (> 17.0)"
+    }
+   ]
+  },
+  "clamp_load_vs_5kg_j_hook": {
+   "status": "PASS",
+   "evidence": {
+    "hook_j": {
+     "kg": 5.0,
+     "floor_y": [
+      37.3,
+      52.3
+     ],
+     "floor_centre_y": 44.8,
+     "lock_line_Nm": 1.2409649999999999,
+     "rod_axis_Nm": 2.19744
+    },
+    "budget": {
+     "spread": 1.0,
+     "front": {
+      "hang_lock": 1.6,
+      "hang_rod": 1.1,
+      "set_down": 3.1
+     }
+    },
+    "spread": {
+     "y": 94.0,
+     "lock": 0.707,
+     "rod": 0.504
+    },
+    "front": {
+     "y": 134.0,
+     "lock": 1.086,
+     "rod": 0.718,
+     "drop_lock": 2.172,
+     "drop_rod": 1.436
+    }
+   },
+   "negatives": [
+    {
+     "variant": "collar 60 mm farther out",
+     "failed_as_required": true,
+     "message": "spread, lock line: 1.276x a 5 kg J hook (> 1.0x)"
+    }
+   ]
+  },
+  "clearance_clamp_neighbours_lift": {
+   "status": "PASS",
+   "evidence": {
+    "lift_mm": 50.0,
+    "gaps_mm": {
+     "clamp front at x -90": 29.24,
+     "hook-j at x -90": 32.0,
+     "clamp front at x +90": 29.24,
+     "hook-j at x +90": 32.0
+    }
+   },
+   "negatives": [
+    {
+     "variant": "pocket 150 wide (reaches the neighbouring hook)",
+     "failed_as_required": true,
+     "message": "the collar meets the hook-j at x -90 (1588.318 mm\u00b3)"
+    }
+   ]
+  },
+  "holder_pair_on_adjacent_rods": {
+   "status": "PASS",
+   "evidence": {
+    "rule_dz_mm": 66.0,
+    "measured_min_dz_mm": 65.3,
+    "min_dz_bracket_mm": [
+     65.291,
+     65.3
+    ],
+    "gaps_at_rule": {
+     "neighbour at x +90": {
+      "at_rest": 49.415,
+      "lifted": 1.0
+     },
+     "neighbour at x -90": {
+      "at_rest": 49.415,
+      "lifted": 1.0
+     }
+    },
+    "same_height_overlap_mm3": 898.7,
+    "lift_mm": 50.0,
+    "note": "clamp centre to clamp centre, adjacent rods; empty holders (with rackets the heads reach past rods n+-1 and n+-2 too)"
+   },
+   "negatives": [
+    {
+     "variant": "side by side at the same height",
+     "failed_as_required": true,
+     "message": "holders on adjacent rods 0 mm apart: 0.000 mm between them"
+    },
+    {
+     "variant": "65 mm apart: lifted, the lower one touches the upper one",
+     "failed_as_required": true,
+     "message": "holders 65 mm apart: lifted 50 mm the lower one comes within 0.000 mm of the upper one (< 0.3)"
+    },
+    {
+     "variant": "20 mm apart: clear, but the lower one cannot be lifted off",
+     "failed_as_required": true,
+     "message": "holders 20 mm apart: lifting the lower one 50 mm hits the upper one (1989.836 mm\u00b3)"
+    }
+   ]
+  },
+  "lock_l_key_below": {
+   "status": "PASS",
+   "evidence": {
+    "short arm, in the screw": 6.7,
+    "long arm, 60\u00b0 stroke": 25.7,
+    "hand": 7.2,
+    "M3 head path \u00d85.7": 5.0,
+    "driver shaft \u00d83": 8.0,
+    "slim handle \u00d814": 38.0,
+    "note": "with the rackets out: their handles hang where the key swings"
+   },
+   "negatives": [
+    {
+     "variant": "a lug hanging under the collar, in the key stroke",
+     "failed_as_required": true,
+     "message": "the long arm, 60\u00b0 stroke meets the part (48.000 mm\u00b3)"
+    }
+   ]
+  }
+ },
+ "failed": []
+}

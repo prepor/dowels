@@ -1,0 +1,16 @@
+# Cloudflare Pages' response headers for dowels.prepor.dev. The site build copies this file to the site's root; Pages
+# reads it and does not serve it.
+# Everything a page loads that must match it (its stylesheets and fonts, its scripts, the generator's worker and wasm,
+# the kit drawings) is in one folder named by its content, /r/<digest>/ (generator/demo/serve.mjs): another revision
+# has another folder, so a page never loads another revision's files, and those files are cached for good. The pages
+# and the few files with a stable name (the favicons, robots.txt, the sitemap, the licence texts, the social preview,
+# the main page's drawings) are asked again on every visit (no-cache: a 304, no download, while unchanged).
+# generator/demo/sitecheck.mjs refuses a long cache for any file whose name does not change with its content.
+/*
+  Cache-Control: no-cache
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/r/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable

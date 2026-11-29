@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 196 42" width="196" height="42" class="kv" role="img"><title>Pencil drawing: screw 5x50.</title><style>
+.fill{fill:#f6f6f6}
+.ln{fill:none;stroke:#1d1d1d;stroke-linecap:round;stroke-linejoin:round}
+.w3{stroke-width:1.55}.wr{stroke-width:.8;stroke:#3a3a3a}.w2{stroke-width:1.05}.w1{stroke-width:.6;stroke:#5c5c5c}.w0{stroke-width:.45;stroke:#8c8c8c}
+.e2{opacity:.38;stroke-width:.6}
+.h,.hd,.hp,.hg{fill:none;stroke:#3a3a3a;stroke-linecap:round;stroke-width:.55}
+.h{opacity:.62}.hd{opacity:.72;stroke-width:.6}.hp{opacity:.42;stroke-width:.5}.hg{opacity:.33;stroke-width:.5}
+.cn{fill:none;stroke:#9a9a9a;stroke-width:.6;stroke-linecap:round}
+.cl{fill:none;stroke:#8a8a8a;stroke-width:.6;stroke-dasharray:18 4 3 4}
+.ph{fill:none;stroke:#6a6a6a;stroke-width:.8;stroke-dasharray:16 4 3 4;stroke-linecap:round}
+.ring{fill:none;stroke:#2a2a2a;stroke-width:1}
+.lbl{font:500 15px ui-monospace,monospace;fill:#3a3a3a}
+.gr{fill:none;stroke:#c4c4c4;stroke-width:.5}
+.ly{fill:none;stroke:#3c3c3c;stroke-width:.55;opacity:.8}
+.st{fill:none;stroke:#6a6a6a;stroke-width:.32;stroke-linecap:round}
+.paper{fill:#f6f6f6}
+.hw{fill:none;stroke:#3a3a3a;stroke-linecap:round;stroke-width:.5;opacity:.42}
+.fb{fill:none;stroke:#5a5a5a;stroke-width:.55;opacity:.7;stroke-linecap:round}
+.lk{fill:none;stroke:#8a8a8a;stroke-width:.7;stroke-dasharray:2 5;stroke-linecap:round}
+.gh{fill:none;stroke:#555;stroke-width:1;stroke-dasharray:7 5;stroke-linecap:round}
+.qm{fill:#1d1d1d}
+
+.dim{fill:none;stroke:#454545;stroke-width:.7}
+.dimt{font:400 12px 'Geist Mono',ui-monospace,Menlo,monospace;fill:#454545}
+.brk{fill:#f6f6f6;stroke:none}
+.bed{fill:none;stroke:#2a2a2a;stroke-width:1}
+.hwl{fill:none;stroke:#1d1d1d;stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round}
+.hwt{fill:none;stroke:#5c5c5c;stroke-width:.6;stroke-linecap:round}
+</style><path class="hwl" d="M7.7 3.5l-4.1 2.1-.1 30.8 4.2 2.1M7.7 38.5l1.8-.5 1.8-1.4 1.6-2.4 1.2-3.2 .8-3.8 .4-4.1 0-4.2-.5-4.1-.9-3.7-1.2-3.2-1.5-2.4-1.7-1.5-1.8-.5M15.4 12.2l154-.1 20.9 8.9-20.9 8.8-154 0"/><path class="hwt" d="M25.9 12.2l4.2 17.6M34.3 12.2l4.2 17.6M42.7 12.2l4.2 17.6M51.1 12.2l4.2 17.6M59.5 12.2l4.2 17.6M67.9 12.2l4.2 17.6M76.3 12.2l4.2 17.6M84.7 12.2l4.2 17.6M93.1 12.2l4.2 17.6M101.5 12.2l4.2 17.6M109.9 12.2l4.2 17.6M118.3 12.2l4.2 17.6M126.7 12.2l4.2 17.6M135.1 12.2l4.2 17.6M143.5 12.2l4.2 17.6M151.9 12.2l4.2 17.6M160.3 12.2l4.2 17.6"/></svg>

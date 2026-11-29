@@ -1,0 +1,19 @@
+{
+  "asset": "Wood 096",
+  "author": "ambientCG",
+  "source": "https://ambientcg.com/view?id=Wood096",
+  "download": "https://ambientcg.com/get?file=Wood096_2K-JPG.zip",
+  "license": "CC0 1.0",
+  "license_url": "https://docs.ambientcg.com/license/",
+  "use": "pale pine on the rods in the frame, accessory and integration renders",
+  "files": [
+    {
+      "file": "Wood096_2K-JPG_Color.jpg",
+      "sha256": "421925658a123eaaf1f6ad09086d7d9556948d9a1ae92d353523bf6721271893"
+    },
+    {
+      "file": "Wood096_2K-JPG_NormalGL.jpg",
+      "sha256": "6f076b249a7f27d1ba5fee873c5ea2446066efa57129bf75a86824b6b258e142"
+    }
+  ]
+}

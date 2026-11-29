@@ -1,0 +1,412 @@
+{
+ "source_sha256": "82f2ec33b6ea0c4368ab2c68aa84d9487276b02bfdae635e6c3557142108e66a",
+ "accessories_sha256": "15b71217aad622e2f8dead9687ad26a1eff3c8f36c551a88c08e22c5d37c3376",
+ "today_hooks_sha256": {
+  "hook-j": "4e2d8b8912493280bee5bc2221f28a4c414badd62efe3137ecfb9605b1655f38",
+  "hook-j-deep": "8c80df03826118d5672d3ee4469d7450c412f40600ceca71edb3dbd7d815fe74"
+ },
+ "coordinates": "Clamp-local: rod axis x=y=0, wall y=-21, receiver centre z=0, +y room (after the 5 mm setback)",
+ "interface": "hook-j.step as saved, cut at the plate front y 27.3; plate not rounded",
+ "retired": {
+  "parts": [
+   "hook-horn-35-rect",
+   "hook-horn-45-rect",
+   "hook-soft-35-rect",
+   "hook-soft-45-rect",
+   "hook-soft-55-rect"
+  ],
+  "why": "2026-10-29 (Andrey): no rectangular accessories"
+ },
+ "print": "Standing as it hangs (no rotation): tongue, plate and arm floor on the bed (z -14). PETG, no supports.",
+ "load_models": {
+  "root": "accessories_check.arm_root: 50 N at the measured reach, full moment at every horizontal cut, interlayer tension at the front fibre; reported at 5 kg",
+  "arm": "50 N at the tip, moment F x (tip - y) at every vertical cut on the real section; along-layer tension at the top fibre; reported at 5 kg",
+  "lip": "24.5 N (half of 5 kg) out into the room at the lip top; interlayer tension at every horizontal cut through the lip from the bowl up",
+  "equal_stress_load": "the load on this part that gives hook-j its 5 kg root stress"
+ },
+ "status": "Unprinted; no load rating.",
+ "designs": {
+  "horn": {
+   "edge_r": 2.4,
+   "nose_deg": 48.0,
+   "root_top": 16.0,
+   "plan": [
+    [
+     -10.5,
+     -2.0
+    ],
+    [
+     -10.4,
+     2.0
+    ],
+    [
+     -8.4,
+     12.0
+    ],
+    [
+     -6.6,
+     -13.0
+    ],
+    [
+     -5.8,
+     0.0
+    ]
+   ]
+  },
+  "soft": {
+   "edge_r": 2.4,
+   "nose_deg": 48.0,
+   "root_top": 7.0,
+   "floor_top": -5.0,
+   "plan_root": -11.0,
+   "plan_tip": -9.5,
+   "tip_r": 5.0
+  }
+ },
+ "reaches": {
+  "horn": [
+   35.0,
+   45.0
+  ],
+  "soft": [
+   35.0,
+   45.0,
+   55.0
+  ]
+ },
+ "reference": {
+  "hook-j": {
+   "root_5kg": 4.307099699448812,
+   "arm_5kg": 4.269854158275534,
+   "lip": 1.2987102255060947,
+   "lip_rise": 10.99999999049049,
+   "throat": 29.121625489990233,
+   "volume": 15000.739944298746
+  },
+  "hook-j-deep": {
+   "root_5kg": 5.537699613577044,
+   "arm_5kg": 5.8829756894813565,
+   "lip": 1.2987102202073049,
+   "lip_rise": 10.999999961965873,
+   "throat": 39.12162166209791,
+   "volume": 16980.739944239824
+  }
+ },
+ "parts": {
+  "hook-horn-35": {
+   "shape": "Horn",
+   "reach_nominal": 35.0,
+   "rect": false,
+   "step": "cad/accessories/hook-horn-35.step",
+   "stl": "print/accessories/hook-horn-35.stl",
+   "print_translation": [
+    0.0,
+    -39.300000000024745,
+    14.0
+   ],
+   "size": [
+    22.000000200000144,
+    46.00000000005154,
+    37.00000020000007
+   ],
+   "front_y": 62.30000000005052,
+   "front_from_wall": 83.30000000005052,
+   "reach": 35.00000000005052,
+   "volume_mm3": 12465.602187621804,
+   "mass_g_petg": 15.831314778279692,
+   "root": {
+    "reach": 35.00000000005052,
+    "moment_Nmm": 1750.000000002526,
+    "stress_5kg": 4.307528866276744,
+    "at_z": 15.61,
+    "area": 178.00492329074874,
+    "min_area": 177.96158112251425,
+    "hook_j_stress_5kg": 4.307099699448812,
+    "vs_hook_j": 1.000099641721316,
+    "equal_stress_load_kg": 4.999501841030837
+   },
+   "arm": {
+    "stress_5kg": 5.382032218170091,
+    "at_y": 42.11,
+    "from_plate": 14.81,
+    "area": 133.2527165175422,
+    "width": 15.69541775141931,
+    "hook_j_stress_5kg": 4.269854158275534,
+    "vs_hook_j": 1.260472142295308,
+    "equal_stress_load_kg": 3.966767556556266
+   },
+   "lip": {
+    "lip_top_z": 7.861923047725853,
+    "lip_y": 59.70000000000043,
+    "bowl_z": -5.499999993163151,
+    "bowl_y": 49.70000000000029,
+    "bowl_from_plate": 22.40000000000029,
+    "lip_rise": 13.361923040889003,
+    "throat_at_z": 5.861923047725853,
+    "throat": 28.0551060609452,
+    "lip_pull_N": 24.525000000000002,
+    "lip_stress": 3.6375429668393275,
+    "lip_at_z": -0.59,
+    "lip_section_depth": 7.15495989286967,
+    "lip_section_width": 11.210548218399616,
+    "hook_j_lip_stress": 1.2987102255060947,
+    "hook_j_lip_rise": 10.99999999049049,
+    "hook_j_throat": 29.121625489990233,
+    "equal_stress_pull_N": 29.039277636565146
+   },
+   "equal_stress_load_kg": 4.999501841030837
+  },
+  "hook-horn-45": {
+   "shape": "Horn",
+   "reach_nominal": 45.0,
+   "rect": false,
+   "step": "cad/accessories/hook-horn-45.step",
+   "stl": "print/accessories/hook-horn-45.stl",
+   "print_translation": [
+    0.0,
+    -44.30000000002476,
+    14.0
+   ],
+   "size": [
+    22.000000200000144,
+    56.00000000005157,
+    37.00000020000003
+   ],
+   "front_y": 72.30000000005055,
+   "front_from_wall": 93.30000000005055,
+   "reach": 45.00000000005055,
+   "volume_mm3": 14178.491575602628,
+   "mass_g_petg": 18.006684301015337,
+   "root": {
+    "reach": 45.00000000005055,
+    "moment_Nmm": 2250.0000000025275,
+    "stress_5kg": 5.538083955932539,
+    "at_z": 15.71,
+    "area": 178.00926449974102,
+    "min_area": 177.96158112251413,
+    "hook_j_stress_5kg": 4.307099699448812,
+    "vs_hook_j": 1.285803520322796,
+    "equal_stress_load_kg": 3.888619000471215
+   },
+   "arm": {
+    "stress_5kg": 7.431986032937712,
+    "at_y": 43.21,
+    "from_plate": 15.91,
+    "area": 139.72140488797356,
+    "width": 16.560911697921007,
+    "hook_j_stress_5kg": 4.269854158275534,
+    "vs_hook_j": 1.74057140067268,
+    "equal_stress_load_kg": 2.8726198753280943
+   },
+   "lip": {
+    "lip_top_z": 7.8619674062820515,
+    "lip_y": 69.70000000000057,
+    "bowl_z": -5.499999998791791,
+    "bowl_y": 54.60000000000036,
+    "bowl_from_plate": 27.30000000000036,
+    "lip_rise": 13.361967405073843,
+    "throat_at_z": 5.8619674062820515,
+    "throat": 37.639121822636355,
+    "lip_pull_N": 24.525000000000002,
+    "lip_stress": 3.3286268249470856,
+    "lip_at_z": 0.41,
+    "lip_section_depth": 7.044060785608423,
+    "lip_section_width": 11.121260317226785,
+    "hook_j_lip_stress": 1.2987102255060947,
+    "hook_j_lip_rise": 10.99999999049049,
+    "hook_j_throat": 29.121625489990233,
+    "equal_stress_pull_N": 31.73429335403536
+   },
+   "equal_stress_load_kg": 3.888619000471215
+  },
+  "hook-soft-35": {
+   "shape": "Soft J",
+   "reach_nominal": 35.0,
+   "rect": false,
+   "step": "cad/accessories/hook-soft-35.step",
+   "stl": "print/accessories/hook-soft-35.stl",
+   "print_translation": [
+    0.0,
+    -39.29999999999949,
+    14.0
+   ],
+   "size": [
+    22.000000200000144,
+    46.00000000000104,
+    37.0000002
+   ],
+   "front_y": 62.30000000000001,
+   "front_from_wall": 83.30000000000001,
+   "reach": 35.000000000000014,
+   "volume_mm3": 14470.846894484432,
+   "mass_g_petg": 18.377975555995228,
+   "root": {
+    "reach": 35.000000000000014,
+    "moment_Nmm": 1750.0000000000007,
+    "stress_5kg": 4.307099697770427,
+    "at_z": 7.01,
+    "area": 177.96158063031135,
+    "min_area": 177.96158063031135,
+    "hook_j_stress_5kg": 4.307099699448812,
+    "vs_hook_j": 0.9999999996103214,
+    "equal_stress_load_kg": 5.0000000019483934
+   },
+   "arm": {
+    "stress_5kg": 4.263925932388602,
+    "at_y": 37.11,
+    "from_plate": 9.81,
+    "area": 193.61888901389304,
+    "width": 21.17098657665747,
+    "hook_j_stress_5kg": 4.269854158275534,
+    "vs_hook_j": 0.9986116092805086,
+    "equal_stress_load_kg": 5.006951605141521
+   },
+   "lip": {
+    "lip_top_z": 6.199999809265124,
+    "lip_y": 59.00000000000042,
+    "bowl_z": -5.0,
+    "bowl_y": 51.600000000000314,
+    "bowl_from_plate": 24.300000000000317,
+    "lip_rise": 11.199999809265124,
+    "throat_at_z": 4.199999809265124,
+    "throat": 28.568148881859297,
+    "lip_pull_N": 24.525000000000002,
+    "lip_stress": 1.2898594537609605,
+    "lip_at_z": -1.79,
+    "lip_section_depth": 7.423120741377225,
+    "lip_section_width": 19.445346119099614,
+    "hook_j_lip_stress": 1.2987102255060947,
+    "hook_j_lip_rise": 10.99999999049049,
+    "hook_j_throat": 29.121625489990233,
+    "equal_stress_pull_N": 81.89389923141037
+   },
+   "equal_stress_load_kg": 5.0000000019483934
+  },
+  "hook-soft-45": {
+   "shape": "Soft J",
+   "reach_nominal": 45.0,
+   "rect": false,
+   "step": "cad/accessories/hook-soft-45.step",
+   "stl": "print/accessories/hook-soft-45.stl",
+   "print_translation": [
+    0.0,
+    -44.29999999999949,
+    14.0
+   ],
+   "size": [
+    22.000000200000144,
+    56.00000000000104,
+    37.0000002
+   ],
+   "front_y": 72.30000000000001,
+   "front_from_wall": 93.30000000000001,
+   "reach": 45.000000000000014,
+   "volume_mm3": 16284.259368721012,
+   "mass_g_petg": 20.681009398275688,
+   "root": {
+    "reach": 45.000000000000014,
+    "moment_Nmm": 2250.000000000001,
+    "stress_5kg": 5.537699611419229,
+    "at_z": 7.01,
+    "area": 177.96158063031123,
+    "min_area": 177.96158063031123,
+    "hook_j_stress_5kg": 4.307099699448812,
+    "vs_hook_j": 1.2857142852132954,
+    "equal_stress_load_kg": 3.8888888904042296
+   },
+   "arm": {
+    "stress_5kg": 5.935981896268629,
+    "at_y": 38.01,
+    "from_plate": 10.71,
+    "area": 191.98345709903413,
+    "width": 21.293846714800917,
+    "hook_j_stress_5kg": 4.269854158275534,
+    "vs_hook_j": 1.3902071771617592,
+    "equal_stress_load_kg": 3.5965862370297774
+   },
+   "lip": {
+    "lip_top_z": 6.199999809265121,
+    "lip_y": 69.00000000000057,
+    "bowl_z": -5.0,
+    "bowl_y": 61.600000000000456,
+    "bowl_from_plate": 34.30000000000046,
+    "lip_rise": 11.19999980926512,
+    "throat_at_z": 4.199999809265121,
+    "throat": 38.5681488818593,
+    "lip_pull_N": 24.525000000000002,
+    "lip_stress": 1.2970103258286807,
+    "lip_at_z": -1.79,
+    "lip_section_depth": 7.425231280002407,
+    "lip_section_width": 19.347825375908545,
+    "hook_j_lip_stress": 1.2987102255060947,
+    "hook_j_lip_rise": 10.99999999049049,
+    "hook_j_throat": 29.121625489990233,
+    "equal_stress_pull_N": 81.44238949022429
+   },
+   "equal_stress_load_kg": 3.8888888904042296
+  },
+  "hook-soft-55": {
+   "shape": "Soft J",
+   "reach_nominal": 55.0,
+   "rect": false,
+   "step": "cad/accessories/hook-soft-55.step",
+   "stl": "print/accessories/hook-soft-55.stl",
+   "print_translation": [
+    0.0,
+    -49.29999999999949,
+    14.0
+   ],
+   "size": [
+    22.000000200000144,
+    66.00000000000104,
+    37.0000002
+   ],
+   "front_y": 82.30000000000001,
+   "front_from_wall": 103.30000000000001,
+   "reach": 55.000000000000014,
+   "volume_mm3": 18100.068149343755,
+   "mass_g_petg": 22.98708654966657,
+   "root": {
+    "reach": 55.000000000000014,
+    "moment_Nmm": 2750.000000000001,
+    "stress_5kg": 6.768299525067573,
+    "at_z": 7.01,
+    "area": 177.96158063031135,
+    "min_area": 177.96158063031135,
+    "hook_j_stress_5kg": 4.307099699448812,
+    "vs_hook_j": 1.5714285708161635,
+    "equal_stress_load_kg": 3.1818181830581818
+   },
+   "arm": {
+    "stress_5kg": 7.6302922563404785,
+    "at_y": 38.41,
+    "from_plate": 11.11,
+    "area": 192.02205620818313,
+    "width": 21.39946012845018,
+    "hook_j_stress_5kg": 4.269854158275534,
+    "vs_hook_j": 1.787014725444891,
+    "equal_stress_load_kg": 2.7979623943810603
+   },
+   "lip": {
+    "lip_top_z": 6.199999809265116,
+    "lip_y": 79.00000000000071,
+    "bowl_z": -5.0,
+    "bowl_y": 71.60000000000059,
+    "bowl_from_plate": 44.300000000000594,
+    "lip_rise": 11.199999809265115,
+    "throat_at_z": 4.199999809265116,
+    "throat": 48.5681488818593,
+    "lip_pull_N": 24.525000000000002,
+    "lip_stress": 1.3018777491171323,
+    "lip_at_z": -1.79,
+    "lip_section_depth": 7.423079656454689,
+    "lip_section_width": 19.28592305686773,
+    "hook_j_lip_stress": 1.2987102255060947,
+    "hook_j_lip_rise": 10.99999999049049,
+    "hook_j_throat": 29.121625489990233,
+    "equal_stress_pull_N": 81.13789501404118
+   },
+   "equal_stress_load_kg": 3.1818181830581818
+  }
+ }
+}

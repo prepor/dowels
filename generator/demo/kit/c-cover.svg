@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 93 66" width="93" height="66" class="kv" role="img"><title>Pencil drawing: cover.</title><style>
+.fill{fill:#f6f6f6}
+.ln{fill:none;stroke:#1d1d1d;stroke-linecap:round;stroke-linejoin:round}
+.w3{stroke-width:1.55}.wr{stroke-width:.8;stroke:#3a3a3a}.w2{stroke-width:1.05}.w1{stroke-width:.6;stroke:#5c5c5c}.w0{stroke-width:.45;stroke:#8c8c8c}
+.e2{opacity:.38;stroke-width:.6}
+.h,.hd,.hp,.hg{fill:none;stroke:#3a3a3a;stroke-linecap:round;stroke-width:.55}
+.h{opacity:.62}.hd{opacity:.72;stroke-width:.6}.hp{opacity:.42;stroke-width:.5}.hg{opacity:.33;stroke-width:.5}
+.cn{fill:none;stroke:#9a9a9a;stroke-width:.6;stroke-linecap:round}
+.cl{fill:none;stroke:#8a8a8a;stroke-width:.6;stroke-dasharray:18 4 3 4}
+.ph{fill:none;stroke:#6a6a6a;stroke-width:.8;stroke-dasharray:16 4 3 4;stroke-linecap:round}
+.ring{fill:none;stroke:#2a2a2a;stroke-width:1}
+.lbl{font:500 15px ui-monospace,monospace;fill:#3a3a3a}
+.gr{fill:none;stroke:#c4c4c4;stroke-width:.5}
+.ly{fill:none;stroke:#3c3c3c;stroke-width:.55;opacity:.8}
+.st{fill:none;stroke:#6a6a6a;stroke-width:.32;stroke-linecap:round}
+.paper{fill:#f6f6f6}
+.hw{fill:none;stroke:#3a3a3a;stroke-linecap:round;stroke-width:.5;opacity:.42}
+.fb{fill:none;stroke:#5a5a5a;stroke-width:.55;opacity:.7;stroke-linecap:round}
+.lk{fill:none;stroke:#8a8a8a;stroke-width:.7;stroke-dasharray:2 5;stroke-linecap:round}
+.gh{fill:none;stroke:#555;stroke-width:1;stroke-dasharray:7 5;stroke-linecap:round}
+.qm{fill:#1d1d1d}
+
+.dim{fill:none;stroke:#454545;stroke-width:.7}
+.dimt{font:400 12px 'Geist Mono',ui-monospace,Menlo,monospace;fill:#454545}
+.brk{fill:#f6f6f6;stroke:none}
+.bed{fill:none;stroke:#2a2a2a;stroke-width:1}
+.hwl{fill:none;stroke:#1d1d1d;stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round}
+.hwt{fill:none;stroke:#5c5c5c;stroke-width:.6;stroke-linecap:round}
+</style><path class="fill" fill-rule="evenodd" d="M45 59.8l-11-1-11-3-8.7-4.6-5.5-5.2-2.3-4-1-5 0-6 .7-4 1-1.7-.4-7 .5-.5 35.4-12.3 3.3 2.3 16 2.4 7.3 2.3 6.7 2.7 1.3 1.6 4.9 3.9 3 4.6 1.3 4 0 9.7-2.7 6.3-2.8 1.9-.7 0-30.6-27.7-28.2 9.8 1.5 1.9 1.3 0 3 1.3 .5 .5 0 2.3 19.4 17.4 0 6-2.2 1.1z"/><g class="hx"><path class="h" d="M7.3 23.4l.3-1.3 .9-.9M7 41.5l.7-1.3 .9-1.3M8.6 43.8l.7-1.7 1-1.5M18.9 27.1l1-2 .6-2.3M9.7 46.4l1.7-1.4 1.1-1.8M21.7 29.4l2.1-3.7 1.7-3.9M13.1 48.8l1-1.7 1.3-1.5M17.4 42l1.5-1.7 .8-2.1M27 27.4l1.8-3.8 1.7-4M15.1 51.3l1.6-2.3 1.3-2.4M20.3 43l1.5-2.1 1.1-2.5M30.8 26l2.5-3.9 2.6-3.8M17.5 52.7l1.3-2.4 1.6-2.2M23.7 43.6l1.1-2.5 1-2.6M34.7 24.3l2.3-3.7 2.9-3.4M20.9 53.6l1.2-2.2 1.5-1.9M40.1 21.8l2.4-3.4 2.7-3.1M22.9 55.3l1.3-2.6 2.2-2M44.2 21.2l2.5-3.8 2.5-3.8M26.4 55.7l1-2.2 1-2.2M49 19.5l1.1-2.3 1.3-2.2M29.3 57.4l1.1-2.7 1.5-2.4M51.6 20.4l1.2-1.6 .8-1.9M33 58.2l.7-3 2-2.3M54.2 23.2l.9-1.8 1-1.7M35.8 58.1l.9-2.6 1.7-2.1M56.8 24.7l.6-1.9 1.1-1.6M39 59l1.7-2.7 1.8-2.6M58.6 27.1l1.4-1.7 1.5-1.7M43.1 59.2l1.6-2.8 .9-3.2M61.4 29.2l1-1.9 1-1.9M64.8 23l1.2-1.5 1.1-1.4M45 59.6l1.1-1.8 1.4-1.7M63.2 31.2l.7-2.2 1.8-1.5M66.7 24.8l1.7-1.7 1.4-1.9M65.8 33.1l.7-2 .7-2.1M70.5 25.4l1.1-2.1 .9-2.2M68.2 35.4l1.5-1.7 1.2-1.8M73.9 26.4l1.5-2.7 1.5-2.8M70.1 37.6l1.4-1.6 1.1-1.9M73.4 39l1-1.3 1.1-1.1M74.7 40.7l1.1-1.3 1.6-1.1M77.3 43.4l1-1.9 1.2-1.9M80.5 46l1.7-3.3 1.8-3.2M85.8 36.3l.5-.8 .3-.8M82.7 45.8l1.4-2.7 1.8-2.4"/><path class="hd" d="M72.6 21.7l2.2 1.1 2.2 1.1M69.2 24.1l1.8 .9 1.6 1.3M46.3 14.8l1.7 1.3 1.8 1.5M84.9 39.4l.8 .2 .7 .5M42.7 16.9l3.2 1.4 3.1 1.5M81.6 41.5l2 .9 1.8 1.1M37 18.5l3.4 1.5 3.1 2M80.9 46l.8 .5 .9 .5M31.7 20.3l3.2 1.8 3.1 2M28.7 21.4l2.9 2.3 3.5 1.3M23.7 22.7l3.1 2 3.1 2M19.4 24.2l2.7 2.4 3 2M20.5 38.5l2.9 2.2 3.2 1.7M45.9 53.9l.6 1 .9 .5M17.7 41.7l1.9 .5 1.6 1.2M37.8 53.3l4.6 3.1 4.3 3.6M26.3 51.3l3.8 2.3 3.7 2.3M35.9 57l2.1 1.6 2.4 1.3M28 56.9l.6 .6 .6 .5"/></g><g class="lx"><path class="ln w3" d="M44.9 59.8l-10.5-1.2-11.4-2.7-8.9-4.8-5.2-4.8-2.6-4.3-1-5.3 .7-8 1.3-3.7-.3-1 .2-5.9 35.4-12.6 3.5 2.2 15.8 2.5 7.3 2.6 6.9 2.7 1 1.3 5 4 2.1 2.8 2.2 5.8 .3 9.3-1.3 4.4-1.5 2.5-1 .9-2.3 .8-31-27.7-28 10 1.3 1.3 4.6 1.8 .4 2.9 18.9 17 .3 6-2 1.2"/><path class="ln w2" d="M77 16.8l4.2 3.3 3.3 3.9 1.7 4.3 .3 4.4M71.9 14l-9.1-3.5-15.8-2.3-2.4-.8-1.9-1.4 0 .6M75.8 15.7l-1.9-1-2.5-.4-3.7 .4 .2 .5-.6-.7-.6 .7M76.9 22.4l0 .4 0-5.4-.8-1.3 .2 .6M76.9 17.7l-1.7 4.1 .1 5.3 1.6-4.3M86.5 31.4l-.6 3.6-1.5 3.3-1.5 2.2-2.2 .6-31.1-27.3 .5 5.9-28.3 9.5M86.3 39.5l-1 3-1.7 2.8-.7 1-2 .7-31.1-27.6M75.4 26.9l-6.9-.8-2.8-1.2-.2-5.3 3 1.1 6.9 1.1M67.1 14.6l-1.7 1.4-.7 1.1-.2 5.7 .1-.4M64.5 17.7l.8 1.7-.1 4.9-.4-.5M65.2 24.3l-.5 .3 0-4.5 .6-.7M42.7 6l-35.5 12.6-.1 5.6M49.8 13.6l-33.6 11.7 0 .6M16.2 25.3l6.4 5.7M28 35.8l19.1 17.1 .1 6-2.3 .9-10.5-.9-7.7-1.8-6.8-2.6-5.7-3.5-4.1-3.8-2.7-4.2-1.3-4.3M47.1 53l-2.1 .8-4.3-.1-5.8-.8-6.2-1.5-8.9-3.4-3.8-2.1-3.3-2.4-4.3-4.7-2.1-4.9-.3-2.6 .3-2.7 2.6-7.4-.4-1.4-1.4-1.4M18.1 31.7l.5 0 .4 .6-.2-.5 1.2-.2 3.6 0 3.7 1.2 .5 .7M27.9 39.5l.1 .4 0-5.4-.9-1.4 .2 .7M28 39.8l-1.5 4.1 .1-4.9 1.4-4.1M26.4 44l-6.8-.9-2.8-1.1-.3-5.2 3.1 1 6.8 1.2M15.6 39.4l0 .5 .1-5.7 .7-1.1 1.7-1.3-.3 .5M6 37.1l0-5.8M15.6 34.8l.8 1.7-.2 4.9-.4-.6M16.2 41.4l-.5 .4 .1-4.5 .6-.8"/><path class="ln w1" d="M48.9 18.5l1 .9 15.5 13.9 15.5 13.8 1.4 1.1M50.3 19.2l-.5 .2-28.5 9.9-.9 .3M47.1 58.9l-2.1 .7-2.4-.2-10.6-1.3-8-2.3-7.3-3.4M9.2 45.6l3.6 3.8 4.2 3.2"/></g></svg>

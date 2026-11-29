@@ -1,0 +1,31 @@
+{
+  "name": "dowel-generator",
+  "private": true,
+  "type": "module",
+  "description": "Dowel Wall Storage generator: the printable parts as parametric replicad (OpenCascade) code, all but the shelf bracket, its fork adapters and its coupon (FreeCAD-only: scripts/shelf_bracket.py). node_modules live in ~/.cache/dowel-replicad (setup.sh), never in the source tree.",
+  "scripts": {
+    "setup": "sh setup.sh",
+    "typecheck": "node typecheck.mjs",
+    "build": "node --import ./deps.mjs src/build.ts",
+    "build:site": "node --import ./deps.mjs demo/serve.mjs --build-only --out-dir ../dist",
+    "check:site": "sh site-check.sh",
+    "sweep": "node --import ./deps.mjs src/sweep.ts",
+    "check": "sh check.sh",
+    "parity": "sh parity.sh",
+    "demo": "sh demo.sh",
+    "demo:smoke": "node --import ./deps.mjs demo/smoke.mjs"
+  },
+  "dependencies": {
+    "replicad": "1.2.0",
+    "replicad-opencascadejs": "1.1.0",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.6",
+    "@types/three": "0.187.0",
+    "esbuild": "0.28.2",
+    "markdown-it": "15.0.3",
+    "puppeteer-core": "25.16.0",
+    "typescript": "7.0.2"
+  }
+}

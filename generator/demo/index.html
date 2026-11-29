@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Generator · dowels.prepor.dev</title>
+<meta name="description" content="STL and STEP files for the dowel wall, sized to your dowels.">
+<!-- the canonical address and the social preview, as on the main page (web/pipeline/page.py; the build checks both) -->
+<link rel="canonical" href="https://dowels.prepor.dev/generator/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="dowels.prepor.dev">
+<meta property="og:title" content="Generator · dowels.prepor.dev">
+<meta property="og:description" content="STL and STEP files for the dowel wall, sized to your dowels.">
+<meta property="og:url" content="https://dowels.prepor.dev/generator/">
+<meta property="og:image" content="https://dowels.prepor.dev/assets/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Pencil drawing of a wall beside a door: five wooden dowels on wall clamps hold a cap, a tote, keys, a shelf with books and a plant, two rackets and a floor pump.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<!-- the site's own stylesheet and fonts (generator/ sits next to the main page's assets/); gen.css only lays out the tool -->
+<script>
+  // The page fails closed (README "The generator page"): every download control arrives off and only the page's script
+  // turns it on, once the page is whole (every file of its revision it can need loaded and held). A file that fails
+  // before then is recorded here as it happens, for that script, and the page says so at once, even if the script
+  // itself never runs: listeners on the document's capture phase (an element's load and error do not bubble, but pass
+  // the document on their way), so the page needs no event-handler attributes.
+  window.__rev = { failed: [], loaded: [], whole: false };
+  (function () {
+    var of = function (e) { var t = e.target; return t && (t.tagName === 'LINK' || t.tagName === 'SCRIPT' || t.tagName === 'IMG') ? (t.href || t.src) : ''; };
+    var say = function () { var s = document.getElementById('status'); if (!s) return document.addEventListener('DOMContentLoaded', say);
+      s.textContent = "This page didn't load completely. Reload it."; s.classList.add('bad'); };
+    document.addEventListener('load', function (e) { var u = of(e); if (u) __rev.loaded.push(u); }, true);
+    document.addEventListener('error', function (e) { var u = of(e); if (u && !__rev.whole) { __rev.failed.push(u); say(); } }, true);
+  })();
+</script>
+<link rel="preload" href="../assets/fonts/InstrumentSerif-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/GeistMono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css">
+<link rel="stylesheet" href="gen.css">
+<script>
+  // start the part builder at once: its tool takes a while to load, so it loads while the page does (app.js picks it
+  // up, with whatever it said meanwhile)
+  // (worker.js: the build points this at the revision's worker, r/<digest>/generator/worker.js)
+  try { const w = new Worker('worker.js', { type: 'module' }), early = []; w.onmessage = w.onerror = (e) => early.push(e); window.__builder = { w, early }; } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+  <a class="wm" href="../" aria-label="dowels.prepor.dev, home">dowels<span>.prepor.dev</span></a>
+  <nav aria-label="Main"><a href="../#build">Build it</a><a class="cta" href="./" aria-current="page">Generator</a></nav>
+</header>
+
+<main id="main">
+  <div class="gen" id="gen">
+    <div class="col">
+      <section class="gen-hero" aria-labelledby="h1">
+        <h1 id="h1">Generator</h1>
+        <p class="lede">STL and STEP files for your dowels.</p>
+      </section>
+      <div class="ctl">
+        <fieldset class="pick">
+          <legend class="lab">Part</legend>
+          <div class="list" id="products"></div>
+        </fieldset>
+        <p class="blurb" id="blurb"></p>
+
+        <div id="rodPanel" class="rod">
+          <div class="rodval">
+            <label class="lab" for="dnum">Dowel Ø</label>
+            <div class="dnum"><input type="number" id="dnum" min="18" max="26" step="0.05" value="22"><span>mm</span></div>
+          </div>
+          <input type="range" id="d" min="18" max="26" step="0.05" value="22" aria-label="Dowel diameter (mm)">
+          <div class="presets" id="presets">
+            <button type="button" data-d="19.05"><b>19.05</b><small>¾″</small></button>
+            <button type="button" data-d="22"><b>22</b><small>default</small></button>
+            <button type="button" data-d="22.225"><b>22.225</b><small>⅞″</small></button>
+            <button type="button" data-d="25.4"><b>25.4</b><small>1″</small></button>
+          </div>
+        </div>
+        <p class="fine" id="rodDatum" hidden></p>
+
+        <div id="params"></div>
+
+        <details id="fitsBox" class="quiet">
+          <summary>Fits</summary>
+          <p class="fine" id="fitsNote"></p>
+          <div id="fits"></div>
+          <button type="button" id="fitsReset">Defaults</button>
+        </details>
+      </div>
+    </div>
+
+    <div class="col">
+      <div class="view">
+        <div id="viewer" class="is-loading has-veil has-card" data-phase="tool">
+          <!-- the loader (app.ts drawLoader, gen.css): a pill for a short update, the veil and its card for a longer one -->
+          <div class="d2b-quick" id="loaderQuick" aria-hidden="true"><span class="d2b-work-box"></span><span class="d2b-quick-text" id="loaderQuickText">Loading builder</span></div>
+          <div class="d2b-veil" id="overlay" role="status" aria-live="polite"><div class="d2b-frame">
+            <svg class="d2b-perimeter" aria-hidden="true"><rect x="0.5" y="0.5" width="calc(100% - 1px)" height="calc(100% - 1px)"></rect></svg>
+            <div class="d2b-card"><div class="d2b-ribbon" aria-hidden="true"></div>
+              <div class="d2b-head"><div class="d2b-head-left"><p class="d2b-name" id="loaderName">Wall clamp</p><span class="d2b-meta" id="loaderMeta">Dowel Ø22</span></div>
+                <span class="d2b-badge"><span class="d2b-strokes" aria-hidden="true"><i></i><i></i><i></i></span><span id="loaderBadge">Loading</span></span></div>
+              <ol class="d2b-ledger" id="loaderSteps"><li class="is-active"><span class="d2b-glyph"><span class="d2b-work-box"></span></span><span>Loading builder</span><span class="d2b-tag">once</span></li></ol>
+              <div class="d2b-refusal-body" id="loaderRefusal"></div>
+              <div class="d2b-foot" id="loaderFoot"></div></div></div></div>
+          <div class="tools">
+            <button type="button" id="zoomIn" aria-label="Zoom in">+</button><button type="button" id="zoomOut" aria-label="Zoom out">−</button><button type="button" id="reset">Reset</button>
+          </div>
+        </div>
+        <p class="hint" id="hint">Drag to turn · Ctrl/⌘ + scroll or pinch to zoom.</p>
+        <p class="status" id="status"></p>
+      </div>
+
+      <div class="out">
+        <div class="refusal" id="refusal" role="alert" hidden></div>
+        <div class="warnbox" id="warnBox" hidden><h3 class="lab">Warnings</h3><ul class="warnings" id="warnings"></ul></div>
+
+        <table class="parts">
+          <thead><tr><th>Part</th><th class="r">Files</th></tr></thead>
+          <tbody id="parts"></tbody>
+        </table>
+        <p class="fine" id="mating" hidden></p>
+        <ul class="plain fine notes" id="notes" hidden></ul>
+
+        <div id="piecesBox" hidden><h3 class="lab">Rail pieces</h3><table><thead><tr><th>Piece</th><th class="r">Length</th><th class="r">Per row</th></tr></thead><tbody id="pieces"></tbody></table></div>
+        <div id="stressBox" hidden><h3 class="lab">Strength</h3><p class="fine" id="stress"></p></div>
+
+        <div class="more">
+          <div><h3 class="lab">Hardware</h3><ul class="plain" id="hardware"></ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section class="sec kit" id="kitBox" aria-labelledby="h2">
+    <div class="head"><span class="idx">02</span><h2 id="h2">Whole-wall kit</h2></div>
+    <div class="kitgrid">
+      <div class="kitset">
+        <div class="kitwall">
+          <div class="field"><label for="kitMount">Wall mount</label><select id="kitMount"><option value="band">Wall clamp</option>
+            <option value="rail">Rail</option></select></div>
+          <div class="field"><label for="kitN">Dowels</label><input type="number" id="kitN" min="1" max="10" step="1" value="5"></div>
+          <div class="field"><label for="kitPerRod" id="kitPerRodLabel">Wall clamps per dowel</label><input type="number" id="kitPerRod" min="2" max="5" step="1" value="3"><small id="kitPerRodNote">2 to 5: ends plus max 730 mm spacing (3 for a 1.5 m dowel).</small></div>
+          <div class="field"><label for="kitPitch">Dowel spacing, mm</label><input type="number" id="kitPitch" min="62" max="195" step="1" value="90"><small id="kitPitchNote">For wall clamps, preview only (no file change).</small></div>
+          <div class="field" hidden><label for="kitLen">Printer bed, mm</label><input type="number" id="kitLen" min="200" max="340" step="1" value="300"></div>
+          <div class="checks"><label><input type="checkbox" id="kitCovers" checked> Covers</label><label><input type="checkbox" id="kitCaps" checked> Top caps</label></div>
+        </div>
+        <div class="kititems">
+          <div class="kitrow kithead"><span class="lab">Hooks and holders</span><span class="lab r">Count</span><span class="lab r">Reach, mm</span></div>
+          <div id="kitItems"></div>
+          <p class="fine">Includes a hook clamp for each.</p>
+        </div>
+        <div class="kitgo">
+          <div class="warnbox" id="kitWarnBox" hidden><h3 class="lab">Kit warnings</h3><ul class="warnings" id="kitWarnings"></ul></div>
+          <button type="button" id="kitGo" disabled title="page still loading">Download kit</button>
+          <p class="why" id="kitWhy"></p>
+          <div class="refusal" id="kitRefusal" role="alert" hidden></div>
+          <p class="status" id="kitStatus"></p>
+          <p class="fine">Uses dowel Ø and fits from above. File names start with print count.</p>
+        </div>
+      </div>
+      <div class="kitpic">
+        <!-- the kit's picture (demo/kitpic.ts): the wall, or what's in the zip; a switch built like the main page's hero's:
+             radios, so it works with the keyboard and without scripts (the wall shows) -->
+        <fieldset class="seg kitswitch">
+          <legend class="sr">Kit view</legend>
+          <input class="st" type="radio" name="kitview" id="kv-wall" value="wall" checked><label for="kv-wall">Wall</label>
+          <input class="st" type="radio" name="kitview" id="kv-contents" value="contents"><label for="kv-contents">Contents</label>
+        </fieldset>
+        <div class="kv kv-wall" id="kitWall"><!--kit-wall--></div>
+        <div class="kv kv-contents" id="kitContents"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p class="wm">dowels<span>.prepor.dev</span></p>
+  <nav aria-label="Next"><a href="../">The wall &rarr;</a><a href="../#build">Build it &rarr;</a><a href="../licences/">Licences</a></nav>
+  <p class="cap">Open source. Built in your browser. Not load-rated.</p>
+</footer>
+
+<!-- this script turns the downloads on once the page is whole; if it fails to load, the head says so and nothing comes on -->
+<script type="module" src="app.js"></script>
+</body>
+</html>

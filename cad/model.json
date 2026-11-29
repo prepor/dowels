@@ -1,0 +1,942 @@
+{
+  "status": "CAD only: unprinted, untested, no load rating",
+  "units": "mm",
+  "frame": "wall y=0, +y into the room, z=0 at the dowel bottoms, axes x=20..380 at y=21",
+  "spreadsheet": {
+    "live": [
+      "FirstDowelX",
+      "Pitch",
+      "MiddleZ",
+      "TopLedgeInner",
+      "DowelLength",
+      "CuffHeight"
+    ],
+    "script_driven": [
+      "DowelDiameter",
+      "WallGap",
+      "LedgeThickness",
+      "SpineWidth",
+      "CradleRadius",
+      "LandAngle",
+      "ScrewLength",
+      "RodHole",
+      "CounterboreDepth",
+      "EndEdgeDistance",
+      "SupportBackY",
+      "CuffDiameter",
+      "FreeFaceOffset"
+    ],
+    "derived": [
+      "TopRowZ",
+      "CuffMouth"
+    ]
+  },
+  "parameters": {
+    "AXIS_Y": 21.0,
+    "BED_X": 325.0,
+    "BED_Y": 320.0,
+    "BED_Z": 320.0,
+    "BRAD_SPUR_D": 1.5,
+    "BRAD_SPUR_L": 1.2,
+    "CB_COLLAR_B": 8.0,
+    "CB_COLLAR_D": 16.0,
+    "CB_COLLAR_SEP": 21.5,
+    "CB_CUT_L": 12.0,
+    "CB_D": 11.0,
+    "CB_DEPTH": 6.5,
+    "CB_FLOOR_Y": 25.5,
+    "CB_PILOT_D": 5.0,
+    "CB_PILOT_D_MIN": 4.95,
+    "CB_PILOT_L": 6.0,
+    "CB_RING_L": 15.0,
+    "CB_SHANK_D": 8.0,
+    "CB_TOOL_L": 80.0,
+    "CRADLE_CHAMFER": 1.0,
+    "CRADLE_R": 11.4,
+    "CRADLE_Y": 9.6,
+    "CROWN_Y": 32.0,
+    "CUFF_BORE_D": 22.5,
+    "CUFF_D": 27.0,
+    "CUFF_EDGE_R": 1.5,
+    "CUFF_EDGE_RUNOUT": 0.8786796564403573,
+    "CUFF_H": 33.0,
+    "CUFF_LEADIN": 0.6,
+    "CUFF_MOUTH_CHAMFER": 0.6,
+    "CUFF_MOUTH_Z": -31.0,
+    "CUFF_SLOT_HALF": 9.25,
+    "CUFF_TOP_T": 2.0,
+    "CUFF_TOP_Z": 2.0,
+    "DETENT_PRELOAD": 0.15000000000000002,
+    "DETENT_RELEASE": 0.35,
+    "DETENT_Z": -22.0,
+    "DOT_BOTTOM_Y": 28.9,
+    "DOT_D": 10.9,
+    "DOT_RIB_H": 0.12,
+    "DOT_RIB_W": 0.6,
+    "DOWEL_D": 22.0,
+    "DOWEL_R": 11.0,
+    "DOWEL_X": [
+      20.0,
+      110.0,
+      200.0,
+      290.0,
+      380.0
+    ],
+    "DRILL6_LIPS_Y": 33.0,
+    "DRILL_D": [
+      5.97,
+      6.0
+    ],
+    "DRILL_FLUTE_L": 57.0,
+    "DRILL_L": 93.0,
+    "END_CORNER_R": 2.0,
+    "END_EDGE_DIST": 21.0,
+    "END_FREE_Z": -42.5,
+    "END_HOLE_Z": -24.0,
+    "END_MIN_EDGE": 12.0,
+    "END_ROUND_TOP_Z": -31.5,
+    "FINISHED_WIDTH": 387.0,
+    "FISCHER_MIN_L": 60.5,
+    "FIXTURE_T": 25.5,
+    "FLOAT_MIN": 1.0,
+    "FLOAT_RANGE": [
+      1.0,
+      9.0
+    ],
+    "FREE_FACE_OFFSET": 18.5,
+    "FREE_FACE_Z": {
+      "bottom": [
+        39.5,
+        1
+      ],
+      "middle": [
+        768.5,
+        1
+      ],
+      "top": [
+        1465.5,
+        -1
+      ]
+    },
+    "FRONT_ROUND_R": 1.5,
+    "GROOVE_DEPTH": 0.7,
+    "GROOVE_OFFSET": 0.5,
+    "GROOVE_Y0": 10.0,
+    "GROOVE_Y1": 15.5,
+    "GROOVE_Z": -22.5,
+    "HEAD_AIM_GAP_MIN": 0.4,
+    "HEAD_TOP_Y": 28.9,
+    "HOLES": {
+      "cuff_bore": [
+        22.0,
+        0.3,
+        0.2,
+        "slides over the \u00d822 dowel"
+      ],
+      "cuff_spine_slot": [
+        18.0,
+        0.3,
+        0.2,
+        "slides over the 18 mm spine"
+      ]
+    },
+    "HOLE_D_MAX": 6.2,
+    "HOLE_Z": {
+      "bottom": 21.0,
+      "middle": 750.0,
+      "top": 1484.0
+    },
+    "LAND_ANGLE": 30.0,
+    "LAND_R": 11.0,
+    "LAND_W": 1.6,
+    "LEDGE_FRONT_Y": 21.0,
+    "LEDGE_T": 3.0,
+    "MAKER_HOLES": {},
+    "MID_BOTTOM_Z": -19.5,
+    "MID_TOP_Z": 18.5,
+    "OVERALL_Z": [
+      -5.0,
+      1510.0
+    ],
+    "PITCH": 90.0,
+    "PLUG_CENTRING": 0.5,
+    "PLUG_D": 6.0,
+    "PLUG_L": 30.0,
+    "PRINT_ALLOWANCE": 0.2,
+    "PRINT_POS_ERR": 0.15,
+    "PRINT_SIZE_ERR": 0.15,
+    "RIDGE_H": 0.6,
+    "RIDGE_Y0": 11.5,
+    "RIDGE_Y1": 13.8,
+    "ROD_D_RANGE": [
+      21.8,
+      22.2
+    ],
+    "ROD_GAP_RANGE": [
+      9.8,
+      10.6
+    ],
+    "ROD_HOLE_D": 6.0,
+    "ROD_MAX": 1502.0,
+    "ROD_MIN": 1498.0,
+    "ROD_NOMINAL": 1500.0,
+    "ROD_OVAL": 0.2,
+    "ROD_RESEAT": 0.05,
+    "SCREW_ALT_L": 60.0,
+    "SCREW_D": 5.0,
+    "SCREW_HEAD_D": 9.9,
+    "SCREW_HEAD_D_SPEC": [
+      9.3,
+      10.5
+    ],
+    "SCREW_HEAD_D_USE": 10.0,
+    "SCREW_HEAD_K": 3.4,
+    "SCREW_HEAD_ROUND": 1.2,
+    "SCREW_L": 70.0,
+    "SCREW_NECK_L": 9.0,
+    "SCREW_THREAD_D_RANGE": [
+      4.9,
+      5.1
+    ],
+    "SCREW_THREAD_L": 61.0,
+    "SCREW_TIP_Y": -44.5,
+    "SLIT_ANGLE": 75.0,
+    "SLIT_TOP_Z": -10.0,
+    "SLIT_W": 0.8,
+    "SLOT_CLEAR": 0.25,
+    "SPINE_BLOCK_Y": 21.0,
+    "SPINE_HALF_W": 9.0,
+    "SPINE_W": 18.0,
+    "SUPPORT_BACK_Y": 0.5,
+    "SUPPORT_BANDS": {
+      "bottom": [
+        -5.0,
+        39.5
+      ],
+      "middle": [
+        730.5,
+        768.5
+      ],
+      "top": [
+        1465.5,
+        1510.0
+      ]
+    },
+    "SUPPORT_ENTRY_Y": 9.6,
+    "SUPPORT_GUIDE_C": [
+      0.03,
+      0.23
+    ],
+    "SUPPORT_HOLE_CHAMFER": 0.4,
+    "SUPPORT_HOLE_D": 6.0,
+    "SUPPORT_HOLE_PRINT_D": 5.9,
+    "SUPPORT_HOLE_PRINT_RANGE": [
+      5.8,
+      5.95
+    ],
+    "TAPE_CLAMPED_T": [
+      0.3,
+      1.1
+    ],
+    "TAPE_T": 1.1,
+    "TAPE_W": 19.0,
+    "THREAD_TOP_Y": 16.5,
+    "TOP_FLOAT": 5.0,
+    "TOP_PLACEMENT_TOL": 2.0,
+    "WALL_GAP": 10.0,
+    "WALL_HOLE_D": 6.0,
+    "WALL_HOLE_DEPTH": 50.0,
+    "WANDER_WALL": 0.08,
+    "Z_BOTTOM_LEDGE_INNER": 0.0,
+    "Z_BOTTOM_LEDGE_OUTER": -3.0,
+    "Z_MIDDLE": 750.0,
+    "Z_TOP_LEDGE_INNER": 1505.0,
+    "Z_TOP_LEDGE_OUTER": 1508.0
+  },
+  "printable_parts": {
+    "end-spine": {
+      "object": "End_spine",
+      "label": "END support \u2014 ledge, cap grooves, flat sides, flat wall face, printed \u00d85.9 screw hole (the rod's drill template)",
+      "quantity": 10,
+      "print_rotation": [
+        90,
+        0,
+        0
+      ],
+      "print_notes": "Flat back (wall face) on the bed. Ledge stands as a wall. 100 % infill. The screw hole prints vertical, \u00d85.9 with a 0.4 \u00d7 45\u00b0 chamfer at the bed: the \u00d86 brad-point reams it on first use, as it drills the rod through it.",
+      "role": "stone",
+      "variant": "default",
+      "group": "frame",
+      "volume_mm3": 8237.171,
+      "native_type": "Part::Cut",
+      "bbox_mm": [
+        18.0,
+        20.5,
+        42.5
+      ],
+      "print_bbox_mm": [
+        18.0,
+        42.5,
+        20.5
+      ],
+      "stl": "print/end-spine.stl",
+      "step": "cad/end-spine.step",
+      "mesh_closed": true
+    },
+    "middle-spine": {
+      "object": "Middle_spine",
+      "label": "MIDDLE support \u2014 flat sides, flat wall face, printed \u00d85.9 screw hole (the rod's drill template)",
+      "quantity": 5,
+      "print_rotation": [
+        90,
+        0,
+        0
+      ],
+      "print_notes": "Flat back (wall face) on the bed. 100 % infill. The screw hole prints vertical, \u00d85.9 with a 0.4 \u00d7 45\u00b0 chamfer at the bed: the \u00d86 brad-point reams it on first use, as it drills the rod through it.",
+      "role": "stone",
+      "variant": "default",
+      "group": "frame",
+      "volume_mm3": 6696.029,
+      "native_type": "Part::Cut",
+      "bbox_mm": [
+        18.0,
+        11.953,
+        38.0
+      ],
+      "print_bbox_mm": [
+        18.0,
+        38.0,
+        11.504
+      ],
+      "stl": "print/middle-spine.stl",
+      "step": "cad/middle-spine.step",
+      "mesh_closed": true
+    },
+    "cuff": {
+      "object": "Cuff",
+      "label": "End cap \u00d827 \u00d7 33 \u2014 click-on, held on the ledge",
+      "quantity": 10,
+      "print_rotation": [
+        180,
+        0,
+        0
+      ],
+      "print_notes": "End face on the bed (closed end down, mouth up): the visible face is the first layer. No supports, no bridges: the bore, the spine slot and the flexure slits open upward, the slits end in floors, the detent ridges and the edge round's run-out are 45\u00b0.",
+      "role": "stone",
+      "variant": "default",
+      "group": "frame",
+      "volume_mm3": 4977.597,
+      "native_type": "Part::MultiFuse",
+      "bbox_mm": [
+        29.225,
+        29.225,
+        33.0
+      ],
+      "print_bbox_mm": [
+        27.0,
+        26.998,
+        33.0
+      ],
+      "stl": "print/cuff.stl",
+      "step": "cad/cuff.step",
+      "mesh_closed": true
+    },
+    "dot": {
+      "object": "Dot",
+      "label": "Cover dot \u00d811 \u2014 R11 crown (optional, middle fixings)",
+      "quantity": 5,
+      "print_rotation": [
+        90,
+        0,
+        0
+      ],
+      "print_notes": "Flat underside on the bed, crown up. Turn to align the crown with the dowel before pressing in.",
+      "role": "stone",
+      "variant": "default",
+      "group": "frame",
+      "volume_mm3": 257.117,
+      "native_type": "Part::Common",
+      "bbox_mm": [
+        10.9,
+        3.1,
+        11.02
+      ],
+      "print_bbox_mm": [
+        10.9,
+        11.019,
+        3.1
+      ],
+      "stl": "print/dot.stl",
+      "step": "cad/dot.step",
+      "mesh_closed": true
+    },
+    "cb-depth-ring": {
+      "object": "CB_depth_ring",
+      "label": "Counterbore depth ring \u00d816 \u00d7 15 (sits on the rod crown)",
+      "quantity": 1,
+      "print_rotation": [
+        90,
+        0,
+        0
+      ],
+      "print_notes": "Either end on the bed.",
+      "role": "stone",
+      "variant": "default",
+      "group": "tool",
+      "volume_mm3": 1430.681,
+      "native_type": "Part::Cut",
+      "bbox_mm": [
+        16.0,
+        15.0,
+        16.0
+      ],
+      "print_bbox_mm": [
+        15.996,
+        15.998,
+        15.0
+      ],
+      "stl": "print/cb-depth-ring.stl",
+      "step": "cad/cb-depth-ring.step",
+      "mesh_closed": true
+    }
+  },
+  "hardware": {
+    "screw": {
+      "object": "HW_screw_5x70",
+      "label": "SPAX pan head 5 \u00d7 70 (envelope: head \u00d89.9 \u00d7 3.4, flat underside)",
+      "role": "steel"
+    },
+    "plug": {
+      "object": "HW_plug",
+      "label": "fischer DuoPower 6 \u00d7 30, flush in a \u00d86 hole (envelope)",
+      "role": "plug"
+    },
+    "tape": {
+      "object": "HW_tape",
+      "label": "tesa Powerbond Indoor 19 \u00d7 18 mm piece, flat between support and wall, 1.1 mm clamped to 0.5 (envelope)",
+      "role": "tape"
+    },
+    "drill6": {
+      "object": "HW_drill6",
+      "label": "\u00d86 brad-point drill 93 / 57, in from the support's back, lips 1 mm past the crown",
+      "role": "steel"
+    },
+    "cbore": {
+      "object": "HW_cbore",
+      "label": "Counterbore DIN 373 11 \u00d7 5 (FORMAT, M6 core hole), HSS, \u00d88 shank (envelope)",
+      "role": "steel"
+    },
+    "cb_collar": {
+      "object": "HW_cb_collar",
+      "label": "Collar DIN 705 A 8 (IdtTrade B0C1XCW71F)",
+      "role": "steel"
+    }
+  },
+  "assemblies": {
+    "spines": [
+      {
+        "name": "spines_dowel_1",
+        "source": "Dowel",
+        "role": "pine"
+      },
+      {
+        "name": "spines_end_top_1",
+        "source": "End_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_end_bottom_1",
+        "source": "End_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_middle_1",
+        "source": "Middle_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_cuff_top_1",
+        "source": "Cuff",
+        "role": "stone"
+      },
+      {
+        "name": "spines_cuff_bottom_1",
+        "source": "Cuff",
+        "role": "stone"
+      },
+      {
+        "name": "spines_dot_1",
+        "source": "Dot",
+        "role": "stone"
+      },
+      {
+        "name": "spines_screw_bottom_1",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_bottom_1",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_bottom_1",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_screw_middle_1",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_middle_1",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_middle_1",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_screw_top_1",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_top_1",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_top_1",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_dowel_2",
+        "source": "Dowel",
+        "role": "pine"
+      },
+      {
+        "name": "spines_end_top_2",
+        "source": "End_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_end_bottom_2",
+        "source": "End_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_middle_2",
+        "source": "Middle_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_cuff_top_2",
+        "source": "Cuff",
+        "role": "stone"
+      },
+      {
+        "name": "spines_cuff_bottom_2",
+        "source": "Cuff",
+        "role": "stone"
+      },
+      {
+        "name": "spines_dot_2",
+        "source": "Dot",
+        "role": "stone"
+      },
+      {
+        "name": "spines_screw_bottom_2",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_bottom_2",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_bottom_2",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_screw_middle_2",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_middle_2",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_middle_2",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_screw_top_2",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_top_2",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_top_2",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_dowel_3",
+        "source": "Dowel",
+        "role": "pine"
+      },
+      {
+        "name": "spines_end_top_3",
+        "source": "End_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_end_bottom_3",
+        "source": "End_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_middle_3",
+        "source": "Middle_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_cuff_top_3",
+        "source": "Cuff",
+        "role": "stone"
+      },
+      {
+        "name": "spines_cuff_bottom_3",
+        "source": "Cuff",
+        "role": "stone"
+      },
+      {
+        "name": "spines_dot_3",
+        "source": "Dot",
+        "role": "stone"
+      },
+      {
+        "name": "spines_screw_bottom_3",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_bottom_3",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_bottom_3",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_screw_middle_3",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_middle_3",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_middle_3",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_screw_top_3",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_top_3",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_top_3",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_dowel_4",
+        "source": "Dowel",
+        "role": "pine"
+      },
+      {
+        "name": "spines_end_top_4",
+        "source": "End_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_end_bottom_4",
+        "source": "End_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_middle_4",
+        "source": "Middle_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_cuff_top_4",
+        "source": "Cuff",
+        "role": "stone"
+      },
+      {
+        "name": "spines_cuff_bottom_4",
+        "source": "Cuff",
+        "role": "stone"
+      },
+      {
+        "name": "spines_dot_4",
+        "source": "Dot",
+        "role": "stone"
+      },
+      {
+        "name": "spines_screw_bottom_4",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_bottom_4",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_bottom_4",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_screw_middle_4",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_middle_4",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_middle_4",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_screw_top_4",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_top_4",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_top_4",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_dowel_5",
+        "source": "Dowel",
+        "role": "pine"
+      },
+      {
+        "name": "spines_end_top_5",
+        "source": "End_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_end_bottom_5",
+        "source": "End_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_middle_5",
+        "source": "Middle_spine_drilled",
+        "role": "stone"
+      },
+      {
+        "name": "spines_cuff_top_5",
+        "source": "Cuff",
+        "role": "stone"
+      },
+      {
+        "name": "spines_cuff_bottom_5",
+        "source": "Cuff",
+        "role": "stone"
+      },
+      {
+        "name": "spines_dot_5",
+        "source": "Dot",
+        "role": "stone"
+      },
+      {
+        "name": "spines_screw_bottom_5",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_bottom_5",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_bottom_5",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_screw_middle_5",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_middle_5",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_middle_5",
+        "source": "HW_tape",
+        "role": "tape"
+      },
+      {
+        "name": "spines_screw_top_5",
+        "source": "HW_screw_5x70",
+        "role": "steel"
+      },
+      {
+        "name": "spines_plug_top_5",
+        "source": "HW_plug",
+        "role": "plug"
+      },
+      {
+        "name": "spines_tape_top_5",
+        "source": "HW_tape",
+        "role": "tape"
+      }
+    ],
+    "drill": [
+      {
+        "name": "drill_drill6",
+        "source": "HW_drill6",
+        "role": "steel"
+      }
+    ],
+    "cbore": [
+      {
+        "name": "cbore_tool",
+        "source": "HW_cbore",
+        "role": "steel"
+      },
+      {
+        "name": "cbore_collar",
+        "source": "HW_cb_collar",
+        "role": "steel"
+      },
+      {
+        "name": "cbore_ring",
+        "source": "CB_depth_ring",
+        "role": "stone"
+      }
+    ]
+  },
+  "references": {
+    "dowel": "Dowel",
+    "dowel_blank": "Dowel_blank",
+    "end_spine": "End_spine_drilled",
+    "middle_spine": "Middle_spine_drilled",
+    "end_spine_printed": "End_spine",
+    "middle_spine_printed": "Middle_spine",
+    "cuff": "Cuff",
+    "dot": "Dot",
+    "cb_ring": "CB_depth_ring",
+    "screw": "HW_screw_5x70",
+    "plug": "HW_plug",
+    "tape": "HW_tape",
+    "drill6": "HW_drill6",
+    "cbore": "HW_cbore",
+    "cb_collar": "HW_cb_collar"
+  },
+  "placements": {
+    "tools_x": 200.0
+  },
+  "dimensions": {
+    "finished_width_spines": 387.0,
+    "overall_height": 1515.0,
+    "overall_z": [
+      -5.0,
+      1510.0
+    ],
+    "hole_z": {
+      "bottom": 21.0,
+      "middle": 750.0,
+      "top": 1484.0
+    },
+    "free_face_z": {
+      "bottom": [
+        39.5,
+        1
+      ],
+      "middle": [
+        768.5,
+        1
+      ],
+      "top": [
+        1465.5,
+        -1
+      ]
+    },
+    "support_bands": {
+      "bottom": [
+        -5.0,
+        39.5
+      ],
+      "middle": [
+        730.5,
+        768.5
+      ],
+      "top": [
+        1465.5,
+        1510.0
+      ]
+    },
+    "screw_stack": {
+      "crown_y": 32.0,
+      "counterbore_floor_y": 25.5,
+      "head_top_y": 28.9,
+      "rod_back_y": 10.0,
+      "cradle_y": 9.6,
+      "support_back_y": 0.5,
+      "rod_gap_range": [
+        9.8,
+        10.6
+      ],
+      "wall_y": 0.0,
+      "screw_tip_y": -44.5,
+      "thread_top_y": 16.5,
+      "fixture_mm": 25.5,
+      "fischer_min_length_mm": 60.5,
+      "screw_length_mm": 70.0
+    }
+  }
+}

@@ -1,0 +1,351 @@
+{
+ "status": "First print. No load rating.",
+ "sources": {
+  "shelf_bracket.py": "d66158c69f063786e124087423012a60994b6061d9dc4ce5d4d9d0736de0f1bb",
+  "shelf_bracket_check.py": "f0919962c0b652f0a7734686cc2050a3ecb4fa69c8575cc40ec27f6cb88f394e",
+  "ring_holder.py": "e223f997fcb31867ae66f805313f6ac6e77edb0d6c67073de1c04f8e6665acf5",
+  "accessories.py": "15b71217aad622e2f8dead9687ad26a1eff3c8f36c551a88c08e22c5d37c3376",
+  "params.py": "08e8a669f98ee1832534c859d633ee796b9b8cc5d0372a465a708b4221363e7c"
+ },
+ "outputs": {
+  "cad/accessories/shelf-bracket.step": "70da3c94efcc7fc78c06c6605c42d4b94f797133b2d5e9f75e76664b5d14d945",
+  "cad/accessories/shelf-adapter-top.step": "7dff149b24cf497e2afcb054f9d14580aff639a031bec8265f76aae1da7a2099",
+  "cad/accessories/shelf-adapter-bottom.step": "90e2514f818f9dad505b96a16b859a46f9dd9d6cd38f4b9fb26f849cc931b2b2",
+  "cad/accessories/shelf-fork-coupon.step": "5331028500015099fe6b0e4969b58e997dff734d3e4c9f654510044c724b79d0",
+  "print/accessories/shelf-bracket.stl": "296cb46db1f8498c7f7b97ec9f5c9b9466a7094ab274e3cc4191220bb24fd3ea",
+  "print/accessories/shelf-adapter-top.stl": "13fd7bc01a783cf938a18fac750b7fae72dffd199746c3e6d7132fdf6eb9cd5d",
+  "print/accessories/shelf-adapter-bottom.stl": "d7051a128165bdf1f6e7ea22c51dc55b4b559c18b088c71b7c3ef42cdedee462",
+  "print/accessories/shelf-fork-coupon.stl": "632935176d340982542104c6ac53c15f965c0bc6f69e098b94f6f7db6dbe3e93",
+  "drawings/accessories/shelf-bracket.png": "a36783ad19c1c28798f1d27a4e4ea49e64e24e31f9ad47e0bda5eda50650a453",
+  "drawings/accessories/shelf-bracket-details.png": "4a506f066934af8a66c8390cddda01c62f340a392c6d26309478655124154c7f"
+ },
+ "interface": {
+  "spacing": 135.0,
+  "bracket": [
+   150.0,
+   174.0,
+   12.0
+  ],
+  "y_back": 48.3,
+  "shelf_back": 32.0,
+  "shelf_front": 232.0,
+  "top_gap": 2.0,
+  "pins": [
+   [
+    8.0,
+    10.0
+   ],
+   [
+    8.0,
+    28.0
+   ],
+   [
+    8.0,
+    145.0
+   ],
+   [
+    8.0,
+    163.0
+   ]
+  ],
+  "screws": [
+   28.0,
+   138.0
+  ],
+  "seat_depth": {
+   "28.0": 26.0,
+   "138.0": 18.0
+  },
+  "fork_gap": 11.9,
+  "fork_gap_coupon": [
+   11.9,
+   11.5,
+   11.1,
+   10.7,
+   10.3
+  ],
+  "nut_grip": 0.15,
+  "nut_grip_coupon": [
+   0.15,
+   0.35,
+   0.55,
+   0.75,
+   0.95
+  ],
+  "coupon_fork_nut_grip": 0.35,
+  "cheek": 5.0,
+  "head_depth": 3.1,
+  "blind_skin": 0.6
+ },
+ "rounds": {
+  "top_outer": 1.8,
+  "top_windows": 1.2,
+  "bed_chamfer": [
+   1.0,
+   0.7
+  ],
+  "bed_round": [
+   1.8,
+   1.2
+  ],
+  "seat_scale": 1.0,
+  "fork_free_u": 16.5,
+  "cheek_round": 2.0,
+  "cheek_slope_deg": 55.0,
+  "entry_chamfer": 0.6
+ },
+ "hardware": {
+  "per_bracket": {
+   "DIN 912 M3 x 18 A2 (fork)": 4,
+   "M3 nut (fork)": 4,
+   "M3 x 12 (lock)": 2,
+   "M3 nut (lock)": 2,
+   "SPAX 4 x 40 pan head T20 WIROX 0201010400403": 1,
+   "SPAX 4 x 30 pan head T20 WIROX 0201010400303": 1,
+   "round M4 hook clamp (clamp-rear + clamp-front + 2 M4 x 30 + 2 M4 nuts)": 2
+  }
+ },
+ "bracket": {
+  "volume": 80009.203125,
+  "print_origin": [
+   74.99925231184942,
+   87.0004637464881,
+   0.0
+  ],
+  "stl_bbox": [
+   -74.99925231933594,
+   74.99925231933594,
+   -86.9995346069336,
+   86.9995346069336,
+   0.0,
+   12.0
+  ],
+  "step_bbox": [
+   -6.000000000000003,
+   6.0000000000000036,
+   27.299979427388024,
+   177.3,
+   -149.0,
+   25.000000000012516
+  ],
+  "mass_g": 101.61168796875,
+  "fe": {
+   "area": 6802.25,
+   "mass": 101.72184062500001,
+   "bore_kt": 3.5326297720695568,
+   "spread": {
+    "peak": 3.5423723729106413,
+    "at": [
+     27.75,
+     173.75
+    ],
+    "in_bore": true,
+    "bore_peak": 3.5423723729106413,
+    "peak_off_bore": 1.6665634811844199,
+    "bore_peak_all_kt": 3.592767116084613,
+    "at_stress": [
+     0.9972612479972589,
+     -0.037987364128957986,
+     -0.012651991023159467,
+     5.5
+    ],
+    "front_drop": 0.06929962130212462
+   },
+   "front_edge": {
+    "peak": 4.804776292018799,
+    "at": [
+     136.75,
+     173.75
+    ],
+    "in_bore": true,
+    "bore_peak": 4.804776292018799,
+    "peak_off_bore": 3.231581343507341,
+    "bore_peak_all_kt": 4.811693061773871,
+    "at_stress": [
+     1.3590940094777664,
+     0.003488766764634294,
+     -0.06539789766976976,
+     6.5
+    ],
+    "front_drop": 0.23360480416709564
+   }
+  },
+  "sideways": {
+   "front": 2.341487669047189,
+   "vm_max": 4.659776530171356,
+   "vm999": 3.6957694108651307
+  }
+ },
+ "adapter_top": {
+  "volume": 14286.01953125,
+  "print_origin": [
+   0.0,
+   38.1481876373291,
+   -14.0
+  ],
+  "stl_bbox": [
+   -11.0,
+   11.0,
+   -21.848186492919922,
+   21.848190307617188,
+   0.0,
+   37.0
+  ],
+  "step_bbox": [
+   -11.000000000000508,
+   11.000000000000497,
+   16.299999999926495,
+   60.01592799653151,
+   -14.000001547839254,
+   23.000002827817347
+  ],
+  "mass_g": 18.1432448046875
+ },
+ "adapter_bottom": {
+  "volume": 12811.3701171875,
+  "print_origin": [
+   0.0,
+   33.6834602355957,
+   -14.0
+  ],
+  "stl_bbox": [
+   -11.0,
+   11.0,
+   -17.383460998535156,
+   17.383460998535156,
+   0.0,
+   37.0
+  ],
+  "step_bbox": [
+   -11.025689651183857,
+   11.025689651183857,
+   16.299999999926495,
+   51.096966480719914,
+   -14.000000600889237,
+   23.0
+  ],
+  "mass_g": 16.270440048828124
+ },
+ "coupon": {
+  "volume": 36434.33984375,
+  "print_origin": [
+   88.25,
+   32.0,
+   0.0
+  ],
+  "stl_bbox": [
+   -88.25,
+   88.25,
+   -32.0,
+   32.0,
+   0.0,
+   20.0
+  ],
+  "step_bbox": [
+   0.0,
+   176.5,
+   0.0,
+   64.0,
+   0.0,
+   20.0
+  ],
+  "mass_g": 46.271611601562505,
+  "solids": 7
+ },
+ "cheek_stress": {
+  "pull_out_N": 69.57833333333333,
+  "per_cheek_hole_N": 21.28239731774308,
+  "bearing_MPa": 3.394321741266839,
+  "net_section_kt3_MPa": 0.7061400541271988,
+  "peak": 3.394321741266839
+ },
+ "lkey": {
+  "side_right_0_60": true,
+  "side_left_120_180": true,
+  "forward_60_120": false,
+  "hits": [
+   -60,
+   -55,
+   -50,
+   -45,
+   -40,
+   -35,
+   -30,
+   -25,
+   85,
+   90,
+   95,
+   205,
+   210,
+   215,
+   220,
+   225,
+   230,
+   235,
+   240
+  ]
+ },
+ "design": {
+  "n_ties": 3,
+  "arch": [
+   [
+    9,
+    18
+   ],
+   [
+    55,
+    24
+   ],
+   [
+    104,
+    80
+   ],
+   [
+    124,
+    166
+   ]
+  ],
+  "arch_r": [
+   5.4,
+   3.6
+  ],
+  "tie_r": [
+   3.05,
+   3.0
+  ],
+  "lands": [
+   48,
+   73,
+   99
+  ],
+  "starts": [
+   0.42,
+   0.6,
+   0.78
+  ],
+  "sweep": [
+   -14,
+   10
+  ],
+  "k": 6.0,
+  "r_open": 2.0,
+  "r_close": 8.0,
+  "rail": [
+   [
+    0,
+    26
+   ],
+   [
+    18.0,
+    22
+   ]
+  ],
+  "top_flat_end": 146.0,
+  "nose_r": 6.0,
+  "cp_step": 1.2,
+  "fair": 0.05,
+  "ties_inside": true,
+  "outer_fair": 1000.0
+ },
+ "seconds": 28.2
+}

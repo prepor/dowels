@@ -1,0 +1,19 @@
+# The site's Python (the pipeline, the hero variants, the checks), every package pinned: these versions drew the live
+# hero h2's six drawings byte for byte (8 Nov 2026). setup.sh installs exactly this into ~/.cache/dowel-web/venv
+# (Python 3.14.7). FreeCAD's scripts (fc_extract.py, collide.py, settle.py) run in FreeCAD's own Python instead.
+brotli==1.2.0
+fonttools==4.68.0
+greenlet==3.5.6
+imageio==2.38.1
+lazy-loader==0.6
+networkx==3.7
+numpy==2.5.4
+packaging==26.3
+pillow==13.0.0
+playwright==1.64.1
+pyee==14.0.0
+scikit-image==0.26.0
+scipy==1.18.1
+shapely==2.2.0
+tifffile==2026.10.15
+typing-extensions==4.16.0

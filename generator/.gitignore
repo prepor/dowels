@@ -1,0 +1,7 @@
+# Dependencies live in ~/.cache/dowel-replicad (setup.sh), outside the checkout; never install them here.
+node_modules/
+.venv/
+venv/
+__pycache__/
+# Build outputs (STEP, STL, every run's records) are regenerated in seconds by the check scripts and are not committed.
+out/

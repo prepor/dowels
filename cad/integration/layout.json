@@ -1,0 +1,353 @@
+{
+  "status": "CAD only: unprinted, untested, no load rating",
+  "coordinates": "frame: wall y=0, +y into the room, z=0 at the dowel bottoms; accessories placed by translating clamp-local coordinates by (dowel x, AXIS_Y, z)",
+  "shared_constants": {
+    "DOWEL_D": 22.0,
+    "WALL_GAP": 10.0,
+    "AXIS_Y": 21.0,
+    "PITCH": 90.0
+  },
+  "accessories": [
+    {
+      "name": "hook-d1-upper",
+      "dowel": 1,
+      "x": 20.0,
+      "y": 21.0,
+      "z": 1330.0,
+      "base": "clamp",
+      "head": "hook-j",
+      "parts": [
+        "clamp-rear",
+        "clamp-front",
+        "cover",
+        "clamp-bolt-0",
+        "clamp-bolt-1",
+        "clamp-nut-0",
+        "clamp-nut-1",
+        "lock-bolt",
+        "lock-nut",
+        "hook-j"
+      ],
+      "hook_offset_y": 0.0,
+      "lock_axis_y": 40.5
+    },
+    {
+      "name": "hook-d2-upper",
+      "dowel": 2,
+      "x": 110.0,
+      "y": 21.0,
+      "z": 1240.0,
+      "base": "clamp",
+      "head": "hook-j",
+      "parts": [
+        "clamp-rear",
+        "clamp-front",
+        "cover",
+        "clamp-bolt-0",
+        "clamp-bolt-1",
+        "clamp-nut-0",
+        "clamp-nut-1",
+        "lock-bolt",
+        "lock-nut",
+        "hook-j"
+      ],
+      "hook_offset_y": 0.0,
+      "lock_axis_y": 40.5
+    },
+    {
+      "name": "hook-d3-upper",
+      "dowel": 3,
+      "x": 200.0,
+      "y": 21.0,
+      "z": 1330.0,
+      "base": "clamp",
+      "head": "hook-j",
+      "parts": [
+        "clamp-rear",
+        "clamp-front",
+        "cover",
+        "clamp-bolt-0",
+        "clamp-bolt-1",
+        "clamp-nut-0",
+        "clamp-nut-1",
+        "lock-bolt",
+        "lock-nut",
+        "hook-j"
+      ],
+      "hook_offset_y": 0.0,
+      "lock_axis_y": 40.5
+    },
+    {
+      "name": "hook-d4-upper",
+      "dowel": 4,
+      "x": 290.0,
+      "y": 21.0,
+      "z": 1240.0,
+      "base": "clamp",
+      "head": "hook-j",
+      "parts": [
+        "clamp-rear",
+        "clamp-front",
+        "cover",
+        "clamp-bolt-0",
+        "clamp-bolt-1",
+        "clamp-nut-0",
+        "clamp-nut-1",
+        "lock-bolt",
+        "lock-nut",
+        "hook-j"
+      ],
+      "hook_offset_y": 0.0,
+      "lock_axis_y": 40.5
+    },
+    {
+      "name": "hook-d5-upper",
+      "dowel": 5,
+      "x": 380.0,
+      "y": 21.0,
+      "z": 1330.0,
+      "base": "clamp",
+      "head": "hook-j",
+      "parts": [
+        "clamp-rear",
+        "clamp-front",
+        "cover",
+        "clamp-bolt-0",
+        "clamp-bolt-1",
+        "clamp-nut-0",
+        "clamp-nut-1",
+        "lock-bolt",
+        "lock-nut",
+        "hook-j"
+      ],
+      "hook_offset_y": 0.0,
+      "lock_axis_y": 40.5
+    },
+    {
+      "name": "hook-d2-lower",
+      "dowel": 2,
+      "x": 110.0,
+      "y": 21.0,
+      "z": 600.0,
+      "base": "clamp",
+      "head": "hook-j",
+      "parts": [
+        "clamp-rear",
+        "clamp-front",
+        "cover",
+        "clamp-bolt-0",
+        "clamp-bolt-1",
+        "clamp-nut-0",
+        "clamp-nut-1",
+        "lock-bolt",
+        "lock-nut",
+        "hook-j"
+      ],
+      "hook_offset_y": 0.0,
+      "lock_axis_y": 40.5
+    },
+    {
+      "name": "hook-d4-lower",
+      "dowel": 4,
+      "x": 290.0,
+      "y": 21.0,
+      "z": 600.0,
+      "base": "clamp",
+      "head": "hook-j",
+      "parts": [
+        "clamp-rear",
+        "clamp-front",
+        "cover",
+        "clamp-bolt-0",
+        "clamp-bolt-1",
+        "clamp-nut-0",
+        "clamp-nut-1",
+        "lock-bolt",
+        "lock-nut",
+        "hook-j"
+      ],
+      "hook_offset_y": 0.0,
+      "lock_axis_y": 40.5
+    }
+  ],
+  "options_layout": [
+    {
+      "name": "options-d2-clamp-hook-j",
+      "dowel": 2,
+      "x": 110.0,
+      "y": 21.0,
+      "z": 830.0,
+      "base": "clamp",
+      "head": "hook-j",
+      "parts": [
+        "clamp-rear",
+        "clamp-front",
+        "cover",
+        "clamp-bolt-0",
+        "clamp-bolt-1",
+        "clamp-nut-0",
+        "clamp-nut-1",
+        "lock-bolt",
+        "lock-nut",
+        "hook-j"
+      ]
+    },
+    {
+      "name": "options-d3-clamp-hook-j",
+      "dowel": 3,
+      "x": 200.0,
+      "y": 21.0,
+      "z": 680.0,
+      "base": "clamp",
+      "head": "hook-j",
+      "parts": [
+        "clamp-rear",
+        "clamp-front",
+        "cover",
+        "clamp-bolt-0",
+        "clamp-bolt-1",
+        "clamp-nut-0",
+        "clamp-nut-1",
+        "lock-bolt",
+        "lock-nut",
+        "hook-j"
+      ]
+    },
+    {
+      "name": "options-d4-clamp-hook-j",
+      "dowel": 4,
+      "x": 290.0,
+      "y": 21.0,
+      "z": 830.0,
+      "base": "clamp",
+      "head": "hook-j",
+      "parts": [
+        "clamp-rear",
+        "clamp-front",
+        "cover",
+        "clamp-bolt-0",
+        "clamp-bolt-1",
+        "clamp-nut-0",
+        "clamp-nut-1",
+        "lock-bolt",
+        "lock-nut",
+        "hook-j"
+      ]
+    }
+  ],
+  "rules": {
+    "height_windows_z": {
+      "clamp": [
+        [
+          130.5,
+          707.0
+        ],
+        [
+          792.5,
+          1441.5
+        ]
+      ]
+    },
+    "wall_clamp_height_windows_z": {
+      "wall-band": {
+        "clamp": [
+          [
+            136.5,
+            662.5
+          ],
+          [
+            866.5,
+            1392.5
+          ]
+        ]
+      },
+      "wall-rail": {
+        "clamp": [
+          [
+            136.5,
+            662.5
+          ],
+          [
+            866.5,
+            1392.5
+          ]
+        ]
+      }
+    },
+    "hook_room_next_to_wall_clamps_mm": {
+      "wall-band": {
+        "above_bottom_clamp": 116.5,
+        "below_middle_clamp": 87.5,
+        "above_middle_clamp": 116.5,
+        "below_top_clamp": 87.5
+      },
+      "wall-rail": {
+        "above_bottom_clamp": 116.5,
+        "below_middle_clamp": 87.5,
+        "above_middle_clamp": 116.5,
+        "below_top_clamp": 87.5
+      }
+    },
+    "rail_windows_same_as_band_clamp": true,
+    "same_dowel_min_spacing_mm": 125.0,
+    "same_dowel_recommended_spacing_mm": 135,
+    "same_height_adjacent_min_stagger_mm": 0.0
+  },
+  "extents": {
+    "frame_x": [
+      6.5,
+      393.5
+    ],
+    "frame_width_mm": 387.0,
+    "frame_z": [
+      -5.0,
+      1510.0
+    ],
+    "frame_height_mm": 1515.0,
+    "frame_depth_mm": 34.5,
+    "layout_x": [
+      -3.0,
+      403.0
+    ],
+    "layout_width_mm": 406.0,
+    "layout_depth_mm": 83.3,
+    "note": "Spine frame; the end accessories overhang the cuffs, and depth is measured from the wall."
+  },
+  "bom": {
+    "layout_counts": {
+      "clamp": 7
+    },
+    "accessory_sets": 7,
+    "printed": {
+      "frame": {
+        "end-spine": 10,
+        "middle-spine": 5,
+        "cuff": 10,
+        "dot": 5
+      },
+      "accessories": {
+        "clamp-rear": 7,
+        "clamp-front": 7,
+        "hook-j": 7,
+        "cover": 7,
+        "hook-j-deep": 0
+      }
+    },
+    "calibration": {
+      "part": "fit-coupon-2",
+      "print_jobs": 1,
+      "independent_specimens": 12,
+      "preserved_original": "fit-coupon"
+    },
+    "hardware_accessories": {
+      "ISO 4762 M4 x 30 socket head cap screw": 14,
+      "ISO 4032 M4 hexagon nut \u2014 7 AF x 3.2": 14,
+      "ISO 4762 M3 x 12 socket head cap screw": 7,
+      "ISO 4032 M3 hexagon nut \u2014 5.5 AF x 2.4": 7
+    }
+  },
+  "export": {
+    "step": "cad/integration/accessories-layout.step",
+    "solids": 70
+  }
+}

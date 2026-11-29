@@ -1,0 +1,495 @@
+{
+  "status": "PASS",
+  "source": "FreeCAD models reopened; geometry unchanged in Blender",
+  "renderer_source_sha256": "c2f7793f60fa19960b5e9c5ae6d5e23ecede9b4961bb76f4e51c583ee3c5f890",
+  "layout_sha256": "d352f4566b8d286252652acb7adfb0bbc7f18d7df760e19e8577b7b1cc98ade6",
+  "camera": "Perspective, near-level; 70 mm (wall, in use) and 90 mm (options) lenses to keep the rods vertical",
+  "exposure_ev": -2,
+  "view_transform": "AgX",
+  "inputs": {
+    "wall_clamp_model": "998e228c6d7c2eb4a2c22eb936ed8523303199c4abbca63aa14cc99c0e40bc88"
+  },
+  "lighting": "Accessory studio rig (raking key, soft fill, top softbox) scaled with the scene; warm world; camera-only wall fill",
+  "pine_texture": "Wood 096",
+  "brightness": {
+    "method": "As accessories_render.py: median display-referred Rec.709 luminance of a regular pixel grid classified by camera-ray material hits with 3-pixel neighbour agreement; captions excluded.",
+    "targets": {
+      "wall": [
+        200,
+        215
+      ],
+      "graphite": [
+        50,
+        85
+      ],
+      "pine": [
+        120,
+        195
+      ],
+      "stone": [
+        155,
+        205
+      ],
+      "frame": [
+        130,
+        205
+      ]
+    },
+    "pine_colour": "Median R > G+8 and G > B+8",
+    "measurements": {
+      "hero": {
+        "wall": {
+          "sample_count": 43059,
+          "median_rgb": [
+            208,
+            206,
+            204
+          ],
+          "median_luminance": 206.28,
+          "p10_luminance": 202.28,
+          "p90_luminance": 211.07,
+          "target_pass": true
+        },
+        "frame": {
+          "sample_count": 171,
+          "median_rgb": [
+            173,
+            170,
+            164
+          ],
+          "median_luminance": 170.2,
+          "p10_luminance": 149.27,
+          "p90_luminance": 183.28,
+          "target_pass": true
+        },
+        "pine": {
+          "sample_count": 3153,
+          "median_rgb": [
+            156,
+            141,
+            124
+          ],
+          "median_luminance": 142.61,
+          "p10_luminance": 127.82,
+          "p90_luminance": 156.03,
+          "target_pass": true
+        },
+        "graphite": {
+          "sample_count": 345,
+          "median_rgb": [
+            71,
+            72,
+            70
+          ],
+          "median_luminance": 71.22,
+          "p10_luminance": 45.86,
+          "p90_luminance": 97.29,
+          "target_pass": true
+        }
+      },
+      "opt-mount-a": {
+        "pine": {
+          "sample_count": 2123,
+          "median_rgb": [
+            155,
+            140,
+            122
+          ],
+          "median_luminance": 141.61,
+          "p10_luminance": 125.67,
+          "p90_luminance": 154.54,
+          "target_pass": true
+        },
+        "wall": {
+          "sample_count": 6516,
+          "median_rgb": [
+            205.0,
+            204.0,
+            201.0
+          ],
+          "median_luminance": 204.0,
+          "p10_luminance": 200.21,
+          "p90_luminance": 208.0,
+          "target_pass": true
+        },
+        "frame": {
+          "sample_count": 38,
+          "median_rgb": [
+            168.0,
+            163.0,
+            155.0
+          ],
+          "median_luminance": 163.49,
+          "p10_luminance": 160.41,
+          "p90_luminance": 170.42,
+          "target_pass": true
+        }
+      },
+      "opt-mount-c": {
+        "pine": {
+          "sample_count": 1951,
+          "median_rgb": [
+            154,
+            138,
+            121
+          ],
+          "median_luminance": 140.1,
+          "p10_luminance": 118.01,
+          "p90_luminance": 154.76,
+          "target_pass": true
+        },
+        "wall": {
+          "sample_count": 6247,
+          "median_rgb": [
+            204,
+            203,
+            200
+          ],
+          "median_luminance": 203.07,
+          "p10_luminance": 199.21,
+          "p90_luminance": 208.0,
+          "target_pass": true
+        },
+        "graphite": {
+          "sample_count": 465,
+          "median_rgb": [
+            73,
+            75,
+            74
+          ],
+          "median_luminance": 74.5,
+          "p10_luminance": 68.22,
+          "p90_luminance": 83.22,
+          "target_pass": true
+        }
+      },
+      "opt-mount-d": {
+        "pine": {
+          "sample_count": 1951,
+          "median_rgb": [
+            154,
+            138,
+            121
+          ],
+          "median_luminance": 140.03,
+          "p10_luminance": 118.01,
+          "p90_luminance": 154.82,
+          "target_pass": true
+        },
+        "wall": {
+          "sample_count": 6123,
+          "median_rgb": [
+            204,
+            203,
+            200
+          ],
+          "median_luminance": 203.07,
+          "p10_luminance": 199.0,
+          "p90_luminance": 208.0,
+          "target_pass": true
+        },
+        "graphite": {
+          "sample_count": 570,
+          "median_rgb": [
+            68.0,
+            71.0,
+            69.0
+          ],
+          "median_luminance": 70.25,
+          "p10_luminance": 50.43,
+          "p90_luminance": 81.5,
+          "target_pass": true
+        }
+      },
+      "opt-clamp-graphite": {
+        "pine": {
+          "sample_count": 1862,
+          "median_rgb": [
+            152.0,
+            136.0,
+            118.0
+          ],
+          "median_luminance": 137.89,
+          "p10_luminance": 120.02,
+          "p90_luminance": 154.33,
+          "target_pass": true
+        },
+        "wall": {
+          "sample_count": 6114,
+          "median_rgb": [
+            204.0,
+            203.0,
+            200.0
+          ],
+          "median_luminance": 203.0,
+          "p10_luminance": 199.21,
+          "p90_luminance": 207.28,
+          "target_pass": true
+        },
+        "graphite": {
+          "sample_count": 634,
+          "median_rgb": [
+            73.0,
+            74.0,
+            71.0
+          ],
+          "median_luminance": 73.36,
+          "p10_luminance": 47.5,
+          "p90_luminance": 98.5,
+          "target_pass": true
+        },
+        "frame": {
+          "sample_count": 38,
+          "median_rgb": [
+            164.0,
+            158.5,
+            150.0
+          ],
+          "median_luminance": 159.06,
+          "p10_luminance": 138.77,
+          "p90_luminance": 169.2,
+          "target_pass": true
+        }
+      },
+      "opt-clamp-stone": {
+        "pine": {
+          "sample_count": 1862,
+          "median_rgb": [
+            153.0,
+            137.0,
+            119.0
+          ],
+          "median_luminance": 138.82,
+          "p10_luminance": 121.17,
+          "p90_luminance": 155.32,
+          "target_pass": true
+        },
+        "wall": {
+          "sample_count": 6114,
+          "median_rgb": [
+            204.0,
+            203.0,
+            200.0
+          ],
+          "median_luminance": 203.0,
+          "p10_luminance": 199.21,
+          "p90_luminance": 208.0,
+          "target_pass": true
+        },
+        "stone": {
+          "sample_count": 634,
+          "median_rgb": [
+            174.0,
+            170.0,
+            163.0
+          ],
+          "median_luminance": 170.17,
+          "p10_luminance": 123.34,
+          "p90_luminance": 182.28,
+          "target_pass": true
+        },
+        "frame": {
+          "sample_count": 38,
+          "median_rgb": [
+            165.0,
+            160.0,
+            151.5
+          ],
+          "median_luminance": 160.45,
+          "p10_luminance": 140.48,
+          "p90_luminance": 170.13,
+          "target_pass": true
+        }
+      },
+      "opt-deep-graphite": {
+        "pine": {
+          "sample_count": 1862,
+          "median_rgb": [
+            151.0,
+            135.0,
+            118.0
+          ],
+          "median_luminance": 137.6,
+          "p10_luminance": 119.36,
+          "p90_luminance": 154.11,
+          "target_pass": true
+        },
+        "wall": {
+          "sample_count": 6076,
+          "median_rgb": [
+            204.0,
+            203.0,
+            200.0
+          ],
+          "median_luminance": 203.0,
+          "p10_luminance": 199.0,
+          "p90_luminance": 207.28,
+          "target_pass": true
+        },
+        "graphite": {
+          "sample_count": 659,
+          "median_rgb": [
+            72,
+            73,
+            70
+          ],
+          "median_luminance": 72.71,
+          "p10_luminance": 46.64,
+          "p90_luminance": 98.5,
+          "target_pass": true
+        },
+        "frame": {
+          "sample_count": 38,
+          "median_rgb": [
+            163.0,
+            158.0,
+            150.0
+          ],
+          "median_luminance": 158.49,
+          "p10_luminance": 135.48,
+          "p90_luminance": 169.13,
+          "target_pass": true
+        }
+      },
+      "opt-deep-stone": {
+        "pine": {
+          "sample_count": 1862,
+          "median_rgb": [
+            152.5,
+            136.0,
+            119.0
+          ],
+          "median_luminance": 138.64,
+          "p10_luminance": 120.16,
+          "p90_luminance": 155.33,
+          "target_pass": true
+        },
+        "wall": {
+          "sample_count": 6076,
+          "median_rgb": [
+            204.0,
+            203.0,
+            200.0
+          ],
+          "median_luminance": 203.0,
+          "p10_luminance": 199.21,
+          "p90_luminance": 208.0,
+          "target_pass": true
+        },
+        "stone": {
+          "sample_count": 659,
+          "median_rgb": [
+            174,
+            170,
+            163
+          ],
+          "median_luminance": 170.13,
+          "p10_luminance": 123.34,
+          "p90_luminance": 183.2,
+          "target_pass": true
+        },
+        "frame": {
+          "sample_count": 38,
+          "median_rgb": [
+            165.0,
+            160.0,
+            151.5
+          ],
+          "median_luminance": 160.45,
+          "p10_luminance": 136.69,
+          "p90_luminance": 169.42,
+          "target_pass": true
+        }
+      },
+      "in-use": {
+        "wall": {
+          "sample_count": 28470,
+          "median_rgb": [
+            207.0,
+            206.0,
+            204.0
+          ],
+          "median_luminance": 206.07,
+          "p10_luminance": 200.0,
+          "p90_luminance": 210.78,
+          "target_pass": true
+        },
+        "frame": {
+          "sample_count": 254,
+          "median_rgb": [
+            180.0,
+            177.0,
+            172.0
+          ],
+          "median_luminance": 177.28,
+          "p10_luminance": 168.13,
+          "p90_luminance": 180.28,
+          "target_pass": true
+        },
+        "pine": {
+          "sample_count": 2782,
+          "median_rgb": [
+            152.0,
+            135.0,
+            117.0
+          ],
+          "median_luminance": 137.1,
+          "p10_luminance": 102.67,
+          "p90_luminance": 155.25,
+          "target_pass": true
+        },
+        "graphite": {
+          "sample_count": 558,
+          "median_rgb": [
+            75.0,
+            77.0,
+            75.0
+          ],
+          "median_luminance": 76.29,
+          "p10_luminance": 41.78,
+          "p90_luminance": 95.5,
+          "target_pass": true
+        }
+      }
+    },
+    "failures": []
+  },
+  "props": {
+    "tote rope 41.275": {
+      "overlapping_triangles": 0,
+      "nearest_product_mm": 0.3,
+      "nearest_product_mesh": "acc-hook-j",
+      "method": "Blender BVH: triangle overlap and nearest product surface from every prop vertex (tessellated meshes)"
+    },
+    "tote rope 48.475": {
+      "overlapping_triangles": 0,
+      "nearest_product_mm": 0.3,
+      "nearest_product_mesh": "acc-hook-j",
+      "method": "Blender BVH: triangle overlap and nearest product surface from every prop vertex (tessellated meshes)"
+    },
+    "tote bag": {
+      "overlapping_triangles": 0,
+      "nearest_product_mm": 3.876,
+      "nearest_product_mesh": "frame-Dowel.001",
+      "method": "Blender BVH: triangle overlap and nearest product surface from every prop vertex (tessellated meshes)"
+    },
+    "towel loop": {
+      "overlapping_triangles": 0,
+      "nearest_product_mm": 0.3,
+      "nearest_product_mesh": "acc-hook-j",
+      "method": "Blender BVH: triangle overlap and nearest product surface from every prop vertex (tessellated meshes)"
+    },
+    "towel": {
+      "overlapping_triangles": 0,
+      "nearest_product_mm": 22.423,
+      "nearest_product_mesh": "acc-cover",
+      "method": "Blender BVH: triangle overlap and nearest product surface from every prop vertex (tessellated meshes)"
+    }
+  },
+  "outputs": [
+    "drawings/hero-wall-accessories.png",
+    "drawings/options-board.png",
+    "drawings/in-use-closeup.png"
+  ],
+  "limitations": "Digital prototypes. Props are stand-ins. No physical fit, load or printing claims."
+}

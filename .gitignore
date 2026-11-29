@@ -1,0 +1,21 @@
+# What this repository never tracks (the monorepo's root file covered most of it before the folder became its own
+# repository). Dependencies and caches live outside the working tree: ~/.cache/dowel-replicad, ~/.cache/dowel-web.
+.DS_Store
+__pycache__/
+*.pyc
+.ruff_cache/
+.pytest_cache/
+node_modules/
+.venv/
+venv/
+# the site build's default folder (generator/demo/serve.mjs --build-only), what the workflow deploys
+dist/
+# what a run writes: the FreeCAD checks' whole reports, timings included (scripts/records.py)
+/out/
+# FreeCAD's backups and Blender's
+cad/*.FCBak
+*.FCBak
+*.blend[0-9]
+*.blend[0-9][0-9]
+# run logs of the drawing scripts
+drawings/**/*.log
