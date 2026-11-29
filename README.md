@@ -14,7 +14,7 @@ This repository is the source of both. It is meant to be changed: every part is 
 |---|---|
 | `generator/` | the parts as parametric TypeScript ([replicad](https://replicad.xyz), OpenCascade), their checks, and the website's build |
 | `shelf-bracket/` | the shelf bracket and its two fork adapters (FreeCAD Python), with their STEP files |
-| `print/` | ready-to-print STLs at the defaults (Ø22 dowel) |
+| `print/` | ready-to-print STLs at the defaults (Ø22 dowel): the generator's default build, and the shelf bracket's from `shelf-bracket/build.py` |
 | `web/` | the website's main page and the pipeline that draws its pictures |
 
 ## The parts
