@@ -14,9 +14,9 @@
 //     notices     demo/notices.mjs against the built bundles (what really ships is what the licences page lists, with
 //                 its complete licence texts), and the repository's THIRD_PARTY_NOTICES.md as the list writes it
 //   node --import ./deps.mjs demo/sitecheck.mjs build      the build never deletes or overwrites: the real build traced
-//                 (every node:fs, node:fs/promises and child-process call that can change a file or start a process, of
-//                 an allowed kind, inside this run's folders; negatives: an imported module overwriting a file outside
-//                 the output, deleting one, an append, a write through fs/promises, a write stream, a spawned rm), and
+//                 (every export of node:fs, node:fs/promises, node:child_process and worker_threads wrapped, every call
+//                 but the reads recorded and of an allowed kind, inside this run's folders by real path, esbuild the
+//                 one process; negatives: each kind of change, the calls Node has but no list named, a/../b, a shell), and
 //                 read (serve.mjs and every project module it imports), then folders of the check's own: someone else's
 //                 folder refused untouched, a link at any level refused, a file saved into the output while the build
 //                 runs (and one saved over a built file) left alone and the build failed, a second build writing
@@ -76,46 +76,90 @@ export function buildPathProblems(src) {
   return out;
 }
 // ------------------------------------------------------------------------------------------------ the build's trace
-/** The preload a traced build runs first (node --import <it> --import ./deps.mjs ...): every function of node:fs,
- *  node:fs/promises and node:child_process that can change a file or start a process, and worker_threads' Worker,
- *  wrapped before any of the build's modules load (syncBuiltinESMExports: their named imports see the wrappers too).
- *  Each call is recorded with its arguments, the caller (the first frame outside node and this file), what it returned
- *  (a made folder's path) and, for a rename, whether its target was there. Calls made inside a recorded call (the
- *  opens writeFileSync makes itself) are not recorded again; an open is recorded only when it may write. The calls
- *  still run: the trace records what the build does, it does not stop it. */
+/** The preload a traced build runs first (node --import <it> --import ./deps.mjs ...). It wraps every function and
+ *  class that node:fs, node:fs/promises, node:child_process and worker_threads export, and every method of the
+ *  FileHandles node:fs/promises opens, before any of the build's modules load (syncBuiltinESMExports: their named
+ *  imports see the wrappers too). A call is let through unrecorded only when it is on READS: it reads (a stat, a read,
+ *  a listing, an existence or access test, a real path, an open for reading, a close, a read stream); every other call
+ *  is recorded, with its arguments, the real paths of its first two (resolved, the existing part's real path taken),
+ *  the caller (the first frame outside node and this file) and what it returned, and is judged by traceProblems: a
+ *  kind it does not know fails. So a function Node adds later is caught by default. Calls made inside a call already
+ *  wrapped (the opens writeFileSync makes itself) are not seen again. The calls still run: the trace records what the
+ *  build does, it does not stop it. */
 export const TRACE_MODULE = String.raw`import fs from 'node:fs'; import fsp from 'node:fs/promises'; import cp from 'node:child_process';
-import wt from 'node:worker_threads'; import { syncBuiltinESMExports } from 'node:module';
-const log = globalThis.__buildTrace = [], lstat = fs.lstatSync.bind(fs);
-let depth = 0;
+import wt from 'node:worker_threads'; import path from 'node:path'; import { syncBuiltinESMExports } from 'node:module';
+const log = globalThis.__buildTrace = [], lstat = fs.lstatSync.bind(fs), realpath = fs.realpathSync.bind(fs);
+let depth = 0, reads = 0;
+globalThis.__buildTraceReads = () => reads;
+// what only reads, by name (an open, only for reading); the classes whose construction reads or writes nothing
+const READS = new Set(['access', 'accessSync', 'exists', 'existsSync', 'stat', 'statSync', 'lstat', 'lstatSync', 'fstat', 'fstatSync',
+  'readFile', 'readFileSync', 'readdir', 'readdirSync', 'readlink', 'readlinkSync', 'realpath', 'realpathSync', 'read', 'readSync',
+  'open', 'openSync', 'close', 'closeSync', 'createReadStream', 'opendir', 'opendirSync']);
+const HANDLE_READS = new Set(['read', 'readFile', 'stat', 'close', 'createReadStream', 'constructor']);
+const READ_CLASSES = new Set(['Dirent', 'Stats', 'Dir', 'ReadStream', 'FileReadStream']);
 const show = (a) => (typeof a === 'string' ? a : Buffer.isBuffer(a) || ArrayBuffer.isView(a) ? '<' + a.byteLength + ' bytes>' : a instanceof URL ? a.href
   : a && typeof a === 'object' ? JSON.stringify(a, (k, v) => (typeof v === 'function' ? '<fn>' : v)) : typeof a === 'function' ? '<fn>' : String(a));
 const caller = () => (new Error().stack.split('\n').slice(2).find((l) => !l.includes('build-trace.mjs') && !/\(node:|at node:/.test(l)) || '').trim().replace(/^at /, '');
 const writes = (flags) => (typeof flags === 'number' ? (flags & (fs.constants.O_WRONLY | fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_TRUNC | fs.constants.O_APPEND)) !== 0 : /[wa+]/.test(String(flags ?? 'r')));
-const wrap = (obj, from, name) => {
-  const f = obj[name];
-  if (typeof f !== 'function') return;
-  obj[name] = function (...a) {
-    const top = depth === 0 && !(/^(open|openSync)$/.test(name) && !writes(a[1]));
-    let entry = null;
-    if (top) {
-      entry = { from, call: name, args: a.map(show), at: caller() };
-      if (/^rename/.test(name)) { try { lstat(String(a[1])); entry.targetThere = true; } catch { entry.targetThere = false; } }
-      log.push(entry);
-    }
-    depth++;
-    try { const r = f.apply(this, a); if (entry && typeof r === 'string') entry.result = r; return r; } finally { depth--; }
-  };
+// a path as the file system will see it: resolved, the real path of its existing part, the rest appended
+const real = (p) => {
+  if (!(typeof p === 'string' && p.length < 4096) && !(p instanceof URL)) return null;
+  let cur = path.resolve(p instanceof URL ? p.pathname : p);
+  const rest = [];
+  for (;;) {
+    try { return path.join(realpath(cur), ...rest); } catch { /* not there (yet) */ }
+    const up = path.dirname(cur);
+    if (up === cur) return path.resolve(String(p));
+    rest.unshift(path.basename(cur)); cur = up;
+  }
 };
-for (const n of ['writeFileSync', 'writeFile', 'appendFileSync', 'appendFile', 'copyFileSync', 'copyFile', 'cpSync', 'cp', 'renameSync', 'rename',
-  'rmSync', 'rm', 'rmdirSync', 'rmdir', 'unlinkSync', 'unlink', 'mkdirSync', 'mkdir', 'mkdtempSync', 'mkdtemp', 'truncateSync', 'truncate',
-  'ftruncateSync', 'ftruncate', 'openSync', 'open', 'createWriteStream', 'symlinkSync', 'symlink', 'linkSync', 'link', 'chmodSync', 'chmod',
-  'lchmodSync', 'fchmodSync', 'fchmod', 'chownSync', 'chown', 'lchownSync', 'fchownSync', 'fchown', 'utimesSync', 'utimes', 'lutimesSync',
-  'futimesSync', 'futimes', 'writeSync', 'write', 'writevSync', 'writev']) wrap(fs, 'node:fs', n);
-for (const n of ['writeFile', 'appendFile', 'copyFile', 'cp', 'rename', 'rm', 'rmdir', 'unlink', 'mkdir', 'mkdtemp', 'truncate', 'open',
-  'symlink', 'link', 'chmod', 'lchmod', 'chown', 'lchown', 'utimes', 'lutimes']) wrap(fsp, 'node:fs/promises', n);
-for (const n of ['spawn', 'spawnSync', 'exec', 'execSync', 'execFile', 'execFileSync', 'fork']) wrap(cp, 'node:child_process', n);
-const W = wt.Worker;
-wt.Worker = class extends W { constructor(...a) { log.push({ from: 'node:worker_threads', call: 'Worker', args: a.map(show), at: caller() }); super(...a); } };
+const record = (from, call, a) => {
+  const e = { from, call, args: a.map(show), paths: [real(a[0]), real(a[1])], at: caller() };
+  if (/^rename/.test(call)) { try { lstat(String(a[1])); e.targetThere = true; } catch { e.targetThere = false; } }
+  log.push(e);
+  return e;
+};
+const isRead = (name, a) => READS.has(name) && !(/^open(Sync)?$/.test(name) && writes(a[1]));
+// a FileHandle: its methods that only read pass; every other one is recorded
+const handle = (h) => (h && typeof h === 'object' ? new Proxy(h, { get(t, k) {
+  const v = Reflect.get(t, k, t);
+  if (typeof v !== 'function' || HANDLE_READS.has(k) || typeof k === 'symbol') return typeof v === 'function' ? v.bind(t) : v;
+  return (...a) => { if (depth === 0) record('FileHandle', String(k), a); depth++; try { return v.apply(t, a); } finally { depth--; } };
+} }) : h);
+const unwrapped = globalThis.__buildTraceUnwrapped = [];
+// one export wrapped: a plain value replaced, a getter (an export loaded on first use) made to hand out the wrapper
+const wrap = (obj, from, name, readable) => {
+  const d = Object.getOwnPropertyDescriptor(obj, name);
+  if (!d || (!d.get && typeof d.value !== 'function')) return;
+  if (!d.configurable && !(d.writable && !d.get)) { unwrapped.push(from + ' ' + name); return; }
+  let w = null;
+  const of = (f) => (typeof f !== 'function' ? f : (w ??= proxy(f, from, name, readable)));
+  if (d.get) Object.defineProperty(obj, name, { configurable: true, enumerable: d.enumerable, get() { return of(d.get.call(obj)); }, ...(d.set ? { set: d.set } : {}) });
+  else Object.defineProperty(obj, name, { configurable: d.configurable, enumerable: d.enumerable, writable: d.writable, value: of(d.value) });
+};
+const proxy = (f, from, name, readable) => {
+  return new Proxy(f, {
+    apply(t, self, a) {
+      const quiet = depth > 0 || (readable && isRead(name, a));
+      let e = null;
+      if (!quiet) e = record(from, name, a); else if (depth === 0) reads++;
+      depth++;
+      try {
+        const r = Reflect.apply(t, self, a);
+        if (e && typeof r === 'string') e.result = real(r);
+        return from === 'node:fs/promises' && name === 'open' ? r.then(handle) : r;
+      } finally { depth--; }
+    },
+    construct(t, a, nt) {
+      if (depth === 0 && !(readable && READ_CLASSES.has(name))) record(from, 'new ' + name, a);
+      return Reflect.construct(t, a, nt);
+    },
+  });
+};
+for (const n of Object.keys(fs)) wrap(fs, 'node:fs', n, true);
+for (const n of Object.keys(fsp)) wrap(fsp, 'node:fs/promises', n, true);
+for (const n of Object.keys(cp)) wrap(cp, 'node:child_process', n, false);
+for (const n of Object.keys(wt)) wrap(wt, 'node:worker_threads', n, false);
 syncBuiltinESMExports();
 `;
 /** The child a traced build runs in: the real build, twice. Phase 'build': buildSite into a new folder with a cache of
@@ -125,51 +169,67 @@ const TRACE_RUN = (out, cache) => `const { buildSite } = await import('./demo/se
 const t = globalThis.__buildTrace;
 t.push({ phase: 'build' }); await buildSite(${JSON.stringify(out)}, { cache: ${JSON.stringify(cache)} });
 t.push({ phase: 'again' }); await buildSite(${JSON.stringify(out)}, { cache: ${JSON.stringify(cache)} });
+t.push({ phase: 'end', reads: globalThis.__buildTraceReads(), unwrapped: globalThis.__buildTraceUnwrapped });
 process.stdout.write('\\nTRACE ' + JSON.stringify(t) + '\\n');`;
-/** The process the build is allowed to start: esbuild's own binary, its service (it bundles with write: false and hands
+/** The one process the build may start: esbuild's own binary, at its real path in the dependency folder (this
+ *  platform's package), without a shell, with exactly its service's arguments (it bundles with write: false and hands
  *  the files back over its pipe; it writes no file). */
-const ESBUILD_SERVICE = (e) => e.from === 'node:child_process' && e.call === 'spawn' && /\/@esbuild\/[\w-]+\/bin\/esbuild$/.test(e.args[0])
-  && /^\["--service=[\d.]+","--ping"\]$/.test(e.args[1]);
+export function esbuildService(deps = DEPS) {
+  const pkg = join(deps, 'node_modules', 'esbuild');
+  const version = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')).version;
+  let bin = '';
+  try { bin = realpathSync(join(deps, 'node_modules', '@esbuild', `${process.platform}-${process.arch}`, 'bin', 'esbuild')); } catch { /* not installed */ }
+  return { bin, args: JSON.stringify([`--service=${version}`, '--ping']) };
+}
 /** Each call of a traced build sorted into the kinds the rule allows, and the problems: { kinds: Map(kind -> n), problems }.
  *  Allowed: make a folder (the cache folder or one on its way, the output folder or its parent, or one inside a folder
  *  this run made); make a temporary folder (inside the cache); an exclusive-create write and an exclusive copy (into a
  *  folder this run made); the one rename of this run's temporary folder onto a free built/<digest> name, once a cache
- *  build; esbuild's service process. Anything else is a problem, with its caller. */
-export function traceProblems(trace, { out, cache }) {
+ *  build; esbuild's service process, once. Every place is judged by its real path (the existing part's real path:
+ *  a/../b is b). Anything else is a problem, with its caller. */
+export function traceProblems(trace, { out, cache, service = esbuildService() }) {
   const kinds = new Map(), problems = [], made = new Set(), temps = new Set();
   const count = (phase, k) => kinds.set(`${phase}: ${k}`, (kinds.get(`${phase}: ${k}`) ?? 0) + 1);
-  const inside = (p) => [...made].some((d) => p.startsWith(`${d}/`));
+  const realOf = (p) => { let cur = resolve(p); const rest = []; for (;;) { try { return join(realpathSync(cur), ...rest); } catch { /* not there */ } const up = dirname(cur); if (up === cur) return resolve(p); rest.unshift(basename(cur)); cur = up; } };
+  const OUT = realOf(out), CACHE = realOf(cache);
+  const inside = (p) => !!p && [...made].some((d) => p.startsWith(`${d}/`));
   const ways = (p) => { const a = []; for (let x = p; x !== dirname(x); x = dirname(x)) a.push(x); return a; };
-  let phase = 'start', renames = 0;
+  let phase = 'start', renames = 0, services = 0;
   for (const e of trace) {
-    if (e.phase) { phase = e.phase; continue; }
-    const [a0, a1, a2] = e.args ?? [];
+    if (e.phase) { for (const u of e.unwrapped ?? []) problems.push(`${u}: an export the trace could not wrap`); phase = e.phase; continue; }
+    const [, a1, a2] = e.args ?? [], [p0, p1] = e.paths ?? [];
     const bad = (why) => problems.push(`${phase}: ${e.from} ${e.call}(${(e.args ?? []).slice(0, 2).join(', ').slice(0, 120)}) ${why} (from ${e.at || 'node itself'})`);
     if (e.from === 'node:fs' && e.call === 'mkdirSync') {
       const recursive = /"recursive":true/.test(a1 ?? '');
-      if (recursive && (ways(cache).includes(a0) || a0 === dirname(out))) {   // the cache folder, or the output's parent: not this run's to write in
+      if (recursive && (ways(CACHE).includes(p0) || p0 === dirname(OUT))) {   // the cache folder, or the output's parent: not this run's to write in
         count(phase, e.result ? 'make a folder (the cache, or the output\'s parent)' : 'make a folder (there already: nothing made)');
         continue;
       }
-      if (!recursive && (a0 === out || inside(a0))) { made.add(a0); count(phase, 'make a folder'); continue; }
+      if (!recursive && (p0 === OUT || inside(p0))) { made.add(p0); count(phase, 'make a folder'); continue; }
       bad('makes a folder outside this run\'s folders');
     } else if (e.from === 'node:fs' && e.call === 'mkdtempSync') {
-      if (dirname(a0) !== cache) { bad('makes a temporary folder outside the cache'); continue; }
+      if (dirname(p0) !== CACHE || !e.result) { bad('makes a temporary folder outside the cache'); continue; }
       made.add(e.result); temps.add(e.result); count(phase, 'make a temporary folder');
     } else if (e.from === 'node:fs' && e.call === 'writeFileSync') {
       if (!/"flag":"wx"/.test(a2 ?? '')) { bad('without an exclusive create (flag wx)'); continue; }
-      if (!inside(a0)) { bad('writes outside the folders this run made'); continue; }
+      if (!inside(p0)) { bad('writes outside the folders this run made'); continue; }
       count(phase, 'an exclusive-create write');
     } else if (e.from === 'node:fs' && e.call === 'copyFileSync') {
       if (!(Number(a2) & constants.COPYFILE_EXCL)) { bad('without COPYFILE_EXCL'); continue; }
-      if (!inside(a1)) { bad('copies outside the folders this run made'); continue; }
+      if (!inside(p1)) { bad('copies outside the folders this run made'); continue; }
       count(phase, 'an exclusive copy');
     } else if (e.from === 'node:fs' && e.call === 'renameSync') {
-      if (!temps.has(a0) || dirname(a1) !== cache || !/^[0-9a-f]{16}$/.test(basename(a1)) || e.targetThere) { bad('is not the move of this run\'s temporary folder onto a free built/<digest>'); continue; }
+      if (!temps.has(p0) || dirname(p1) !== CACHE || !/^[0-9a-f]{16}$/.test(basename(p1)) || e.targetThere) { bad('is not the move of this run\'s temporary folder onto a free built/<digest>'); continue; }
       if (++renames > 1) { bad('is a second rename'); continue; }
       count(phase, 'the rename of this run\'s temporary folder onto a free name');
-    } else if (ESBUILD_SERVICE(e)) count(phase, 'esbuild\'s service process');
-    else bad('is not a kind the build may make');
+    } else if (e.from === 'node:child_process' && e.call === 'spawn') {
+      const opts = (() => { try { return JSON.parse(a2 ?? '{}') ?? {}; } catch { return { unreadable: true }; } })();
+      if (!service.bin || p0 !== service.bin) { bad(`starts a program that is not esbuild's binary in the dependency folder (${service.bin || 'none there'})`); continue; }
+      if (a1 !== service.args) { bad(`starts esbuild with other arguments than its service's (${service.args})`); continue; }
+      if (opts.unreadable || opts.shell) { bad('starts esbuild through a shell'); continue; }
+      if (++services > 1) { bad('starts esbuild\'s service a second time'); continue; }
+      count(phase, 'esbuild\'s service process');
+    } else bad('is not a kind the build may make');
   }
   return { kinds, problems };
 }
@@ -221,11 +281,11 @@ export function graphProblems(files, readText, known = GRAPH_KNOWN) {
   return out;
 }
 
-/** The icon links of a page as the server sent it: the paths of every <link> whose rel holds the token icon, resolved
- *  against the page's address `base`, in document order. */
+/** The icon links of a page as the server sent it: the full addresses (origin, path, query) of every <link> whose rel
+ *  holds the token icon, resolved against the page's address `base`, in document order. */
 export const iconLinks = (html, base) => [...html.matchAll(/<link\b[^>]*>/gi)].map((m) => m[0])
   .filter((t) => (/\brel\s*=\s*["']([^"']*)["']/i.exec(t)?.[1] ?? '').toLowerCase().split(/\s+/).includes('icon'))
-  .map((t) => new URL(/\bhref\s*=\s*["']([^"']*)["']/i.exec(t)?.[1] ?? '', base).pathname);
+  .map((t) => new URL(/\bhref\s*=\s*["']([^"']*)["']/i.exec(t)?.[1] ?? '', base).href);
 const part = (name, fn) => {
   const t = performance.now();
   const lines = [];
@@ -552,11 +612,13 @@ if (mode === 'static') {
       });
     });
     // negatives: a copy of the generator's code (demo/, src/, deps.mjs) with one module changed, its build traced
-    const copyGen = (name, file, extra) => {
+    const copyGen = (name, file, extra, edit = (src) => src + extra) => {
       const gen = join(w, name, 'project', 'generator');
       for (const d of ['demo', 'src']) cpSync(join(GEN, d), join(gen, d), { recursive: true, filter: (f) => !/\/reports(\/|$)/.test(f) });
       cpSync(join(GEN, 'deps.mjs'), join(gen, 'deps.mjs'));
-      writeFileSync(join(gen, file), readGen(file) + extra);
+      const text = edit(readGen(file));
+      if (text === readGen(file)) throw new Error(`the negative could not be set up in ${file}`);
+      writeFileSync(join(gen, file), text);
       return gen;
     };
     const victim = (name) => { const p = join(w, `${name}-outside.txt`); writeFileSync(p, 'not the build\'s'); return p; };
@@ -567,15 +629,31 @@ if (mode === 'static') {
       ['a write through node:fs/promises', 'demo/notices.mjs', "\nawait (await import('node:fs/promises')).writeFile(process.env.DOWEL_TRACE_VICTIM, 'x');\n", /node:fs\/promises writeFile\(.*is not a kind/],
       ['a write stream', 'demo/notices.mjs', "\nimport { createWriteStream as _s } from 'node:fs';\n_s(process.env.DOWEL_TRACE_VICTIM).end('x');\n", /createWriteStream\(.*is not a kind/],
       ['a spawned rm', 'demo/notices.mjs', "\nimport { spawnSync as _p } from 'node:child_process';\n_p('rm', [process.env.DOWEL_TRACE_VICTIM]);\n", /spawnSync\(rm, .*is not a kind/],
+      ['a FileHandle\'s chmod after an open for reading', 'demo/notices.mjs', "\nconst _h = await (await import('node:fs/promises')).open(process.env.DOWEL_TRACE_VICTIM, 'r'); await _h.chmod(0o600); await _h.close();\n", /FileHandle chmod\(.*is not a kind/],
+      ['the callback form of lutimes', 'demo/notices.mjs', "\nimport _f from 'node:fs';\nawait new Promise((ok, no) => _f.lutimes(process.env.DOWEL_TRACE_VICTIM, 1234567890, 1234567890, (e) => (e ? no(e) : ok())));\n", /node:fs lutimes\(.*is not a kind/],
+      ['a disposable temporary folder removed', 'demo/notices.mjs', "\nimport _f from 'node:fs';\n_f.mkdtempDisposableSync(process.env.DOWEL_TRACE_VICTIM + '-temp-').remove();\n", /mkdtempDisposableSync\(.*is not a kind/],
+      ['a class Node added (Utf8Stream)', 'demo/notices.mjs', "\nimport _f from 'node:fs';\nif (_f.Utf8Stream) { const _u = new _f.Utf8Stream({ dest: process.env.DOWEL_TRACE_VICTIM, sync: true }); _u.write('x'); _u.end(); } else _f.symlinkSync('x', process.env.DOWEL_TRACE_VICTIM + '-link');\n", /new Utf8Stream\(.*is not a kind|symlinkSync\(/],
+      ['a write beside this run\'s folder (dir/../name)', 'demo/serve.mjs', '', /writeFileSync\(.*outside\.extra.*writes outside the folders this run made/, (src) => src.replace('function writeInto(dir, files, record) {\n', 'function writeInto(dir, files, record) {\n  writeFileSync(`${dir}/../${basename(dir)}.outside.extra`, \'beside the folder\', { flag: \'wx\' });\n')],
     ];
     const [clean, ...negs] = await Promise.all([traced(GEN, 'clean'),
-      ...NEG.map(([, file, extra], i) => traced(copyGen(`neg${i}`, file, extra), `neg${i}/run`, { DOWEL_TRACE_VICTIM: victim(`neg${i}`) }))]);
+      ...NEG.map(([, file, extra, , edit], i) => traced(copyGen(`neg${i}`, file, extra, edit), `neg${i}/run`, { DOWEL_TRACE_VICTIM: victim(`neg${i}`) }))]);
     if (!clean.trace || clean.code !== 0) { good = false; say(`the traced build FAILED (exit ${clean.code}): ${clean.err}`); }
     else {
       const { kinds, problems } = traceProblems(clean.trace, clean);
       for (const p of problems) say(p);
       const calls = clean.trace.filter((e) => !e.phase).length;
-      say(`the build, traced: ${calls} calls that can change a file or start a process; ${[...kinds].map(([k, n]) => `${n} ${k}`).join('; ')}`);
+      say(`the build, traced: ${calls} calls recorded (every call but the ${clean.trace.find((e) => e.phase === 'end')?.reads ?? '?'} that only read); ${[...kinds].map(([k, n]) => `${n} ${k}`).join('; ')}`);
+      // the one process, judged on the same trace changed in memory: through a shell, a binary of that name elsewhere, twice
+      const svc = clean.trace.findIndex((e) => e.from === 'node:child_process' && e.call === 'spawn');
+      const variant = (f) => clean.trace.flatMap((e, i) => (i === svc ? f(e) : [e]));
+      for (const [label, trace, want] of [
+        ['esbuild started through a shell', variant((e) => [{ ...e, args: [e.args[0], e.args[1], JSON.stringify({ ...JSON.parse(e.args[2]), shell: true })] }]), /through a shell/],
+        ['a binary of the same name elsewhere', variant((e) => [{ ...e, paths: [join(w, 'elsewhere', 'bin', 'esbuild'), null] }]), /not esbuild's binary/],
+        ['esbuild\'s service started twice', variant((e) => [e, e]), /a second time/]]) {
+        const caught = svc >= 0 && traceProblems(trace, clean).problems.some((x) => want.test(x));
+        good &&= caught;
+        say(`negative, judged: ${label}: ${caught ? 'caught' : 'MISSED'}`);
+      }
       const writes = (kinds.get('build: an exclusive-create write') ?? 0) + (kinds.get('build: an exclusive copy') ?? 0);
       const again = [...kinds].filter(([k]) => k.startsWith('again:') && !/nothing made/.test(k));
       good &&= problems.length === 0 && writes > 150 && kinds.get('build: the rename of this run\'s temporary folder onto a free name') === 1 && again.length === 0;
@@ -965,7 +1043,7 @@ if (mode === 'static') {
   if (process.argv.includes('--only') && !['up', 'deleted', 'offline', 'mutant', 'late', 'icons'].includes(only)) throw new Error(`--only ${only}: up, deleted, offline, mutant, late or icons`);
   const plan = [{ scenario: 'up' }, { scenario: 'deleted' }, { scenario: 'offline' },
     ...(partArg === '1' ? [{ scenario: 'up', mutant: true }, { scenario: 'deleted', late: true },
-      { scenario: 'up', icons: 'replaced' }, { scenario: 'up', icons: 'twice' }, { scenario: 'up', icons: 'added' }] : [])]
+      { scenario: 'up', icons: 'replaced' }, { scenario: 'up', icons: 'twice' }, { scenario: 'up', icons: 'added' }, { scenario: 'up', icons: 'query' }] : [])]
     .filter((v) => !only || (only === 'late' ? v.late : only === 'mutant' ? v.mutant : only === 'icons' ? v.icons : v.scenario === only && !v.late && !v.mutant && !v.icons));
   if (!plan.length) throw new Error(`--only ${only} with --part ${partArg} selects no visit: a run of nothing is never a pass`);
   const d = revisionOf(root), rev = `/${REVISIONS}/${d}/`;
@@ -1013,13 +1091,14 @@ if (mode === 'static') {
       if (icons && path === `${rev}generator/app.js`) {                  // a script at the page's icon links
         const js = body.toString(), at = /head(\d*)\.whole = true;/;
         const out = icons === 'added' ? `document.head.append(Object.assign(document.createElement("link"), { rel: "icon", href: "/icon-192.png" }));\n${js}`
+          : icons === 'query' ? `for (const l of document.querySelectorAll("link[rel~=icon]")) l.href += "?changed=1";\n${js}`
           : js.replace(at, icons === 'replaced'
             ? 'head$1.whole = true; setTimeout(() => { for (const l of document.querySelectorAll("link[rel~=icon]")) l.remove(); document.head.append(Object.assign(document.createElement("link"), { rel: "icon", href: "/icon-192.png" })); }, 300);'
             : 'head$1.whole = true; setTimeout(() => { const ls = [...document.querySelectorAll("link[rel~=icon]")]; for (const l of ls) l.remove(); setTimeout(() => { for (const l of ls) document.head.append(l); }, 50); }, 300);');
         if (out === js) { setup = 'the moment the page becomes whole was not found in app.js (the negative could not be set up)'; res.writeHead(500).end(); return; }
         body = Buffer.from(out);
       }
-      if (path === '/generator/') servedIcons = iconLinks(body.toString(), `http://x${path}`);   // the page as the server sends it
+      if (path === '/generator/') servedIcons = iconLinks(body.toString(), `${origin}${path}`);   // the page as the server sends it
       if (mutant && path === `${rev}generator/app.js`) {                  // a fetch of a drawing right after the page became whole
         const js = body.toString(), out = js.replace(/head(\d*)\.whole = true;/, 'head$1.whole = true; fetch(new URL("kit/w-band.svg", import.meta.url));');
         if (out === js) { setup = 'the moment the page becomes whole was not found in app.js (the negative could not be set up)'; res.writeHead(500).end(); return; }
@@ -1102,7 +1181,7 @@ if (mode === 'static') {
       const end = await ev(() => ({ status: document.getElementById('status').textContent, fatal: window.__gen.state().fatal,
         partsOn: document.querySelectorAll('#parts button:not([disabled])').length, saves: window.__saves.length,
         wholeAt: window.__rev?.wholeAt ?? null, requestStart: performance.getEntriesByType('navigation')[0]?.requestStart ?? null,
-        docIcons: [...document.querySelectorAll('link[rel~="icon"]')].map((l) => new URL(l.href).pathname) }));
+        docIcons: [...document.querySelectorAll('link[rel~="icon"]')].map((l) => new URL(l.href).href) }));
       if (setup) throw new Error(setup);
       // the page's clock onto Chrome's: the document's request was sent at requestTime + sendStart (Chrome) = requestStart (page)
       if (end.wholeAt == null || end.requestStart == null || !docTiming) throw new Error(`the moment the page became whole could not be read (wholeAt ${end.wholeAt}, timing ${!!docTiming})`);
@@ -1112,11 +1191,12 @@ if (mode === 'static') {
       const afterAll = all.filter((r) => r.ms == null || r.ms >= end.wholeAt - SLACK);
       // the icon: at most one request in the whole visit, to a link of the page as served; after whole only the browser's
       if (!servedIcons) throw new Error('the page was not served (its icon links could not be read)');
-      const iconReqs = all.filter((r) => r.url.startsWith(origin) && servedIcons.includes(r.path)), iconProblems = [];
+      const iconReqs = all.filter((r) => servedIcons.includes(r.url)), iconProblems = [];   // the full address: origin, path, query
+      const rel = (u) => (u.startsWith(origin) ? u.slice(origin.length) : u);              // (for the messages only)
       const iconAfter = iconReqs.filter((r) => r.ms == null || r.ms >= end.wholeAt - SLACK);
       if (iconReqs.length > 1) iconProblems.push(`${iconReqs.length} icon requests in the visit (${iconReqs.map((r) => `${r.path} ${r.by}`).join(', ')}): at most one`);
       if (iconAfter.some((r) => r.by !== 'other')) iconProblems.push('an icon asked for by a script after whole');
-      if (JSON.stringify(end.docIcons) !== JSON.stringify(servedIcons)) iconProblems.push(`the document's icon links at the end (${end.docIcons.join(', ') || 'none'}) are not those served (${servedIcons.join(', ')})`);
+      if (JSON.stringify(end.docIcons) !== JSON.stringify(servedIcons)) iconProblems.push(`the document's icon links at the end (${end.docIcons.map(rel).join(', ') || 'none'}) are not those served (${servedIcons.map(rel).join(', ')})`);
       const allowed = iconReqs.length === 1 && iconAfter.length === 1 && iconAfter[0].by === 'other' ? iconAfter : [];
       const after = afterAll.filter((r) => !allowed.includes(r));
       const before = all.filter((r) => r.ms != null && r.ms < end.wholeAt - SLACK);
@@ -1124,7 +1204,7 @@ if (mode === 'static') {
       const doc = all.find((r) => r.path === '/generator/');
       const fav = iconReqs.map((r) => `${r.path} ${r.ms == null ? 'untimed' : `${r.ms >= end.wholeAt ? '+' : ''}${(r.ms - end.wholeAt).toFixed(1)} ms`}`);
       return { scenario, late, mutant, after: after.map((r) => `${r.path} (${r.ms == null ? 'untimed' : `${r.ms >= end.wholeAt ? '+' : ''}${(r.ms - end.wholeAt).toFixed(1)} ms`}, ${r.by}, ${r.from})`),
-        afterPaths: after.map((r) => r.path), iconProblems, servedIcons, allowed: allowed.map((r) => `${r.path} +${(r.ms - end.wholeAt).toFixed(1)} ms (${r.by})`), seen,
+        afterPaths: after.map((r) => r.path), iconProblems, servedIcons: servedIcons.map(rel), allowed: allowed.map((r) => `${r.path} +${(r.ms - end.wholeAt).toFixed(1)} ms (${r.by})`), seen,
         log: { fav, n: all.length, before: before.length, untimed: all.filter((r) => r.ms == null).length, gap: end.wholeAt - lastBefore, wholeAt: end.wholeAt, doc: doc?.ms ?? null },
         hashes, imgs, broken, errors, ...end, icons };
     } finally { await ctx.close(); server.closeAllConnections(); server.close(); }
@@ -1144,10 +1224,10 @@ if (mode === 'static') {
         ...(!v.late && !v.mutant && !v.icons && v.saves < saves ? [`${v.saves} saves through the buttons, not ${saves}`] : []),
         ...(up && v !== up && !v.late && !v.mutant && !v.icons ? Object.entries(up.hashes).filter(([k, h]) => v.hashes[k] !== h).map(([k]) => `${k}: other bytes than with the server up`) : []),
       ];
-      const WANT = { replaced: /icon requests in the visit|icon links at the end/, twice: /icon requests in the visit/, added: /icon links at the end/ };
+      const WANT = { replaced: /icon requests in the visit|icon links at the end/, twice: /icon requests in the visit/, added: /icon links at the end/, query: /icon links at the end/ };
       const neg = v.late || v.mutant || v.icons, pass = neg ? p.length > 0 && !v.error && (!v.icons || p.some((x) => WANT[v.icons].test(x))) : p.length === 0;
       good &&= pass;
-      const name = v.icons ? `negative, ${{ replaced: 'a script replacing the icon links after whole', twice: 'the browser asking for the icon twice (the links taken out and put back, the same at the end)', added: 'an icon link added by a script before whole' }[v.icons]}`
+      const name = v.icons ? `negative, ${{ replaced: 'a script replacing the icon links after whole', twice: 'the browser asking for the icon twice (the links taken out and put back, the same at the end)', added: 'an icon link added by a script before whole', query: 'a query added to the icon links before the app starts' }[v.icons]}`
         : v.mutant ? 'negative, the page fetching a drawing right after it became whole (the same task)'
         : v.late ? 'negative, the page showing its drawings from the network as an earlier version did, its revision deleted'
           : `${v.scenario === 'up' ? 'the server up' : v.scenario === 'deleted' ? 'the revision deleted from the server once whole' : 'the browser offline once whole'}`;

@@ -574,7 +574,7 @@ goes in); the placeholder "Files" is gone (the generator is where the files are)
   page becomes whole (it says when: `window.__rev.wholeAt`): no request to its revision (`/r/<digest>/`) and no
   request made by its scripts. The icon is the one exception, and a narrow one: across the whole visit the browser may
   ask for an icon at most once, at an address among the page's icon links as the server sent them (read from the HTML
-  served, not from the page); that one request may fall after the moment only if the browser, not a script, made it;
+  served, not from the page; the full address: origin, path and query); that one request may fall after the moment only if the browser, not a script, made it;
   and at the end of the visit the document's icon links must be exactly those served, so a script that replaces or
   adds one fails whether or not the browser fetched it. Headless Chrome asks for `/favicon.svg` a few hundred
   milliseconds before or after the moment. The main page, the 404 page and
@@ -840,14 +840,20 @@ sh generator/site-check.sh dist              # the built site's checks (macOS, C
 
 **The checks on the built folder** (`sh site-check.sh [<folder>]`, each stage <= 30 s, each with negatives): the
 build never deleting or overwriting (`demo/sitecheck.mjs build`: the real build, `buildSite` into a new folder with a
-cache build of its own and then again, run in a child whose `node:fs`, `node:fs/promises`, `node:child_process` and
-`worker_threads` are wrapped before its modules load, every call that can change a file or start a process recorded
-with its arguments: each must make a folder of this run's, make a temporary folder in the cache, write as an exclusive
-create or copy exclusively into a folder this run made, or be the one rename of this run's temporary folder onto a free
-`built/<digest>` name; the one process allowed is esbuild's service binary, which bundles with `write: false` and whose
-own file calls, as native code, the trace cannot see; no worker thread runs. Negatives, each a copy of the code with one
-module changed: an imported module overwriting a file outside the output, deleting one, an append, a write through
-`node:fs/promises`, a write stream, a spawned `rm`. Then `serve.mjs` read by its own rule and every module it imports read for
+cache build of its own and then again, run in a child in which every export of `node:fs`, `node:fs/promises`,
+`node:child_process` and `worker_threads`, and every method of the FileHandles it opens, is wrapped before its modules
+load; every call is recorded but the ones on a short list that only read (a stat, a read, a listing, an existence or
+access test, a real path, an open for reading, a close), so a function Node adds later is recorded by default. Each
+recorded call must make a folder of this run's, make a temporary folder in the cache, write as an exclusive create or
+copy exclusively into a folder this run made, or be the one rename of this run's temporary folder onto a free
+`built/<digest>` name, every place judged by its real path (a/../b is b); the one process allowed is esbuild's
+binary at its real path in the dependency folder, started once, without a shell, with its service's arguments (it
+bundles with `write: false`; its own file calls, as native code, the trace cannot see); no worker thread runs; any
+other call fails. Negatives, each a copy of the code with one module changed: an imported module overwriting a file
+outside the output, deleting one, an append, a write through `node:fs/promises`, a write stream, a spawned `rm`, a
+FileHandle's `chmod` after an open for reading, the callback form of `lutimes`, a disposable temporary folder removed,
+a `Utf8Stream`, a write to `<this run's folder>/../<name>`; and, judged on the same trace changed: esbuild through a
+shell, a binary of that name elsewhere, its service started twice. Then `serve.mjs` read by its own rule and every module it imports read for
 such calls beyond the known ones the build never reaches, negatives: each kind added; then in folders of its own: someone else's non-empty folder refused byte for byte untouched, a link at
 any level refused, a file saved into the output while the build runs and one saved over a built file left alone with
 the build failed, a second build writing nothing, a changed input giving a new `built/<digest>/`, a build killed
@@ -883,7 +889,8 @@ drawing in the same task it becomes whole, caught (within 0.1 ms of that moment)
 whole misses;
 the page showing its drawings from the network as it did before, its revision deleted: its late requests and the
 drawings that do not show caught; a script replacing the icon links after whole, the browser asking for the icon twice
-(the links taken out and put back), an icon link added by a script before whole); and the
+(the links taken out and put back), an icon link added by a script before whole, a query added to the icon links before
+the app starts); and the
 OpenCascade notice's replacement steps, run as published from a copy of the project with a changed wasm, end in a
 built site that ships it and says so (`demo/sitecheck.mjs replace`; negative: the replaced wasm with the notice not
 updated is refused).
