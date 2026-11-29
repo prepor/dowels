@@ -18,6 +18,8 @@ start=time.time();load0=os.getloadavg()[0]
 group=int(sys.argv[sys.argv.index('--group')+1]) if '--group' in sys.argv else None
 key=sys.argv[1];root=Path(os.environ.get('DOWEL_OUT','out'))/'accessories/calibration'
 record=json.loads((root/f'{key}.json').read_text())
+groups=(len(record['specimens'])+1)//2                    # a group is two specimens; one of none would check nothing
+if group is not None and not 0<=group<groups:sys.exit(f'FAIL calibration_check.py {key} --group {group}: 0 .. {groups-1}')
 s=Part.read(str(root/f'{key}.step'));mesh=Mesh.Mesh(str(root/f'{key}.stl'))
 assert s.isValid() and len(s.Solids)==record['solids']
 assert mesh.isSolid() and mesh.hasNonManifolds()==False

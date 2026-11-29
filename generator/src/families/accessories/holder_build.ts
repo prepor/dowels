@@ -120,6 +120,7 @@ async function build(name: string) {
 
 let failed = false;
 const names = process.argv.slice(2).filter((a) => a !== '--serve');
+if (!names.length && !process.argv.includes('--serve')) throw new Error('holder_build.ts: name a case, or --serve');   // nothing to build is never a pass
 for (const name of names) await build(name).catch(() => { failed = true; });
 if (process.argv.includes('--serve')) {
   for await (const line of createInterface({ input: process.stdin })) {

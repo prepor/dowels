@@ -230,6 +230,9 @@ def contact_sheet(stats):
 
 if __name__ == '__main__':
     t = time.time()
+    unknown = [n for n in sys.argv[1:] if n not in V.VARIANTS and n != 'h2']   # (one wrote a page with no hero, shot nothing)
+    if unknown:
+        sys.exit(f'FAIL capture_variants.py {" ".join(unknown)}: not a variant ({", ".join(V.VARIANTS)}, or h2)')
     SHOTS.mkdir(exist_ok=True)
     stats = V.all_stats()
     (HERE / 'build' / 'stats.json').write_text(json.dumps(stats, indent=1))

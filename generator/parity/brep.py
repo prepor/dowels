@@ -468,6 +468,8 @@ def main():
     if '--negative' in sys.argv:                    # a negative self-test worker: prints (label, record)
         i = sys.argv.index('--negative')
         code, kind = sys.argv[i + 1], sys.argv[i + 2]
+        if kind not in NEGATIVE_KINDS or code not in build['parts']:   # (an unknown kind ran the extra-solid negative)
+            sys.exit(f'FAIL brep --negative {code} {kind}: a part of {family}, then one of {", ".join(NEGATIVE_KINDS)}')
         print(json.dumps(clean(negative(code, kind, build['parts'][code], out_dir, datums, mod))))
         return
     if '--part' in sys.argv:                        # a worker

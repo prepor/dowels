@@ -4,7 +4,9 @@ import { initOcct } from '../../lib/occt.ts';
 import { isValid, countTopo, volume, bounds } from '../../lib/geom.ts';
 import { accessoryParams, ringRangeReason, rootStress } from './params.ts';
 import { fitCouponParts, ringCouponParts } from './coupons.ts';
-const start=performance.now(),load0=loadavg()[0],which=process.argv.at(-1);
+const start=performance.now(),load0=loadavg()[0],which=process.argv[2];
+// exactly one of the three: any other name (or none: at(-1) was the script's own path) checked the zero endpoint under it
+if(process.argv.length!==3||!['tight','zero','ring-holder'].includes(which))throw new Error(`controls.ts ${process.argv.slice(2).join(' ')||'(nothing)'}: one of tight, zero, ring-holder`);
 function valid(parts:ReturnType<typeof fitCouponParts>) {
   if(parts.some(s=>!isValid(s)||countTopo(s,'SOLID')!==1))throw new Error('Coupon endpoint is not one valid solid per specimen');
 }

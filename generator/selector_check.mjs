@@ -9,6 +9,8 @@
 //                                                            mesh.py with the parity venv)
 //   node --import ./deps.mjs selector_check.mjs web         (../web/check.sh: the hero tools, in the site's venv)
 import { spawn } from 'node:child_process';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { DEPS } from './deps.mjs';
@@ -17,6 +19,16 @@ const T0 = performance.now(), GEN = resolve(fileURLToPath(new URL('.', import.me
 const FC = '/Applications/FreeCAD.app/Contents/Resources/bin/python', PY = join(DEPS, 'venv', 'bin', 'python');
 const NODE = [process.execPath, '--import', './deps.mjs'];
 const ACC = 'src/families/accessories/';   // (A/ in the cases below)
+// a calibration record of two specimens (one group), for calibration_check.py's --group: a folder of this check's own,
+// removed at its end
+const scratch = [];
+const calibrationOut = () => {
+  const d = mkdtempSync(join(realpathSync(tmpdir()), 'dowels-selectors-'));
+  scratch.push(d);
+  mkdirSync(join(d, 'accessories', 'calibration'), { recursive: true });
+  writeFileSync(join(d, 'accessories', 'calibration', 'ring-default.json'), JSON.stringify({ specimens: [{}, {}] }));
+  return d;
+};
 const SETS = {
   scripts: () => [
     ['u_holder_check.py --gates not_a_gate', ROOT, ['python3', '-B', 'scripts/u_holder_check.py', '--gates', 'not_a_gate'], /not a gate: 'not_a_gate'/],
@@ -53,6 +65,9 @@ const SETS = {
     ['holder_cache_check.ts --variant 99', GEN, [...NODE, 'A/holder_cache_check.ts', '--variant', '99', '/nonexistent'], /--variant 99: 0 \.\. 4/],
     ['collect.py --families not_a_family', GEN, ['python3', '-B', 'parity/collect.py', '--families', 'not_a_family'], /not a family built/],
     ['timing.mjs --runs 0', GEN, [...NODE, 'demo/timing.mjs', '--runs', '0'], /a whole number of runs/],
+    ['controls.ts not_a_control', GEN, [...NODE, 'A/controls.ts', 'not_a_control'], /controls\.ts not_a_control: one of tight, zero, ring-holder/],
+    ['controls.ts (nothing)', GEN, [...NODE, 'A/controls.ts'], /controls\.ts \(nothing\): one of tight, zero, ring-holder/],
+    ['holder_build.ts (nothing, no --serve)', GEN, [...NODE, 'A/holder_build.ts'], /holder_build\.ts: name a case, or --serve/],
   ],
   parity: () => [
     ['brep.py --family nope', GEN, [FC, '-B', 'parity/brep.py', '--family', 'nope'], /no such family here/],
@@ -63,6 +78,9 @@ const SETS = {
     ['brep.py --fine-mesh not_a_source (a worker)', GEN, [FC, '-B', 'parity/brep.py', '--family', 'band', '--part', 'band-cap', '--fine-mesh', 'not_a_source'], /--fine-mesh not_a_source: freecad or replicad/],
     ['brep.py --family-negative not_a_negative (a worker)', GEN, [FC, '-B', 'parity/brep.py', '--family', 'accessories', '--family-negative', 'not_a_negative'], /KeyError: 'not_a_negative'|has no attribute 'NEGATIVES'/],
     ['calibration_check.py not_a_key', GEN, [FC, '-B', 'A/calibration_check.py', 'not_a_key'], /not_a_key\.json/],
+    ['calibration_check.py ring-default --group 99 (of one group)', GEN, [FC, '-B', 'A/calibration_check.py', 'ring-default', '--group', '99'], /--group 99: 0 \.\. 0/, { DOWEL_OUT: calibrationOut() }],
+    ['brep.py --negative band-cap not_a_kind (a worker)', GEN, [FC, '-B', 'parity/brep.py', '--family', 'band', '--negative', 'band-cap', 'not_a_kind'], /--negative band-cap not_a_kind: a part of band, then one of moved, extra/],
+    ['holder_check.py (nothing, no --serve)', GEN, [FC, '-B', 'A/holder_check.py'], /holder_check\.py: name a STEP file, or --serve/],
     ['calibration_export.py not_an_endpoint', GEN, [FC, '-B', 'A/calibration_export.py', 'not_an_endpoint'], /ring-not_an_endpoint/],
     ['entry.py <a ring> not_a_case', GEN, [FC, '-B', 'A/entry.py', '/nonexistent.step', 'not_a_case', '1', 'push'], /entry\.py not_a_case push: a case of/],
     ['entry.py <a ring> nominal 1 not_a_direction', GEN, [FC, '-B', 'A/entry.py', '/nonexistent.step', 'nominal', '1', 'not_a_direction'], /a direction push or pull/],
@@ -72,6 +90,7 @@ const SETS = {
   ],
   web: () => [
     ['hero-variants/h2.py not_a_command', join(ROOT, 'web'), ['sh', 'py.sh', 'hero-variants/h2.py', 'not_a_command'], /h2\.py not_a_command: spec, frame/],
+    ['hero-variants/capture_variants.py not_a_variant', join(ROOT, 'web'), ['sh', 'py.sh', 'hero-variants/capture_variants.py', 'not_a_variant'], /capture_variants\.py not_a_variant: not a variant/],
     ['hero-variants/variants.py not_a_command', join(ROOT, 'web'), ['sh', 'py.sh', 'hero-variants/variants.py', 'not_a_command'], /variants\.py not_a_command: stats, spec/],
   ],
 };
@@ -93,5 +112,6 @@ cases.forEach(([label, , , want, , wantCode], i) => {
   good &&= pass;
   console.log(`    ${pass ? 'ok  ' : 'FAIL'} ${label}: exit ${r.code}, ${pass ? 'as required' : 'NOT as required'} (${last.slice(0, 120)}) (${r.s.toFixed(1)} s)`);
 });
+for (const d of scratch) rmSync(d, { recursive: true, force: true });
 console.log(`selectors (${set}): ${good ? 'OK' : 'FAIL'}: ${cases.length} cases (${((performance.now() - T0) / 1000).toFixed(1)} s)`);
 process.exit(good ? 0 : 1);

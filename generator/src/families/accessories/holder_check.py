@@ -569,6 +569,8 @@ def main():
     failed = False
     say('READY')
     paths = [a for a in sys.argv[1:] if a != '--serve']
+    if not paths and '--serve' not in sys.argv:        # nothing to check is never a pass
+        sys.exit('FAIL holder_check.py: name a STEP file, or --serve')
     for a in paths:
         try:
             check(Path(a).resolve())
