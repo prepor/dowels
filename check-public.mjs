@@ -311,17 +311,25 @@ export const FIXTURES = {
 // a home path, also as tools write one into a folder's name: its slashes as dashes, -Users-<name>-... (a session's cache)
 const HOME_RE = /\/Users\/(?!Shared\/|<)[^/\s"'`<>()]+\/|\/home\/(?!web_user\b|<)[^/\s"'`<>()]+\/|[A-Za-z]:\\Users\\[^\\\s"'`<>]+\\|(?<![\w-])-Users-[A-Za-z0-9._]+-/;
 const COMMON_LOGINS = new Set(['runner', 'user', 'root', 'admin', 'ubuntu', 'vagrant', 'node', 'builder']);
-const LOGIN = userInfo().username, HOME = homedir();
-// the login with its separators as any of . - _ (a.b is a-b in a folder name made from a path)
-const LOGIN_FORMS = LOGIN ? [...new Set(['.', '-', '_'].map((c) => LOGIN.replace(/[._-]/g, c)))] : [];
-const loginRe = LOGIN && LOGIN.length > 2 && !COMMON_LOGINS.has(LOGIN)
-  ? new RegExp(`(?<![\\w.-])${LOGIN.split(/[._-]/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[._-]')}(?![\\w])`) : null;
-/** A real home path, or this machine's home folder or login, in a file's name or text; fixtures may hold home paths. */
-const HOME_SLUG = HOME.replace(/[/.]/g, '-');
-export function pathProblem(name, text, fixtures = FIXTURES) {
-  if (HOME && HOME.length > 3 && text.includes(HOME)) return `this machine's home folder`;
-  if (HOME_SLUG.length > 7 && text.includes(HOME_SLUG)) return `this machine's home folder, as a folder name`;
-  if (loginRe && (loginRe.test(text) || loginRe.test(name))) return `this machine's login name`;
+/** What the scan looks for of a machine: its home folder, also as a folder name (its slashes and dots as dashes), and
+ *  its login with any of . - _ between its words (a.b is a-b in a folder name made from a path), unless the login is
+ *  too common to name anyone; and the byte patterns that find them (needles): the generic home shapes, the home
+ *  folder and its folder-name form, the login's forms. The real scan uses this machine's (MACHINE); the negatives use
+ *  a synthetic one, so they test the same thing on every machine. */
+export function machineOf(home, login) {
+  const slug = home.replace(/[/.]/g, '-');
+  const re = login && login.length > 2 && !COMMON_LOGINS.has(login)
+    ? new RegExp(`(?<![\\w.-])${login.split(/[._-]/).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[._-]')}(?![\\w])`) : null;
+  const forms = re ? [...new Set(['.', '-', '_'].map((c) => login.replace(/[._-]/g, c)))] : [];
+  return { home: home.length > 3 ? home : '', slug: slug.length > 7 ? slug : '', re, forms,
+    needles: [...new Set(['/Users/', '/home/', ':\\Users\\', '-Users-', ...(home.length > 3 ? [home] : []), ...(slug.length > 7 ? [slug] : []), ...forms])] };
+}
+const MACHINE = machineOf(homedir(), userInfo().username);
+/** A real home path, or the machine's home folder or login, in a file's name or text; fixtures may hold home paths. */
+export function pathProblem(name, text, fixtures = FIXTURES, machine = MACHINE) {
+  if (machine.home && text.includes(machine.home)) return `this machine's home folder`;
+  if (machine.slug && text.includes(machine.slug)) return `this machine's home folder, as a folder name`;
+  if (machine.re && (machine.re.test(text) || machine.re.test(name))) return `this machine's login name`;
   const m = text.match(HOME_RE);
   if (m && !(name in fixtures)) return `a home path: ${m[0]}`;
   return '';
@@ -333,13 +341,13 @@ const ENCODINGS = [
   ['UTF-16LE', 2, (t) => Buffer.from(t, 'utf16le'), (b) => b.toString('utf16le')],
   ['UTF-16BE', 2, (t) => Buffer.from(t, 'utf16le').swap16(), (b) => Buffer.from(b).swap16().toString('utf16le')],
 ];
-const NEEDLES = ['/Users/', '/home/', ':\\Users\\', '-Users-', ...(HOME.length > 3 && !/^\/(Users|home)\//.test(HOME) ? [HOME] : []), ...(loginRe ? LOGIN_FORMS : [])];
+
 /** The text around every place a file's bytes hold the start of a home path or this machine's login, decoded in the
  *  encoding it was found in: [[encoding, text]]. (A search of the raw bytes, so a whole 168 MB tree takes well under a
  *  second; only the few places found are decoded.) */
-export function windowsOf(b) {
+export function windowsOf(b, m = MACHINE) {
   const out = [];
-  for (const [enc, w, to, from] of ENCODINGS) for (const n of NEEDLES) {
+  for (const [enc, w, to, from] of ENCODINGS) for (const n of m.needles) {
     const nb = to(n);
     for (let i = b.indexOf(nb); i >= 0; i = b.indexOf(nb, i + nb.length)) {
       const back = Math.min(i, 64 * w) - (Math.min(i, 64 * w) % w), s = i - back;
@@ -374,13 +382,13 @@ const isText = (b) => !b.subarray(0, 8000).includes(0);
 /** Every home path, home folder or login name of this machine in a file: its name, its bytes (ASCII, UTF-16), all the
  *  kinds part reads of it (contentsOf: members, chunks, streams), and its decoded text (a JSON file's strings, any
  *  text's escapes). */
-export function pathsIn(f, b, fixtures = FIXTURES, parts = contentsOf(f, b).parts) {
+export function pathsIn(f, b, fixtures = FIXTURES, parts = contentsOf(f, b).parts, m = MACHINE) {
   const out = new Set();
-  const hit = (where, text) => { const w = pathProblem(f, text, fixtures); if (w) out.add(`${where}: ${w}`); };
+  const hit = (where, text) => { const w = pathProblem(f, text, fixtures, m); if (w) out.add(`${where}: ${w}`); };
   hit(`${f} (its name)`, `/${f}`);                                 // every shape in the path's name too
-  for (const [enc, text] of windowsOf(b)) hit(`${f} (${enc})`, text);
+  for (const [enc, text] of windowsOf(b, m)) hit(`${f} (${enc})`, text);
   for (const [label, x] of parts.slice(1)) {
-    for (const [enc, text] of windowsOf(x)) hit(`${label} (${enc})`, text);
+    for (const [enc, text] of windowsOf(x, m)) hit(`${label} (${enc})`, text);
     if (isText(x)) { const u = unescaped(x.toString('utf8')); if (u) hit(`${label} (its escapes decoded)`, u); }
   }
   if (isText(b)) {
@@ -699,6 +707,7 @@ part('paths: no real home path, no home folder or login name of this machine, in
   for (const p of got) say(p);
   say(`${files.length} files, ${mb.toFixed(1)} MB, read as ASCII and UTF-16; ${packed} zip members and zlib streams inside them read; JSON strings and escapes decoded; fixtures allowed a home path: ${Object.keys(FIXTURES).join(', ')}`);
   const J = (...p) => p.join('');
+  const SYNTH = machineOf(['', 'home', 'workshop.person'].join('/'), 'workshop.person');   // a machine of a person, not this one
   const home = ['', 'Users', 'workshop.person', 'Documents', 'source.FCStd'].join('/'), linux = ['', 'home', 'builder', '.cache', 'x'].join('/');
   const stl = Buffer.alloc(84); stl.write(home, 0, 'latin1');
   const u16 = Buffer.concat([Buffer.alloc(16), Buffer.from(home, 'utf16le'), Buffer.alloc(16)]);
@@ -719,14 +728,14 @@ part('paths: no real home path, no home folder or login name of this machine, in
     & neg(say, 'a home path in a member of a FreeCAD document', pathsIn('cad/x.FCStd', zip))
     & neg(say, 'a home path in a PNG\'s compressed text', pathsIn('drawings/x.png', png))
     & neg(say, 'a home path in a PDF\'s Flate stream', pathsIn('drawings/x.pdf', pdf))
-    & neg(say, 'this machine\'s home folder, even in a fixture', pathsIn('generator/demo/names.mjs', Buffer.from(`// ${HOME}/x`)))
-    & neg(say, 'this machine\'s login name in UTF-16 in a binary file', loginRe ? pathsIn('drawings/x.bin', Buffer.from(`by ${LOGIN} `, 'utf16le')) : ['(no login name to look for here)'])
+    & neg(say, 'the machine\'s home folder, even in a fixture (a synthetic machine, /home/workshop.person)', pathsIn('generator/demo/names.mjs', Buffer.from(`// ${SYNTH.home}/x`), FIXTURES, undefined, SYNTH))
+    & neg(say, 'the machine\'s login name in UTF-16 in a binary file', pathsIn('drawings/x.bin', Buffer.from('by workshop.person ', 'utf16le'), FIXTURES, undefined, SYNTH))
     & neg(say, 'a fixture\'s home path in a file not listed', pathsIn('generator/demo/app.ts', Buffer.from(`// ${home}`)))
     & neg(say, 'a Windows home path as a file name', pathsIn(['C:', 'Users', 'workshop.person', 'probe.bin'].join('\\'), Buffer.alloc(4)))
     & neg(say, 'a POSIX home path in folder names', pathsIn(['drawings', 'home', 'workshop.person', 'probe.bin'].join('/'), Buffer.alloc(4)))
     & neg(say, 'a home path as a folder name (a session\'s cache)', pathsIn('web/x.py', Buffer.from(`p = '/private/tmp/x/${home.split('/').slice(0, 3).join('-')}-My-Drive/fonts/'`)))
-    & neg(say, 'this machine\'s home folder as a folder name', pathsIn('web/x.py', Buffer.from(`p = '/tmp/x${HOME_SLUG}-Projects/'`)))
-    & neg(say, 'this machine\'s login with another separator', loginRe ? pathsIn('web/x.py', Buffer.from(`# by ${LOGIN_FORMS.find((x) => x !== LOGIN) ?? LOGIN}`)) : ['(no login name to look for here)']);
+    & neg(say, 'the machine\'s home folder as a folder name (-home-workshop-person)', pathsIn('web/x.py', Buffer.from(`p = '/tmp/x${SYNTH.slug}-Projects/'`), FIXTURES, undefined, SYNTH))
+    & neg(say, 'the machine\'s login with another separator', pathsIn('web/x.py', Buffer.from('# by workshop-person'), FIXTURES, undefined, SYNTH));
 });
 
 part('secrets: nothing shaped like a credential, in text or in JSON after decoding', (say) => {

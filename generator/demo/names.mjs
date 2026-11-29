@@ -10,12 +10,14 @@ import { join, relative, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const HOME_PATH = /\/Users\/[^/\s"'`]+\/|\/home\/(?!web_user\b)[^/\s"'`]+\/|[A-Za-z]:\\Users\\/;
-/** This machine's home folder and login name (longer than 2 characters). */
-export const LOCAL = [homedir(), userInfo().username].filter((x) => x && x.length > 2);
-/** The first name or path found in a file's name and bytes, or ''. */
-export const nameProblem = (name, bytes) => {
+/** Logins too common to name anyone (GitHub's runner is `runner`), as check-public.mjs: not looked for. */
+const COMMON_LOGINS = new Set(['runner', 'user', 'root', 'admin', 'ubuntu', 'vagrant', 'node', 'builder']);
+/** This machine's home folder and login name (longer than 2 characters, the login unless a common one). */
+export const LOCAL = [homedir(), ...[userInfo().username].filter((x) => !COMMON_LOGINS.has(x))].filter((x) => x && x.length > 2);
+/** The first name or path found in a file's name and bytes, or '' (`local`: the machine's home and login). */
+export const nameProblem = (name, bytes, local = LOCAL) => {
   const text = `${name}\n${Buffer.from(bytes).toString('latin1')}`;
-  const m = text.match(/andrey|rudenko/i) ?? text.match(HOME_PATH) ?? LOCAL.map((x) => (text.includes(x) ? [x] : null)).find(Boolean);
+  const m = text.match(/andrey|rudenko/i) ?? text.match(HOME_PATH) ?? local.map((x) => (text.includes(x) ? [x] : null)).find(Boolean);
   return m ? m[0] : '';
 };
 export const named = (name, bytes) => !!nameProblem(name, bytes);
@@ -38,9 +40,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const page = readFileSync(join(root, 'generator', 'index.html')), app = readFileSync(join(root, appAt), 'utf8');
   const caught = [named('generator/index.html', Buffer.concat([page, Buffer.from('<p>Andrey</p>')])),
     named('generator/app.js', Buffer.from(`${app}\n// ../../Users/someone/.cache/dowel-replicad/node_modules/three/build/three.module.js\n`)),
-    named('generator/worker.js', Buffer.from('var x = "/home/builder/.cache/x";')), named('generator/app.js', Buffer.from(`// ${homedir()}/x`)),
+    named('generator/worker.js', Buffer.from('var x = "/home/builder/.cache/x";')), !!nameProblem('generator/app.js', Buffer.from('// /srv/ci-home/x'), ['/srv/ci-home']),   // a machine's home of no home shape
     named('assets/andrey.svg', Buffer.from(''))];
-  console.log(`  negatives, the name in a page, a module path from another home, a /home path, this machine's home, the name in a file name: ${caught.map((c) => (c ? 'caught' : 'MISSED')).join(', ')}`);
+  console.log(`  negatives, the name in a page, a module path from another home, a /home path, a machine's home (synthetic, /srv/ci-home), the name in a file name: ${caught.map((c) => (c ? 'caught' : 'MISSED')).join(', ')}`);
   const ok = all.length > 20 && hits.length === 0 && caught.every(Boolean);
   console.log(`names (static, the built files only; the downloads are page.sh's names check): ${ok ? 'OK' : 'FAIL'} (${((performance.now() - t) / 1000).toFixed(1)} s)`);
   process.exit(ok ? 0 : 1);
