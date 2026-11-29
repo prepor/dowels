@@ -19,12 +19,16 @@ const arg=(k:string,d:string)=>process.argv.includes(k)?process.argv[process.arg
 const kind=arg('--kind','j'),reach=Number(arg('--reach','35')),rod=Number(arg('--rod','22'));
 const itemDiameter=Number(arg('--itemDiameter','35.1')),preload=Number(arg('--preload','.85')),opening=Number(arg('--opening','4'));
 const p=accessoryParams(rod,{}, {reach,itemDiameter,bore:itemDiameter-2*preload,mouth:itemDiameter-2*opening});
-await initOcct();
+// the kind and the negative: each one of those this worker builds (anything else would build something else, or nothing)
+const KINDS=['j','horn','soft','ring-holder'],NEGATIVES=['tight-ring','wide-plate','low-arm','behind-plate','lift-obstruction','dovetail','thin-root','small-rod'];
 const negative=arg('--negative','');
+if(kind==='u-holder')throw new Error('The U holder is checked by the shared sweep on its staged body');
+if(!KINDS.includes(kind))throw new Error(`--kind ${kind}: ${KINDS.join(', ')}`);
+if(negative&&!NEGATIVES.includes(negative))throw new Error(`--negative ${negative}: ${NEGATIVES.join(', ')}`);
+await initOcct();
 let s=negative==='tight-ring'?hookBase(p.fits.dovetail).fuse(ringSolid(p.bore,p.mouth)).translate([0,p.DY,0]):
   kind==='ring-holder'?buildRingHolder(p):buildHook(p,kind as HookKind);
-// (the U holder: the shared sweep, src/sweep.ts --family accessories, on its staged body; never one worker here)
-if(kind==='u-holder')throw new Error('The U holder is checked by the shared sweep on its staged body');
+// (the U holder: the shared sweep, src/sweep.ts --family accessories, on its staged body; never one worker here: above)
 if(negative==='wide-plate')s=s.fuse(box([23,4,10],[-11.5,28.3+p.DY,0]));
 if(negative==='low-arm')s=s.fuse(box([8,4,1],[-4,29+p.DY,-14.8]));
 if(negative==='behind-plate')s=s.fuse(box([2,4,4],[8,25+p.DY,1]));

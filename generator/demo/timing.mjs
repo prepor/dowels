@@ -19,6 +19,7 @@ import { startDemo } from './serve.mjs';
 const argv = process.argv.slice(2);
 const OUT = argv.includes('--out') ? argv[argv.indexOf('--out') + 1] : '';
 const RUNS = argv.includes('--runs') ? Number(argv[argv.indexOf('--runs') + 1]) : 1;
+if (!Number.isInteger(RUNS) || RUNS < 1) { console.error(`timing.mjs --runs ${argv[argv.indexOf('--runs') + 1]}: a whole number of runs, at least 1`); process.exit(1); }
 // --ahead: only the products that hang on a hook clamp, first picked with the tool ready and nothing built (as below),
 // and first picked after the page built its default and sat idle, so that the hook clamp was built ahead
 const AHEAD = argv.includes('--ahead');

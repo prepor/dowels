@@ -25,6 +25,9 @@ def arg(name):
 def main():
     full, explore = arg('--full-sweeps'), arg('--explore')
     only = sys.argv[sys.argv.index('--families') + 1].split(',') if '--families' in sys.argv else None
+    have = sorted(p.name for p in OUT.iterdir() if (p / 'build.json').exists()) if OUT.exists() else []
+    if only is not None and (not [f for f in only if f] or [f for f in only if f not in have]):   # a run of nothing is never a pass
+        sys.exit(f"FAIL collect.py --families {','.join(only)}: not a family built in {OUT}: {[f for f in only if f not in have]}; built: {', '.join(have) or 'none'}")
     for fam in sorted(p.name for p in OUT.iterdir() if (p / 'build.json').exists() and (only is None or p.name in only)):
         dst = REPORTS / fam
         dst.mkdir(parents=True, exist_ok=True)

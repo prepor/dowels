@@ -650,3 +650,5 @@ if __name__ == '__main__':
         compare()
     elif cmd == 'live':
         sys.exit(0 if live() else 1)
+    else:
+        sys.exit(f'h2.py {cmd}: spec, frame, render, check, shares, compare or live')

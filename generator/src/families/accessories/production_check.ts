@@ -7,6 +7,7 @@ import { accessoryParams } from './params.ts';
 import { buildSelectedPart } from './production.ts';
 import { ringLayout } from './ring.ts';
 const t=performance.now(),load0=loadavg()[0],kind=process.argv[2],i=Number(process.argv[3]),endpoint=process.argv[4]??'default';
+if(!['dovetail','cover-plug','ring'].includes(kind))throw new Error(`production_check.ts ${kind}: dovetail, cover-plug or ring`);
 const OUT=process.env.DOWEL_OUT??'out';
 const coupon=JSON.parse(readFileSync(`${OUT}/accessories/calibration/${kind}-${endpoint}.json`,'utf8'));
 const role=kind==='dovetail'?'tongue':kind==='cover-plug'?'plug':'ring';

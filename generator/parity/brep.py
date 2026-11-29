@@ -440,6 +440,8 @@ def main():
     FC_CACHE.mkdir(parents=True, exist_ok=True)
     if '--fine-mesh' in sys.argv:                   # one side's 0.005 tessellation for mesh.py: prints its facets
         code, src = arg('--part', None), arg('--fine-mesh', 'replicad')
+        if src not in ('freecad', 'replicad'):     # (a name it does not have would mesh the replicad side under it)
+            sys.exit(f'FAIL brep --fine-mesh {src}: freecad or replicad')
         s = Part.Shape()
         s.importBrep(sys.argv[sys.argv.index('--breps') + (1 if src == 'freecad' else 2)])
         mesh = MeshPart.meshFromShape(Shape=s, LinearDeflection=.005, AngularDeflection=.05, Relative=False)

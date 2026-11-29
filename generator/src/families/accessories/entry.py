@@ -16,6 +16,8 @@ from entry_signature import signature
 t=time.time();load0=os.getloadavg()[0]
 path=Path(sys.argv[1]);case=sys.argv[2];fraction=float(sys.argv[3])
 direction=sys.argv[4] if len(sys.argv)>4 else None
+if case not in PH.CASES or direction not in (None,'push','pull'):   # a case or direction it does not have: nothing to simulate
+    sys.exit(f"entry.py {case} {direction}: a case of {', '.join(PH.CASES)}, a direction push or pull")
 p=json.loads(path.with_suffix('.json').read_text());itemDiameter=p['itemDiameter']
 rule=PH.ring_section(itemDiameter)                   # the rule's design for the item (DESIGN from Ø35 up)
 s=Part.read(str(path));d=PH.derive(PH.ring_design(itemDiameter,preload=(itemDiameter-p['bore'])/2,delta=(itemDiameter-p['mouth'])/2,

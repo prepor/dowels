@@ -581,3 +581,5 @@ if __name__ == '__main__':
         BUILD.mkdir(exist_ok=True)
         (BUILD / 'collide_list.json').write_text(json.dumps(lst))
         print(f'{len(lst)} variants -> {BUILD / "collide_list.json"}')
+    else:
+        sys.exit(f'variants.py {cmd}: stats, spec, render or collide-list')

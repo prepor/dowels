@@ -14,6 +14,7 @@ import { holderGeometry } from './holderGeometry.ts';
 const VARIANTS = [{ pocketWidth: 69 }, { mouthGap: 41 }, { pocketDepth: 99 }, { standOff: 5.7 }, { height: 16 }];
 const start = performance.now();
 const child = process.argv.indexOf('--variant');
+if (child > 0 && !VARIANTS[Number(process.argv[child + 1])]) { console.error(`--variant ${process.argv[child + 1]}: 0 .. ${VARIANTS.length - 1}`); process.exit(1); }
 await initOcct();
 const spec = accessories.parts.find((x) => x.code === 'u-holder')!;
 if (child > 0) {

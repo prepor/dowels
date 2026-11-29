@@ -5,8 +5,9 @@
 // script's own --full argument only, never from an inherited FULL (lib.sh, ../web/lib.sh). Each case runs the real
 // script, which refuses before any heavy work; each prints its time.
 //   node --import ./deps.mjs selector_check.mjs scripts     (check.sh: Node and plain Python only)
-//   node --import ./deps.mjs selector_check.mjs parity      (parity.sh: brep.py with FreeCAD's Python, mesh.py with the
-//                                                            parity venv)
+//   node --import ./deps.mjs selector_check.mjs parity      (parity.sh: the FreeCAD scripts' and workers' selectors,
+//                                                            mesh.py with the parity venv)
+//   node --import ./deps.mjs selector_check.mjs web         (../web/check.sh: the hero tools, in the site's venv)
 import { spawn } from 'node:child_process';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,6 +16,7 @@ import { DEPS } from './deps.mjs';
 const T0 = performance.now(), GEN = resolve(fileURLToPath(new URL('.', import.meta.url))), ROOT = join(GEN, '..');
 const FC = '/Applications/FreeCAD.app/Contents/Resources/bin/python', PY = join(DEPS, 'venv', 'bin', 'python');
 const NODE = [process.execPath, '--import', './deps.mjs'];
+const ACC = 'src/families/accessories/';   // (A/ in the cases below)
 const SETS = {
   scripts: () => [
     ['u_holder_check.py --gates not_a_gate', ROOT, ['python3', '-B', 'scripts/u_holder_check.py', '--gates', 'not_a_gate'], /not a gate: 'not_a_gate'/],
@@ -38,18 +40,46 @@ const SETS = {
     ['lib.sh with FULL=--full inherited', GEN, ['sh', '-c', '. ./lib.sh; echo "full mode: [$FULL]"'], /full mode: \[\]\s*$/, { FULL: '--full' }, 0],
     ['lib.sh with --full given', GEN, ['sh', '-c', '. ./lib.sh; echo "full mode: [$FULL]"', 'sh', '--full'], /full mode: \[--full\]\s*$/, {}, 0],
     ['../web/lib.sh with FULL=--full inherited', join(ROOT, 'web'), ['sh', '-c', '. ./lib.sh; echo "full mode: [$FULL]"'], /full mode: \[\]\s*$/, { FULL: '--full' }, 0],
+    ['build.ts --prepare accessories/not_a_stage', GEN, [...NODE, 'src/build.ts', '--prepare', 'accessories/not_a_stage'], /not a stage of accessories/],
+    ['build.ts --prepare accessories (no stage)', GEN, [...NODE, 'src/build.ts', '--prepare', 'accessories'], /not a stage of accessories/],
+    ['build.ts --prepare rail/a_stage (rail has none)', GEN, [...NODE, 'src/build.ts', '--prepare', 'rail/a_stage'], /rail has no stages/],
+    ['build.ts --part band/not_a_part', GEN, [...NODE, 'src/build.ts', '--part', 'band/not_a_part'], /FAIL band not_a_part/],
+    ['accessories sweep.ts --kind not_a_kind', GEN, [...NODE, 'A/sweep.ts', '--kind', 'not_a_kind'], /--kind not_a_kind: j, horn/],
+    ['accessories sweep.ts --negative not_a_negative', GEN, [...NODE, 'A/sweep.ts', '--negative', 'not_a_negative'], /--negative not_a_negative: tight-ring/],
+    ['calibration_build.ts not_a_kind', GEN, [...NODE, 'A/calibration_build.ts', 'not_a_kind'], /not_a_kind: dovetail, cover-plug or ring/],
+    ['calibration_build.ts ring not_an_endpoint', GEN, [...NODE, 'A/calibration_build.ts', 'ring', 'not_an_endpoint'], /Unknown calibration seed/],
+    ['production_check.ts not_a_kind', GEN, [...NODE, 'A/production_check.ts', 'not_a_kind', '0', 'default'], /not_a_kind: dovetail, cover-plug or ring/],
+    ['production_check.ts ring 0 not_an_endpoint', GEN, [...NODE, 'A/production_check.ts', 'ring', '0', 'not_an_endpoint'], /ring-not_an_endpoint\.json/],
+    ['holder_cache_check.ts --variant 99', GEN, [...NODE, 'A/holder_cache_check.ts', '--variant', '99', '/nonexistent'], /--variant 99: 0 \.\. 4/],
+    ['collect.py --families not_a_family', GEN, ['python3', '-B', 'parity/collect.py', '--families', 'not_a_family'], /not a family built/],
+    ['timing.mjs --runs 0', GEN, [...NODE, 'demo/timing.mjs', '--runs', '0'], /a whole number of runs/],
   ],
   parity: () => [
     ['brep.py --family nope', GEN, [FC, '-B', 'parity/brep.py', '--family', 'nope'], /no such family here/],
     ['mesh.py --parts nope', GEN, [PY, '-B', 'parity/mesh.py', '--family', 'band', '--parts', 'nope'], /not a part of band/],
     ['mesh.py --parts (empty)', GEN, [PY, '-B', 'parity/mesh.py', '--family', 'band', '--parts', ''], /not a part of band|--parts  *:/],
+    ['mesh.py --merge not_a_tag', GEN, [PY, '-B', 'parity/mesh.py', '--family', 'band', '--merge', 'not_a_tag'], /parity-mesh-not_a_tag\.json/],
+    ['brep.py --part not_a_part (a worker)', GEN, [FC, '-B', 'parity/brep.py', '--family', 'band', '--part', 'not_a_part'], /KeyError: 'not_a_part'/],
+    ['brep.py --fine-mesh not_a_source (a worker)', GEN, [FC, '-B', 'parity/brep.py', '--family', 'band', '--part', 'band-cap', '--fine-mesh', 'not_a_source'], /--fine-mesh not_a_source: freecad or replicad/],
+    ['brep.py --family-negative not_a_negative (a worker)', GEN, [FC, '-B', 'parity/brep.py', '--family', 'accessories', '--family-negative', 'not_a_negative'], /KeyError: 'not_a_negative'|has no attribute 'NEGATIVES'/],
+    ['calibration_check.py not_a_key', GEN, [FC, '-B', 'A/calibration_check.py', 'not_a_key'], /not_a_key\.json/],
+    ['calibration_export.py not_an_endpoint', GEN, [FC, '-B', 'A/calibration_export.py', 'not_an_endpoint'], /ring-not_an_endpoint/],
+    ['entry.py <a ring> not_a_case', GEN, [FC, '-B', 'A/entry.py', '/nonexistent.step', 'not_a_case', '1', 'push'], /entry\.py not_a_case push: a case of/],
+    ['entry.py <a ring> nominal 1 not_a_direction', GEN, [FC, '-B', 'A/entry.py', '/nonexistent.step', 'nominal', '1', 'not_a_direction'], /a direction push or pull/],
+    ['integrate.py --worker not_a_worker', ROOT, [FC, '-B', 'scripts/integrate.py', '--worker', 'not_a_worker', '[]'], /KeyError: 'not_a_worker'/],
+    ['wall_clamp_check.py --step-worker not_a_part', ROOT, [FC, '-B', 'scripts/wall_clamp_check.py', '--step-worker', 'not_a_part'], /KeyError: 'not_a_part'/],
+    ['accessories_check.py --step-worker not_a_part', ROOT, [FC, '-B', 'scripts/accessories_check.py', '--step-worker', 'not_a_part'], /KeyError: 'not_a_part'/],
+  ],
+  web: () => [
+    ['hero-variants/h2.py not_a_command', join(ROOT, 'web'), ['sh', 'py.sh', 'hero-variants/h2.py', 'not_a_command'], /h2\.py not_a_command: spec, frame/],
+    ['hero-variants/variants.py not_a_command', join(ROOT, 'web'), ['sh', 'py.sh', 'hero-variants/variants.py', 'not_a_command'], /variants\.py not_a_command: stats, spec/],
   ],
 };
 const set = process.argv[2];
 if (!SETS[set]) { console.log(`selector_check.mjs ${set ?? ''}: choose ${Object.keys(SETS).join(' or ')}`); process.exit(2); }
 /** One case: { code, out, s }. */
 const run = (cwd, cmd, env = {}) => new Promise((ok) => {
-  const t = performance.now(), p = spawn(cmd[0], cmd.slice(1), { cwd, env: { ...process.env, ...env } });
+  const t = performance.now(), p = spawn(cmd[0], cmd.slice(1).map((a) => (a.startsWith('A/') ? ACC + a.slice(2) : a)), { cwd, env: { ...process.env, ...env } });
   let out = '';
   p.stdout.on('data', (b) => { out += b; }); p.stderr.on('data', (b) => { out += b; });
   p.on('close', (code) => ok({ code, out, s: (performance.now() - t) / 1000 }));

@@ -11,6 +11,7 @@ import { accessoryParams } from './params.ts';
 import { calibrationParts } from './calibration.ts';
 import type { CalibrationKind } from './calibration.ts';
 const t=performance.now(),load0=loadavg()[0],kind=process.argv[2] as CalibrationKind;
+if(!['dovetail','cover-plug','ring'].includes(kind))throw new Error(`calibration_build.ts ${kind}: dovetail, cover-plug or ring`);
 const endpoint=process.argv[3]??'default';
 const group=process.argv[4]===undefined?undefined:Number(process.argv[4]);
 if(group!==undefined&&(kind!=='ring'||![0,1,2].includes(group)))throw new Error('Invalid calibration specimen group');

@@ -149,6 +149,12 @@ if (argv.includes('--part')) {                 // a child: one part
 }
 if (argv.includes('--prepare')) {              // a child: one prepare stage of a family
   const [id, stage] = arg('--prepare', '').split('/');
+  // a family with stages prepares one of them, named; one without takes none (a stage it does not have prepares nothing)
+  const named = family(id).sweep?.stages?.waves.flat() ?? [];
+  if (!family(id).sweep?.prepare || (named.length ? !named.includes(stage) : !!stage)) {
+    console.log(`FAIL ${id} prepare ${stage ?? ''}: ${!family(id).sweep?.prepare ? 'the family prepares nothing' : named.length ? `not a stage of ${id}: ${named.join(', ')}` : `${id} has no stages`}`);
+    process.exit(1);
+  }
   const { initOcct } = await import('./lib/occt.ts');
   await initOcct();
   const t = performance.now();

@@ -6,7 +6,8 @@
 # Steps: the venv guard's negatives (venv_negatives.sh, on a disposable venv); page.py's output against the site files it
 # writes (index.html, 404.html, the licences page, robots.txt, sitemap.xml); the links of every page (the site built as it is served), and no "rod" a visitor meets on the main page; the drawing check of the six hero drawings (from the
 # hero build's cache: sh build.sh makes it); collide.py on the live hero (its spec written fresh from scenes.py); the
-# door / room checks of h2 and of v1, v1b, v1b-tall (h2.py check, door_check.py); the live page against h2 (h2.py live).
+# door / room checks of h2 and of v1, v1b, v1b-tall (h2.py check, door_check.py); the live page against h2 (h2.py live);
+# the hero tools refusing a command they do not have (../generator/selector_check.mjs web).
 # Every step keeps its negatives. Needs sh setup.sh, sh ../generator/setup.sh, FreeCAD and Google Chrome.
 set -eu
 cd "$(dirname "$0")"
@@ -27,4 +28,5 @@ step collide_live_hero collide
 TAIL=6 step h2_check_live_is_h2_near_plane_pump_gap_closure "$PY" hero-variants/h2.py check
 step door_check_v1_v1b_v1b_tall "$PY" hero-variants/door_check.py
 TAIL=9 step h2_live_page_against_frozen_h2 "$PY" hero-variants/h2.py live
+TAIL=3 step selectors_refuse_unknown node --import ../generator/deps.mjs ../generator/selector_check.mjs web
 done_all check.sh
