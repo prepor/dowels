@@ -8,8 +8,9 @@
 //              path, from the root down, is lstat-ed and must be a real folder or a regular file; every part reads
 //              only those files, nothing through a link
 //   committed  in a Git checkout, the project folder's tracked files have no uncommitted change, staged or unstaged
-//              (git status, limited to the project folder): the check reads the files on disk, and they must be what
-//              a push sends, so commit first
+//              (git status, limited to the project folder), and no tracked path carries the index flag
+//              assume-unchanged or skip-worktree (git ls-files -v), under which git status reports no change: the
+//              check reads the files on disk, and they must be what a push sends, so commit first
 //   documents  every document (Markdown, plain text, PDF, HTML, a file with no extension) is on DOCUMENTS below, by
 //              path, and every listed one is tracked: adding a document is a deliberate act, done in the same commit
 //   moved      no working-notes material: a reports folder, a concept or an experiment, the old documentation site, a
@@ -25,11 +26,12 @@
 //              name, -Users-<name>-), and not this machine's home folder or login name, in any file's path or bytes,
 //              read as ASCII and as UTF-16 of both byte orders; in every zlib stream found in those bytes by brute
 //              force (an inflate tried at every position that holds a valid zlib header, knowing nothing of the
-//              format around it) and in every member of a FreeCAD document; again inside whatever was inflated, to a
-//              depth of three; and decoded: a JSON file's strings, any text's escapes (\u002f, \x2f, \/, &#47;). Not
-//              read: data packed in any other way (another PDF filter, a zlib stream with a preset dictionary or split
-//              across PNG image chunks, brotli inside the fonts, base64). The test fixtures that need a home path are
-//              on FIXTURES, with why
+//              format around it) and in every member of a FreeCAD document; and in every zlib stream inside those:
+//              the raw bytes and two layers of inflation (a FreeCAD document's members are its first), and what a
+//              third layer of compression holds is not read; and decoded: a JSON file's strings, any text's escapes
+//              (\u002f, \x2f, \/, &#47;). Not read: data packed in any other way (another PDF filter, a zlib stream
+//              with a preset dictionary or split across PNG image chunks, brotli inside the fonts, base64). The test
+//              fixtures that need a home path are on FIXTURES, with why
 //   secrets    nothing shaped like a credential (cloud and API keys, tokens, private keys, a secret assigned in code)
 //              in a file's path, a text file, or a JSON file's strings after decoding. Only contiguous shapes: a
 //              credential split across strings or lines, or encoded, is not caught (GitHub's secret scanning is the
@@ -61,8 +63,8 @@
 // ignores by convention (out/, dist/, node_modules/, caches).
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, lstatSync, readFileSync, readdirSync, readlinkSync, statSync } from 'node:fs';
-import { homedir, userInfo } from 'node:os';
+import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir, userInfo } from 'node:os';
 import { dirname, join, posix, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { deflateRawSync, deflateSync, inflateRawSync, inflateSync } from 'node:zlib';
@@ -94,14 +96,15 @@ function trackedEntries() {
     const byPath = new Map(out.split('\0').filter(Boolean).map((l) => { const tab = l.indexOf('\t'); return [l.slice(tab + 1), l.split(' ')[0]]; }));
     // what a push sends is what is committed: the project folder's tracked files, staged or not, against HEAD
     const status = execFileSync('git', ['--no-optional-locks', 'status', '--porcelain=v1', '-z', '--untracked-files=no', '--', '.'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
-    return { how: 'git ls-files', entries: [...byPath].map(([f, mode]) => [mode, f]), status };
+    const flags = execFileSync('git', ['ls-files', '-v', '-z'], { cwd: ROOT, stdio: ['ignore', 'pipe', 'ignore'] }).toString();   // the index's own flags
+    return { how: 'git ls-files', entries: [...byPath].map(([f, mode]) => [mode, f]), status, flags };
   } catch {
     const walk = (d) => readdirSync(join(ROOT, d), { withFileTypes: true }).flatMap((e) => {
       const rel = d ? `${d}/${e.name}` : e.name;
       if (e.isDirectory()) return IGNORED_DIRS.has(e.name) ? [] : walk(rel);
       return e.name === '.DS_Store' ? [] : [[e.isSymbolicLink() ? '120000' : '100644', rel]];
     });
-    return { how: 'every file (not a git checkout)', entries: walk(''), status: null };
+    return { how: 'every file (not a git checkout)', entries: walk(''), status: null, flags: null };
   }
 }
 /** The tracked paths sorted: regular files, read by the parts below, and what is not one (a symbolic link by git's mode
@@ -127,7 +130,29 @@ export function sortEntries(entries, lstat) {
   }
   return { files, others };
 }
-const { how, entries, status } = trackedEntries();
+const { how, entries, status, flags } = trackedEntries();
+/** Every tracked path that carries an index flag under which git status does not report a change (git ls-files -v:
+ *  a lower-case tag is assume-unchanged, S or s skip-worktree): [problem]. */
+export function flagProblems(lsFilesV) {
+  return lsFilesV.split('\0').filter(Boolean).flatMap((l) => {
+    const tag = l[0], f = l.slice(2), why = [tag !== tag.toUpperCase() ? 'assume-unchanged' : '', /[Ss]/.test(tag) ? 'skip-worktree' : ''].filter(Boolean);
+    return why.length ? [`${f}: the index flag ${why.join(' and ')}, under which git status does not report a change: clear it (git update-index --no-${why[0]} ${f}), commit, and run again`] : [];
+  });
+}
+/** git ls-files -v of a scratch repository (under the system temp folder, removed after) with one tracked file flagged
+ *  assume-unchanged and one skip-worktree: the flags as git writes them, for the negatives. */
+function scratchFlags() {
+  const d = mkdtempSync(join(realpathSync(tmpdir()), 'check-public-index-'));
+  const git = (...a) => execFileSync('git', ['-c', 'user.name=check', '-c', 'user.email=check@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null', ...a],
+    { cwd: d, stdio: ['ignore', 'pipe', 'ignore'] }).toString();
+  try {
+    git('init', '-q');
+    writeFileSync(join(d, 'masked.json'), '{}\n'); writeFileSync(join(d, 'skipped.json'), '{}\n'); writeFileSync(join(d, 'plain.json'), '{}\n');
+    git('add', '.'); git('commit', '-q', '-m', 'scratch');
+    git('update-index', '--assume-unchanged', 'masked.json'); git('update-index', '--skip-worktree', 'skipped.json');
+    return git('ls-files', '-v', '-z');
+  } finally { rmSync(d, { recursive: true, force: true }); }
+}
 /** Every uncommitted change of git status's porcelain output (NUL-separated: XY, a space, the path; a rename's or a
  *  copy's source after it): [problem]. */
 export function statusProblems(porcelain) {
@@ -223,7 +248,8 @@ export function zlibStreams(b) {
   }
   return out;
 }
-/** How deep the scan goes: a file, what is inflated in it, and what is inflated in that. */
+/** How deep the scan goes: a file's raw bytes (1), what is inflated in them (2), and what is inflated in that (3): the
+ *  raw bytes and two layers of inflation. */
 const DEPTH = 3;
 /** The kinds of file the repository may hold, by name and first bytes: [kind, the names it covers, is it]. Any other
  *  tracked file is refused: a new kind is added here on purpose. They are a gate only: every kind but the fonts is read
@@ -622,11 +648,15 @@ part('links out: every tracked path a regular file on disk, no symbolic link, no
     & neg(say, 'a link two levels up (web/assets/ a link, web/ a folder)', deep);
 });
 
-part('committed: in a Git checkout, the project\'s tracked files as committed (no change staged or unstaged)', (say) => {
-  const got = status === null ? [] : statusProblems(status);
+part('committed: in a Git checkout, the project\'s tracked files as committed (no change staged or unstaged, no index flag hiding one)', (say) => {
+  const got = status === null ? [] : [...statusProblems(status), ...flagProblems(flags)];
   for (const p of got) say(p);
-  say(status === null ? 'not a Git checkout: the files on disk are read as they are' : `git status of the project folder: ${got.length ? `${got.length} uncommitted changes` : 'nothing uncommitted'}`);
+  say(status === null ? 'not a Git checkout: the files on disk are read as they are' : `git status of the project folder and the index's flags: ${got.length ? `${got.length} problems` : 'nothing uncommitted, nothing flagged'}`);
+  const scratch = scratchFlags(), flagged = flagProblems(scratch);
   return got.length === 0
+    & neg(say, 'a tracked file flagged assume-unchanged (a scratch repository)', flagged.filter((x) => /^masked\.json: .*assume-unchanged/.test(x)))
+    & neg(say, 'a tracked file flagged skip-worktree (a scratch repository)', flagged.filter((x) => /^skipped\.json: .*skip-worktree/.test(x)))
+    & (!flagged.some((x) => x.startsWith('plain.json')) || (say('control, an unflagged file: REFUSED'), false))
     & neg(say, 'an unstaged edit', statusProblems(' M README.md\0'))
     & neg(say, 'a staged change reverted on disk', statusProblems('MM cad/checks.json\0'))
     & neg(say, 'a staged new file', statusProblems('A  cad/probe.json\0'))
@@ -707,6 +737,7 @@ part('paths: no real home path, no home folder or login name of this machine, in
   for (const p of got) say(p);
   say(`${files.length} files, ${mb.toFixed(1)} MB, read as ASCII and UTF-16; ${packed} zip members and zlib streams inside them read; JSON strings and escapes decoded; fixtures allowed a home path: ${Object.keys(FIXTURES).join(', ')}`);
   const J = (...p) => p.join('');
+  const layer = (x) => deflateSync(Buffer.concat([Buffer.alloc(4096, 0x20), x, Buffer.alloc(4096, 0x20)]));   // one layer of zlib that hides x
   const SYNTH = machineOf(['', 'home', 'workshop.person'].join('/'), 'workshop.person');   // a machine of a person, not this one
   const home = ['', 'Users', 'workshop.person', 'Documents', 'source.FCStd'].join('/'), linux = ['', 'home', 'builder', '.cache', 'x'].join('/');
   const stl = Buffer.alloc(84); stl.write(home, 0, 'latin1');
@@ -728,6 +759,10 @@ part('paths: no real home path, no home folder or login name of this machine, in
     & neg(say, 'a home path in a member of a FreeCAD document', pathsIn('cad/x.FCStd', zip))
     & neg(say, 'a home path in a PNG\'s compressed text', pathsIn('drawings/x.png', png))
     & neg(say, 'a home path in a PDF\'s Flate stream', pathsIn('drawings/x.pdf', pdf))
+    // (each layer padded, so zlib codes it: compressed bytes alone it would store as they are, the inner stream in sight)
+    & neg(say, 'a home path two layers of zlib deep (the last layer read)', pathsIn('drawings/x.jpg', Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), layer(layer(Buffer.from(home)))])))
+    & (pathsIn('drawings/x.jpg', Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), layer(layer(layer(Buffer.from(home))))])).length === 0
+      || (say('control, a home path three layers deep: FOUND, though the header says a third layer is not read'), false))
     & neg(say, 'the machine\'s home folder, even in a fixture (a synthetic machine, /home/workshop.person)', pathsIn('generator/demo/names.mjs', Buffer.from(`// ${SYNTH.home}/x`), FIXTURES, undefined, SYNTH))
     & neg(say, 'the machine\'s login name in UTF-16 in a binary file', pathsIn('drawings/x.bin', Buffer.from('by workshop.person ', 'utf16le'), FIXTURES, undefined, SYNTH))
     & neg(say, 'a fixture\'s home path in a file not listed', pathsIn('generator/demo/app.ts', Buffer.from(`// ${home}`)))

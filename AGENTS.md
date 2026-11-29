@@ -20,7 +20,7 @@ needs; this file holds the rules behind it.
     only), and any other kind refused: the FreeCAD document is the one container (every member stored or deflated, of
     a kind a FreeCAD document holds), the six woff2 fonts are pinned by path and sha256; no real home path or login
     name in any file's path or bytes (UTF-16 too), in every zlib stream found in those bytes by brute force and every
-    member of a FreeCAD document, again inside what was inflated (to a depth of three), and in JSON and escaped text
+    member of a FreeCAD document, and in every zlib stream inside those (the raw bytes and two layers of inflation), and in JSON and escaped text
     after decoding; no contiguous credential shape; no file over 25 MB; the licence fields. Not read: data packed in
     any other way (another PDF filter, a zlib stream with a preset dictionary or split across PNG image chunks,
     brotli inside the fonts, base64). A new kind of file is added to `KINDS` on purpose.
