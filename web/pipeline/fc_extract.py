@@ -1,15 +1,13 @@
-"""FreeCAD side of the drawing pipeline: real STEP parts -> exact hidden-line projection.
+"""FreeCAD side of the drawing pipeline: STEP parts and simple solids -> hidden-line projection and tessellation.
 
-Run headless with FreeCAD's own interpreter (never a project script, never writes into the project):
+Run headless with FreeCAD's interpreter:
     DOWELS_SPEC=spec.json DOWELS_OUT=raw.json freecadcmd fc_extract.py
-    DOWELS_SPEC=spec.json DOWELS_OUT_DIR=raw/ freecadcmd fc_extract.py     (a scene a folder: raw/<scene>/scene.json,
-        raw/<scene>/layers/<layer>.json; each layer written as soon as it is extracted and then let go, so only one
-        is ever held: the whole hero in one file took gigabytes here and in build.py, which reads it the same way)
+    DOWELS_SPEC=spec.json DOWELS_OUT_DIR=raw/ freecadcmd fc_extract.py     (one layer file at a time)
 
-For every layer of every scene it writes, in camera coordinates (x right, y up, z toward the viewer, mm):
-  - visible edges from OpenCascade HLR (TechDraw.projectEx): sharp, smooth (tangent) and outline (silhouette);
-  - a tessellation of each part, so the Python side can build a depth / normal buffer for tone and ownership;
-  - optional slices: horizontal layer contours (print scene) and plan sections (dovetail detail).
+Outputs per layer in camera coordinates (x right, y up, z toward viewer, mm):
+  - visible edges from OpenCascade HLR (TechDraw.projectEx / HLRBRep): sharp, smooth, outline;
+  - tessellation of each part for depth/normal rasterization;
+  - optional horizontal layer slices (print bed drawing).
 """
 import json, math, os, time
 import FreeCAD as App
@@ -24,7 +22,7 @@ cache = {}
 def camera(e):
     n = math.sqrt(sum(c * c for c in e))
     e = [c / n for c in e]
-    r = [-e[1], e[0], 0.0]                       # cross((0,0,1), e): horizontal, so plumb lines stay vertical
+    r = [-e[1], e[0], 0.0]                       # cross((0,0,1), e): keep verticals plumb
     n = math.sqrt(sum(c * c for c in r))
     r = [c / n for c in r]
     u = [e[1] * r[2] - e[2] * r[1], e[2] * r[0] - e[0] * r[2], e[0] * r[1] - e[1] * r[0]]
@@ -32,24 +30,14 @@ def camera(e):
 
 
 def matrix(rows, move=(0, 0, 0)):
-    m = App.Matrix(rows[0][0], rows[0][1], rows[0][2], move[0],
-                   rows[1][0], rows[1][1], rows[1][2], move[1],
-                   rows[2][0], rows[2][1], rows[2][2], move[2],
-                   0, 0, 0, 1)
-    return m
+    return App.Matrix(rows[0][0], rows[0][1], rows[0][2], move[0],
+                      rows[1][0], rows[1][1], rows[1][2], move[1],
+                      rows[2][0], rows[2][1], rows[2][2], move[2],
+                      0, 0, 0, 1)
 
 
 def V(t):
     return App.Vector(*t)
-
-
-def fcobj(path, name):
-    key = (path, name)
-    if key not in cache:
-        doc = App.openDocument(os.path.join(ROOT, path), hidden=True)     # read only: never saved
-        cache[key] = doc.getObject(name).Shape.copy()
-        App.closeDocument(doc.Name)
-    return cache[key]
 
 
 def prim(p):
@@ -62,8 +50,6 @@ def prim(p):
         if 'solids' in p:
             s = Part.makeCompound([s.Solids[i] for i in p['solids']])
         return s.copy()
-    if kind == 'fcobj':
-        return fcobj(p['file'], p['obj']).copy()
     if kind == 'cyl':
         return Part.makeCylinder(p['r'], p['h'], V(p['base']), V(p.get('dir', (0, 0, 1))))
     if kind == 'box':
@@ -102,6 +88,8 @@ def prim(p):
         return racket(p)
     if kind == 'bcap':
         return bcap(p)
+    if kind == 'bolt':
+        return bolt(p)
     if kind == 'screw':
         return screw(p)
     if kind == 'nut':
@@ -112,9 +100,7 @@ def prim(p):
 
 
 def racket(p):
-    """A racket from its plane outline (scenes.racket_geom): the frame (outer outline minus the string bed and, on a
-    tennis racket, the open throat) extruded to the beam depth, the shaft, an octagonal tapered grip and a butt cap.
-    Plane coordinates (u, s): u -> world x, s -> world z; the frame's mid-plane is at world y = p['y']."""
+    """Racket extruded from its plane outline (scenes.racket_geom): frame, shaft, octagonal grip, and butt cap."""
     g = p['geom']
     X, Y, Z = p['at']
     dep = g['depth']
@@ -143,40 +129,38 @@ def racket(p):
 
 
 def bcap(p):
-    """A baseball cap in its own frame (crown up +z, peak to +y): a 2.2 mm crown shell (half an ellipsoid), the opening
-    at the back above the strap, a peak (a flat crescent curving down a little) and the button on top."""
-    import math
+    """Baseball cap in local frame (crown +z, peak +y): hemispherical crown shell, rear strap cutout, peak, and button."""
     a, b, c, t = p['a'], p['b'], p['c'], 2.2
 
     def dome(ra, rb, rc):
-        # a hemisphere (ra = rb = rc): OpenCascade's hidden-line pass does not let a lofted or revolved-ellipse crown
-        # hide what is behind it, a sphere it does
+        # Spherical dome so OCCT HLR properly hides geometry behind the crown.
         return Part.makeSphere(ra).common(Part.makeBox(4 * ra, 4 * ra, 2 * ra, V((-2 * ra, -2 * ra, 0))))
+
     shell = dome(a, b, c).cut(dome(a - t, b - t, c - t))
     opening = Part.makeCylinder(46.0, 60.0, V((0, -b - 20, 0)), V((0, 1, 0))).common(
-        Part.makeBox(100, 60, 60, V((-50, -b - 20, 7.0))))             # above the 7 mm strap (snapback-size)
+        Part.makeBox(100, 60, 60, V((-50, -b - 20, 7.0))))
     shell = shell.cut(opening)
+
     def ell_face(ra, rb):
         e = Part.Ellipse(V((0, 0, 0)), max(ra, rb), min(ra, rb)).toShape()
         if rb > ra:
             e.rotate(V((0, 0, 0)), V((0, 0, 1)), 90)
         return Part.Face(Part.Wire(e))
-    # the peak: a crescent between the crown's front rim and a longer ellipse, in front of the crown only
+
     crescent = ell_face(a * 0.97, b + 70.0).cut(ell_face(a - 0.5, b - 0.5)).common(
         Part.Face(Part.makePolygon([V((-2 * a, 0.25 * b, 0)), V((2 * a, 0.25 * b, 0)), V((2 * a, 3 * b, 0)),
                                     V((-2 * a, 3 * b, 0)), V((-2 * a, 0.25 * b, 0))])))
     peak = crescent.extrude(V((0, 0, 3.0)))
-    peak.rotate(V((0, b * 0.9, 0)), V((1, 0, 0)), 3.0)                    # nearly flat (hung, it clears rod 5)
-    button = Part.makeSphere(6.0, V((0, 0, c + 1.0)))                       # the button on top of the crown
+    peak.rotate(V((0, b * 0.9, 0)), V((1, 0, 0)), 3.0)
+    button = Part.makeSphere(6.0, V((0, 0, c + 1.0)))
     pieces = []
     for piece in (shell, peak, button):
         for so in (piece.Solids or [piece]):
             so = so.copy()
-            if so.Volume < 0:                                    # a clockwise outline extrudes inside out
+            if so.Volume < 0:
                 so.reverse()
             pieces.append(so)
-    # ONE solid: booleans against a compound of overlapping solids (the peak and the button overlap the crown) came
-    # back empty, so the settle tilted the cap into rods 4 and 5 and the wall, and the check saw nothing
+    # Fuse into a single valid solid so downstream booleans never face overlapping compounds.
     cap = pieces[0].fuse(pieces[1:]).removeSplitter()
     if len(cap.Solids) == 1 and cap.isValid():
         return cap.Solids[0]
@@ -184,14 +168,12 @@ def bcap(p):
 
 
 def solids_of(shape):
-    """the solids of a shape (a compound of overlapping solids must never go into a boolean as one piece)"""
+    """Split a shape into individual solids (avoiding booleans on overlapping compounds)."""
     return list(shape.Solids) if shape.Solids else [shape]
 
 
 def contact(a, b, margin=0.5):
-    """penetration between two shapes, solid by solid: (common volume mm^3, depth mm). The depth of each common solid is
-    twice the distance from its centre of mass to its own surface (a lens of height d gives d), or, if the centre
-    lies outside it (a curved sliver), its smallest bounding-box extent."""
+    """Penetration between two shapes, solid by solid: (common volume mm^3, estimated depth mm)."""
     vol, depth = 0.0, 0.0
     for sa in solids_of(a):
         ba = sa.BoundBox
@@ -216,14 +198,12 @@ def contact(a, b, margin=0.5):
 
 
 def gap(a, b):
-    """the smallest distance between two shapes (0 when they touch or overlap)"""
+    """Smallest distance between two shapes (0 when touching or overlapping)."""
     return min(sa.distToShape(sb)[0] for sa in solids_of(a) for sb in solids_of(b))
 
 
 def superellipse(cx, cy, cz, a, b, n=2.0, k=48):
-    """A loft section. Exact conics only: interpolated B-spline sections made OpenCascade's hidden-line pass hide
-    whole rods behind the coat, so every section is a true ellipse (or circle)."""
-    import math
+    """Exact conic loft section (circle or ellipse) for reliable OCCT HLR visibility."""
     if abs(a - b) < 1e-6:
         return Part.Wire(Part.makeCircle(a, V((cx, cy, cz))))
     if a > b:
@@ -233,34 +213,23 @@ def superellipse(cx, cy, cz, a, b, n=2.0, k=48):
     return Part.Wire(e)
 
 
-def thread(r_root, r_crest, pitch, length, z0):
-    """A real helical thread: a trapezoid swept along a helix (built along +z from z0)."""
-    helix = Part.makeHelix(pitch, length, r_root)
-    h = pitch
-    prof = Part.makePolygon([V((r_root - 0.05, 0, -0.42 * h)), V((r_crest, 0, -0.07 * h)), V((r_crest, 0, 0.07 * h)),
-                             V((r_root - 0.05, 0, 0.42 * h)), V((r_root - 0.05, 0, -0.42 * h))])
-    t = Part.Wire(helix).makePipeShell([prof], True, True)
-    t.translate(V((0, 0, z0)))
-    return t
-
-
-def star(r0, amp, lobes, depth, z_top, k=96):
-    import math
-    pts = [V((math.cos(2 * math.pi * i / k) * (r0 + amp * math.cos(lobes * 2 * math.pi * i / k)),
-              math.sin(2 * math.pi * i / k) * (r0 + amp * math.cos(lobes * 2 * math.pi * i / k)), z_top)) for i in range(k)]
-    return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(V((0, 0, -depth)))
-
-
 def hexagon(af, h, z0):
-    import math
     r = af / math.sqrt(3)
     pts = [V((r * math.cos(math.pi / 3 * i + math.pi / 6), r * math.sin(math.pi / 3 * i + math.pi / 6), z0)) for i in range(6)]
     return Part.Face(Part.makePolygon(pts + [pts[0]])).extrude(V((0, 0, h)))
 
 
+def bolt(p):
+    """ISO 4762 socket-head cap screw built along +z: head z 0..hk with hex socket, shank z -L..0."""
+    d, L, hr, hk = p['d'], p['L'], p['hr'], p['hk']
+    head = Part.makeCylinder(hr, hk, V((0, 0, 0)))
+    head = head.cut(hexagon(p.get('s', d * 0.75), hk * 0.6, hk * 0.45))
+    shank = Part.makeCylinder(d / 2, L, V((0, 0, -L)))
+    return head.fuse(shank)
+
+
 def screw(p):
-    """A plain wood screw built along +z: a low dome pan head above z = 0, a smooth shank and a pointed tip down to
-    z = -L. No drive, no modelled thread: the drawing adds a few light thread strokes."""
+    """Plain wood screw along +z: pan head above z = 0, smooth shank and conical tip to z = -L."""
     d, L = p['d'], p['L']
     hr, hh = 4.95, 3.4
     base = Part.makeCylinder(hr, 1.2, V((0, 0, 0)))
@@ -273,8 +242,7 @@ def screw(p):
 
 
 def nut(p):
-    """ISO 4032 hex nut built along +z from z = 0, both faces chamfered (30 deg look), with its bore."""
-    import math
+    """ISO 4032 hex nut along +z from z = 0, both faces chamfered, with bore."""
     af, h, d = p['af'], p['h'], p['d']
     rc = af / math.sqrt(3)
     body = hexagon(af, h, 0.0)
@@ -284,8 +252,7 @@ def nut(p):
 
 
 def plug(p):
-    """A plain wall plug built along +z: a collar at z 0 .. 0.8 (outside the wall), the body z -L .. 0, its bore and
-    one expansion slot (at +x, seen through the bore when the plug is cut in half with the wall)."""
+    """Plain wall plug along +z: collar at z 0..0.8, body z -L..0, bore, and expansion slot."""
     d, L = p['d'], p['L']
     collar = Part.makeCylinder(d / 2 + 0.8, 0.8, V((0, 0, 0)))
     body = Part.makeCylinder(d / 2, L, V((0, 0, -L)))
@@ -303,10 +270,7 @@ def solid(p):
         s = s.transformed(matrix(p['rot']), copy=True)
     if 'move' in p:
         s.translate(App.Vector(*p['move']))
-    if 'wclip' in p:                                 # a world-space window (the close-up views): keep what is inside
-        lo, hi = p['wclip']
-        s = s.common(Part.makeBox(hi[0] - lo[0], hi[1] - lo[1], hi[2] - lo[2], V(lo)))
-    if 'bed' in p:                                   # stand it on the print bed, centred at (x, y)
+    if 'bed' in p:                                   # stand on print bed, centred at (x, y)
         bb = s.BoundBox
         s.translate(App.Vector(p['bed'][0] - bb.Center.x, p['bed'][1] - bb.Center.y, -bb.ZMin))
     return s
@@ -345,31 +309,24 @@ for sname, scene in SPEC['scenes'].items():
         cam = matrix([r, u, e])
     defl = scene.get('deflection', 0.05)
     tol = scene.get('tess', 0.1)
-    so = {'camera': [r, u, e], 'eye': persp['eye'] if persp else None, 'f': f, 'layers': {}, 'slices': {}, 'sections': {}}
+    so = {'camera': [r, u, e], 'eye': persp['eye'] if persp else None, 'f': f, 'layers': {}, 'slices': {}}
     if OUT_DIR:
         import gc, shutil
         sdir = os.path.join(OUT_DIR, sname)
-        shutil.rmtree(sdir, ignore_errors=True)          # (no layer left over from an earlier spec)
+        shutil.rmtree(sdir, ignore_errors=True)
         os.makedirs(os.path.join(sdir, 'layers'))
     else:
         out[sname] = so
     for lname, layer in scene.get('layers', {}).items():
         items = [(p, True) for p in layer['own']] + [(p, False) for p in layer.get('ctx', [])]
-        # a 'mesh' part (the simulated coat) is not a CAD solid: it stays out of the hidden-line pass; the drawing
-        # takes its tessellation for the raster (tone, occlusion of the CAD lines behind it) and draws its own lines
-        cad = [(p, o) for p, o in items if p.get('kind') != 'mesh']
-        meshes = [(p, o) for p, o in items if p.get('kind') == 'mesh']
         placed = []
         near = persp.get('near') if persp else None
-        for p, o in cad:
+        for p, o in items:
             sh = solid(p)
-            if not sh.Faces:                          # clipped away by its window
+            if not sh.Faces:
                 continue
             sh = sh.transformed(cam, copy=True)
             if near and sh.BoundBox.ZMax > f - near:
-                # opt-in near plane: in camera space the eye is at z = f, the view looks toward -z. Whatever lies closer
-                # than `near` to the eye (or behind it) is cut away: geometry behind the eye projects to garbage, which
-                # left a hole in the wall beside the door (hero variant v1)
                 sh = sh.common(Part.makeBox(4e6, 4e6, 4e6, V((-2e6, -2e6, f - near - 4e6))))
                 if not sh.Faces:
                     continue
@@ -391,28 +348,17 @@ for sname, scene in SPEC['scenes'].items():
                 edges[kind] = [poly(ed, defl) for ed in res[idx].Edges]
         parts = []
         for s, p, is_own in placed:
-            v, tri = tess(s, p.get("tess", tol))
-            parts.append({'id': p.get('id', ''), 'grp': p.get('grp', ''), "mat": p.get("mat", "print"), "own": is_own, "v": v, "f": tri})
-        import Mesh
-        for p, is_own in meshes:
-            m = Mesh.Mesh(os.path.join(ROOT, p['file']))
-            if any(p.get('move', (0, 0, 0))):
-                m.translate(*p['move'])
-            m.transform(cam)
-            pts, facets = m.Topology
-            parts.append({'id': p.get('id', ''), 'grp': p.get('grp', ''), 'mat': p.get('mat', 'fabric'), 'own': is_own,
-                          'mesh': True, 'v': [round(c, 4) for q in pts for c in (q.x, q.y, q.z)],
-                          'f': [i for t in facets for i in t]})
+            v, tri = tess(s, p.get('tess', tol))
+            parts.append({'id': p.get('id', ''), 'grp': p.get('grp', ''), 'mat': p.get('mat', 'print'), 'own': is_own, 'v': v, 'f': tri})
         bb = comp.BoundBox
         so['layers'][lname] = {'edges': edges, 'parts': parts, 'persp': f,
                                'bbox': [bb.XMin, bb.YMin, bb.ZMin, bb.XMax, bb.YMax, bb.ZMax]}
-        if OUT_DIR:                                  # written, then let go: the shapes, the hidden-line pass, the data
+        if OUT_DIR:
             with open(os.path.join(sdir, 'layers', lname + '.json'), 'w') as fh:
                 json.dump(so['layers'].pop(lname), fh, separators=(',', ':'))
             placed = comp = edges = parts = a = h = res = None
             gc.collect()
     for lname, sl in scene.get('slices', {}).items():
-        # horizontal layer contours in the part's own (print) frame, then into camera space with depth
         s = solid(sl['part'])
         bb = s.BoundBox
         rings = []
@@ -425,17 +371,6 @@ for sname, scene in SPEC['scenes'].items():
                     e[0] * q.x + e[1] * q.y + e[2] * q.z)])
             z += sl['step']
         so['slices'][lname] = rings
-    for lname, sec in scene.get('sections', {}).items():
-        # a plan section at height z: 2D wires (x, y) per part, in the part's own frame (no camera)
-        parts = []
-        for p in sec['parts']:
-            s = solid(p)
-            wires = []
-            for w in s.slice(App.Vector(0, 0, 1), sec['z']):
-                pts = w.discretize(Deflection=sec.get('deflection', 0.02))
-                wires.append([round(c, 4) for q in pts for c in (q.x, q.y)])
-            parts.append({'id': p.get('id', ''), 'mat': p.get('mat', 'print'), 'wires': wires})
-        so['sections'][lname] = parts
     if OUT_DIR:
         with open(os.path.join(sdir, 'scene.json'), 'w') as fh:
             json.dump({k: v for k, v in so.items() if k != 'layers'}, fh, separators=(',', ':'))

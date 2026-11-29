@@ -1,6 +1,5 @@
 // The site, dowels.prepor.dev, with its generator page, as plain static files: buildSite() is the one build, used by
-// the build-only command (what is deployed), site.sh and demo.sh (which serve what it wrote with a plain static file
-// server: files only, no server logic) and the checks:
+// the build-only command (what is deployed), scripts/site.sh (plain static file server) and the checks:
 //   /                 the site folder's files (../web, tracked): the main page, 404.html, the licences page, robots.txt,
 //                     sitemap.xml, _headers (Cloudflare Pages' response headers), the favicons, and assets/
 //   /generator/       the generator page: demo/index.html (the kit's default wall drawn into it) and demo/gen.css on the
@@ -11,7 +10,7 @@
 // The site folder's site.json holds the site's settings: its origin, and the source link ("source": the repository's
 // URL, or "" for none): when set, the footer's "Open source." on every page links to it.
 //   node --import ./deps.mjs demo/serve.mjs --build-only [--out-dir <dir>]   build only (default: the project's dist/)
-//   node --import ./deps.mjs demo/serve.mjs [--port 8770]      build into the cache and serve (sh site.sh; sh demo.sh: 8765)
+//   node --import ./deps.mjs demo/serve.mjs [--port 8770]      build into the cache and serve (sh scripts/site.sh)
 // demo/smoke.mjs calls startDemo({ port: 0, outDir }) for a free port and its own build directory, or serveStatic() on a
 // folder already built (--site <dir>).
 import { build } from 'esbuild';
@@ -160,7 +159,7 @@ function writeInto(dir, files, record) {
   }
   writeFileSync(join(dir, MARKER), record, { flag: 'wx' });
 }
-/** Where the build writes in the dependency cache (site.sh, demo.sh, the checks): built/<digest>/, one a build. */
+/** Where the build writes in the dependency cache (scripts/site.sh, checks): built/<digest>/, one per build. */
 export const BUILT = join(DEPS, 'built');
 /** The site built into the cache (made, or found there and verified): { dir, digest, record, reused, ...the build }. */
 export async function buildCached({ settings = settingsOf(), cache = BUILT } = {}) {

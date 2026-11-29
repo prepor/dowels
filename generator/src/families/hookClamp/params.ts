@@ -1,7 +1,5 @@
-// Every number of the hook clamp (clamp-rear, clamp-front, cover; M4 only), as a function of the rod diameter D and
-// the fits. Source: scripts/accessories.py (ACC: its P dict, FRONT_SETBACK, receiver(), upright_outline(), the cover
-// block); the saddle numbers come from src/lib/rod.ts. D = 22 with the default fits reproduces FreeCAD exactly.
-// Rule tags as in rod.ts.
+// Parameters for the hook clamp (clamp-rear, clamp-front, cover) as a function of rod diameter D and fits.
+// Shared saddle dimensions come from src/lib/rod.ts.
 import { M4_LENGTHS, rodFrame } from '../../lib/rod.ts';
 import { fitsWith } from '../../lib/fits.ts';
 import type { Fits } from '../../lib/fits.ts';
@@ -17,9 +15,8 @@ export const HOOK_GATES = {
   PLUG_TO_HEAD: 1.1,           // ACC cover_fit: plug to bolt head, exactly 1.1 at 22
   LOCK_HEAD_RECESS_MIN: 1.0,   // the M3 head sits 1.0 inside the foot at 22 (bearing z -19, head 3, foot z -23)
   LIGAMENT_MIN: 2.8,           // nut pocket to the disc edge (the shared pocket's gate)
-  /** [bounded] The least nut engagement of a bolt 0.65 short: FreeCAD's own Ø22 case (M4 x 30, tip Y 5.4 nominal,
-   *  6.05 at -0.65: 3.05 of the 3.2 nut). No standard M4 length fits the +-0.65 window at Ø22 (x 35 at +0.65 ends
-   *  0.25 inside the wall), so the parity geometry keeps it as the lower bound; everywhere else the rule gives 3.2. */
+  /** Minimum nut engagement for a bolt 0.65 mm short at Ø22 (M4 x 30 gives 3.05 mm of the 3.2 mm nut;
+   *  M4 x 35 at +0.65 would hit the wall). All other diameters get full 3.2 mm engagement. */
   SHORT_ENGAGEMENT_MIN: 3.05,
 } as const;
 
@@ -57,9 +54,8 @@ export function hookClampParams(rodDiameter = 22, fitOverrides: Partial<Fits> = 
   // the seated nut, Y 5.9 .. 9.1). The nut stays at Y 9.1 from the wall while the bearing follows the rod, so one fixed
   // length cannot serve every rod. [derived rule] with the agreed +-0.65 length tolerance (M4.lengthTol) on both ends:
   // a bolt 0.65 short must engage the whole nut, one 0.65 long must stay clear of the wall. In order:
-  //   (i)   FreeCAD's seat, the shortest standard M4 that meets both;
-  //   (ii)  else FreeCAD's seat, the shortest that engages at least HOOK_GATES.SHORT_ENGAGEMENT_MIN (FreeCAD's own Ø22,
-  //         3.05) at -0.65 and clears the wall at +0.65: Ø21.85 .. 22.0, the parity geometry kept and reported;
+  //   (i)   the Ø22 seat, the shortest standard M4 that meets both;
+  //   (ii)  else standard seat, shortest engaging >= SHORT_ENGAGEMENT_MIN (3.05 at Ø21.85..22.0) and clearing the wall;
   //   (iii) else the seat moves toward the wall by the least amount (a deeper head recess) for which the longest
   //         fitting bolt engages the whole nut at -0.65: Ø22.0 .. 22.25 (the 7/8" 22.225: M4 x 30, 0.375 deeper).
   const tol = M4.lengthTol;
@@ -67,13 +63,13 @@ export function hookClampParams(rodDiameter = 22, fitOverrides: Partial<Fits> = 
     Math.min(B, r.NUT_ROOF_Y) - Math.max(B - (L - tol), r.NUT_ROOF_Y - M4.nutM);
   const fitsWindow = (B: number, L: number, shortMin: number) =>
     engagedShort(B, L) >= shortMin - 1e-9 && B - (L + tol) - WALL_Y > 1e-9;
-  let BOLT_RULE = 'full nut at -0.65, FreeCAD seat';
+  let BOLT_RULE = 'full nut at -0.65, Ø22 seat';
   let BOLT_SHORT_MIN: number = M4.nutM, SEAT_SHIFT = 0;
   let BOLT_L = M4_LENGTHS.find((L) => fitsWindow(BOLT_BEARING_FC, L, M4.nutM));
   if (BOLT_L === undefined) {
     BOLT_L = M4_LENGTHS.find((L) => fitsWindow(BOLT_BEARING_FC, L, HOOK_GATES.SHORT_ENGAGEMENT_MIN));
     BOLT_SHORT_MIN = HOOK_GATES.SHORT_ENGAGEMENT_MIN;
-    BOLT_RULE = `bounded: >= ${HOOK_GATES.SHORT_ENGAGEMENT_MIN} at -0.65 (FreeCAD's Ø22), FreeCAD seat`;
+    BOLT_RULE = `bounded: >= ${HOOK_GATES.SHORT_ENGAGEMENT_MIN} at -0.65 (as at Ø22), Ø22 seat`;
   }
   if (BOLT_L === undefined) {
     BOLT_L = [...M4_LENGTHS].reverse().find((L) => r.NUT_SEAT_Y + L - tol <= BOLT_BEARING_FC + 1e-9
@@ -88,7 +84,7 @@ export function hookClampParams(rodDiameter = 22, fitOverrides: Partial<Fits> = 
   const BOLT_TIP = BOLT_BEARING - BOLT_L;
   const BOLT_SHORT_ENGAGEMENT = engagedShort(BOLT_BEARING, BOLT_L);
 
-  // The cover (ACC cover block, legacy frame, then moved by DY like FreeCAD's App::Link): 4.3 on the front face, an
+  // The cover (built in the hook's own frame, then moved by DY): 4.3 on the front face, an
   // open top 22.6 wide (the 22 mm hook plate + 0.3 a side) from z -14.3, truncated tips with a 1.2 flat and R0.2 corners,
   // a 0.3 x 45 bed-face chamfer and two ribbed plugs in the head recesses.
   const COVER_T = 4.3;
@@ -108,12 +104,12 @@ export function hookClampParams(rodDiameter = 22, fitOverrides: Partial<Fits> = 
 }
 
 /** The rods where a hook-clamp rule switches, each at its tight side and 0.01 across it: the bolt rule's three limits
- *  per standard length (FreeCAD's bearing is Y D + 13.4): a bolt 0.65 short ends exactly at the seated nut's wall side
+ *  per standard length (the Ø22 bearing is Y D + 13.4): a bolt 0.65 short ends exactly at the seated nut's wall side
  *  (rule i -> ii), engages exactly the bound (ii -> iii), a bolt 0.65 long ends exactly at the wall (iii -> i). The disc
  *  stops at Ø46 at 22, swept anyway. */
 export function hookClampBreakpoints(): number[] {
   const p = hookClampParams(22);
-  const k = p.BOLT_BEARING_FC - p.WALL_Y - p.D;                    // 13.4: FreeCAD's bearing Y = D + k
+  const k = p.BOLT_BEARING_FC - p.WALL_Y - p.D;                    // 13.4: the Ø22 bearing Y = D + k
   const seat = p.NUT_SEAT_Y - p.WALL_Y, roof = p.NUT_ROOF_Y - p.WALL_Y, tol = M4.lengthTol;
   const r3 = (d: number) => Math.round(d * 1000) / 1000;
   return M4_LENGTHS.flatMap((L) => {

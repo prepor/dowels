@@ -1,4 +1,4 @@
-// Local OCCT adapters needed by the FreeCAD ports.
+// Local OCCT adapters the hook and holder curves need (lofts, sections).
 import { assembleWire, cast, Edge, getOC, makeFace, makeLine, makeThreePointArc } from 'replicad';
 import type { Shape3D, Wire } from 'replicad';
 import type { V2, V3 } from '../../lib/geom.ts';
@@ -36,7 +36,7 @@ export function revolve(wire: Wire, origin: V3, degrees: number): Shape3D {
 
 export function loft(wires: Wire[]): Shape3D {
   const oc = getOC(), op = new oc.BRepOffsetAPI_ThruSections(true, false, 1e-6);
-  // FreeCAD Part.makeLoft defaults: max degree 5, compatibility enabled.
+  // Loft settings: max degree 5, compatibility enabled.
   op.SetMaxDegree(5); wires.forEach(w => op.AddWire(w.wrapped)); op.Build();
   const s = cast(op.Shape()) as Shape3D; op.delete(); return s;
 }

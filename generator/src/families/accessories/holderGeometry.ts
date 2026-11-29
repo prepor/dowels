@@ -5,7 +5,7 @@ import type { AccessoryParams } from './params.ts';
 import { ringLayout } from './ring.ts';
 import { uReach } from './holderParams.ts';
 
-/** Measure requested dimensions on the actual part. The default probes remain separately pinned by parity. */
+/** Measure requested dimensions on the actual built holder part. */
 export function holderGeometry(p: AccessoryParams, s: Shape3D, code: string) {
   if (code !== 'u-holder' && code !== 'ring-holder') return [];
   const pf = 32.3 + p.DY;

@@ -1,7 +1,7 @@
 // Smoke test of the generator page in headless Chrome. Each named check runs in its own page (its own worker), the
 // checks of one run in parallel; each prints its time and must finish within 30 s (AGENTS.md), the run within 2 min:
-//   node --import ./deps.mjs demo/smoke.mjs [--check a,b] [--list]        (page.sh runs them in groups)
-// Serves the page on a free port with its own bundle directory (the demo on 8765, demo.sh, is never touched) and drives
+//   node --import ./deps.mjs demo/smoke.mjs [--check a,b] [--list]        (scripts/page.sh runs them in groups)
+// Serves the page on a free port with its own bundle directory and drives
 // it through its controls (product list, slider, preset buttons, fields) and its test hook window.__gen. Checks:
 //   defaults-*   every family at its defaults: every part built, its volume equal to the Node build's
 //                (out/<family>/build.json, within its 1e-6 rounding), the family's mating checks pass where the page
@@ -725,7 +725,7 @@ const CHECKS = {
   // Every warning of every part the kit will contain shows in the kit section, above its
   // download, following the kit's settings as the picture does (typed text included): a looser Ø23 ring, a fit outside
   // its band, a longer bolt, a cover close to the hook. (No root-stress warning can occur in the offered reach range:
-  // holder_values_check.ts.) Negative: the kit's warnings taken off the page is caught.
+  // tests/accessories/holder-values.test.ts.) Negative: the kit's warnings taken off the page is caught.
   'kit-warnings': async (t) => {
     await t.select({ product: 'band' });
     const shown = () => t.page.evaluate(() => {
@@ -2223,7 +2223,7 @@ Object.assign(CHECKS, {
     for (const s of kitSets.values()) {
       const f = family(s.family);
       families.add(s.family);
-      for (const spec of partsOf(f, f.params(s.rod, s.fits, s.options)).filter((x) => !x.feature)) labels.add(spec.label);
+      for (const spec of partsOf(f, f.params(s.rod, s.fits, s.options))) labels.add(spec.label);
     }
     const said = [...[...labels].map((label) => kitProgressText({ step: 'part', index: 1, count: 14, label })),
       ...[...families].map((f) => kitProgressText({ step: 'check', family: f })), kitProgressText({ step: 'zip' }), ...pageParts.keys()];
@@ -2650,7 +2650,7 @@ const demo = SITE_ARG
   : await startDemo({ port: 0 });                                  // built/<digest>/ in the dependency cache
 // At most PARALLEL pages at once (each its own renderer and builder, about 0.45 GiB): a stage's memory is bounded by it
 // (page-values.sh peaked at 5.75 GB with ten pages side by side, 0.25 GB under the 6 GB rule of
-// ../../AGENTS.md). The longest checks start first (WEIGHT: their measured seconds, 2026-11-28; any other check 5), so a
+// ../../AGENTS.md). The longest checks start first (WEIGHT: their measured seconds; any other check 5), so a
 // stage still takes about its longest check. Each check is timed from the start of its own page.
 /** A file of the site under test by the name the pages use (generator/app.js), wherever the build put it (r/<digest>/). */
 const built = (rel) => join(demo.outDir, siteFiles(demo.outDir).physical(rel));

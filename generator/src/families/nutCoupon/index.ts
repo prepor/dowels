@@ -1,5 +1,4 @@
-// The nut-pocket coupon (cad/wall-clamp/nut-pocket-coupon.step): parts, print pose, parity files, the rod sweep's
-// checks. Its pocket is the band support's at the same rod (the shared feature), so a printed pick transfers.
+// M4 nut-pocket fit coupon (4 grips, notched 1..4) sharing the band support's pocket geometry.
 import { makeCompound } from 'replicad';
 import type { Shape3D } from 'replicad';
 import type { Family, Mating, PartSpec } from '../../lib/family.ts';
@@ -11,15 +10,12 @@ import { nutCouponParams } from './params.ts';
 import type { NutCouponParams } from './params.ts';
 import { buildNutCoupon, buildSpecimen } from './parts.ts';
 
-/** FreeCAD's volume at Ø22 (cad/wall-clamp/nut-pocket-coupon.step); the guards scale it by the neck height. */
 const V22 = 6028.9;
 const parts: PartSpec<NutCouponParams>[] = [
   { code: 'nut-pocket-coupon', label: 'Nut-pocket coupon (4 grips, notched 1..4)', build: buildNutCoupon, solids: 4,
-    printRotation: [90, 0, 0], mesh: { tolerance: 0.03, angularTolerance: 0.1 }, parity: 'prismatic',
+    printRotation: [90, 0, 0], mesh: { tolerance: 0.03, angularTolerance: 0.1 },
     volumeRange: (p) => [0.7 * V22 * p.GRIPS.length / 4 * (p.ENTRY_Y - p.WALL_Y) / 14.5,
-      1.3 * V22 * p.GRIPS.length / 4 * (p.ENTRY_Y - p.WALL_Y) / 14.5],
-    freecad: { step: 'cad/wall-clamp/nut-pocket-coupon.step', stl: 'print/wall-clamp/nut-pocket-coupon.stl',
-      manifest: 'cad/wall-clamp/manifest.json' } },
+      1.3 * V22 * p.GRIPS.length / 4 * (p.ENTRY_Y - p.WALL_Y) / 14.5] },
 ];
 
 function couponMating(p: NutCouponParams, s: Record<string, Shape3D>): Mating[] {
@@ -68,6 +64,4 @@ export const nutCoupon: Family<NutCouponParams> = {
     { label: 'specimen 2 notched once', rod: 22, mustFail: 'specimen 2: 2 notches',
       shapes: (s, p) => ({ ...s, 'nut-pocket-coupon': makeCompound(p.GRIPS.map((_, i) => buildSpecimen(p, i, i === 1 ? 1 : i + 1))) as unknown as Shape3D }) },
   ],
-  datums: (p) => ({ WALL_Y: p.WALL_Y, ROOF: p.ROOF_Y, ENTRY: p.ENTRY_Y, XS: p.xs, GRIPS: p.GRIPS, BOSS_R: p.BOSS_R,
-    NECK_R: p.NECK_R, TAB: p.TAB, NOTCH: p.NOTCH }),
 };

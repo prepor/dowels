@@ -1,6 +1,5 @@
-// Binary STL from replicad's mesh(), without the zero-area triangles. replicad's own blobSTL (OCCT StlAPI_Writer)
-// keeps a triangle with the apex twice at every cone apex: the six cover-rib lead-ins each gave one, and FreeCAD's
-// mesh check then counts six extra non-manifold components (wall_clamp_check: 'closed manifold STL').
+// Binary STL writer built on replicad's mesh(), filtering out degenerate zero-area triangles
+// (OCCT's StlAPI_Writer keeps duplicate-apex triangles at cone tips, creating non-manifold artefacts).
 import type { Shape3D } from 'replicad';
 
 export function stlBytes(shape: Shape3D, tolerance: number, angularTolerance: number, header = 'dowel generator (replicad)'):

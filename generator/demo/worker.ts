@@ -220,7 +220,7 @@ async function ahead(id: number, sets: BuildSet[]) {
 }
 
 function stl(shape: Shape3D, spec: AnySpec, code: string) {
-  return printStl(shape, spec.printRotation, spec.mesh, `dowel generator ${code}`, spec.pose ?? 'centre').bytes as unknown as Uint8Array;
+  return printStl(shape, spec.printRotation, spec.mesh, `dowel generator ${code}`).bytes as unknown as Uint8Array;
 }
 
 function exportPart(req: Extract<ToWorker, { type: 'export' }>) {
@@ -256,7 +256,7 @@ function kit(req: Extract<ToWorker, { type: 'kit' }>) {
     for (const l of plan.lines) if (!sets.has(keyOf(l.set))) sets.set(keyOf(l.set), { set: l.set, shapes: {} });
     const whole = [...sets.values()].map((s) => {
       const { f, p } = checked(s.set);
-      return { s, f, p, specs: partsOf(f, p).filter((x) => !x.feature) };
+      return { s, f, p, specs: partsOf(f, p) };
     });
     const total = whole.reduce((n, w) => n + w.specs.length, 0);
     let n = 0;

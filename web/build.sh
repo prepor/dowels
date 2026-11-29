@@ -4,8 +4,9 @@
 # only when the spec changed), then build.py's hero into assets/svg (OUT=<dir> to write them elsewhere), each drawing
 # with its occlusion check, leaving that check's cache for check.sh. Spec, extract and cache live in ~/.cache/dowel-web
 # (DOWEL_WEB_CACHE), never in the checkout. Needs sh setup.sh. The other drawings and steps: the comments of pipeline/build.py.
-# Memory (Andrey's rule: a CAD job at most 6 GB): the extract is written and read a layer at a time, and each step's
-# peak (its largest process, /usr/bin/time -l) is printed; a step over 6 GB fails the build.
+# Memory (AGENTS.md: a CAD job at most 6 GB): the extract is written and read a layer at a time, and each step's peak
+# (its largest process, /usr/bin/time -l) is printed; a step over 6 GB fails the build. Reads the generator's STEP
+# files from ../generator/out (or $DOWEL_OUT) and the shelf bracket's from ../shelf-bracket/cad.
 #   sh build.sh                  OUT=/tmp/hero sh build.sh
 set -eu
 cd "$(dirname "$0")"

@@ -1,11 +1,5 @@
-"""Pencil drawings of meshes (the generator kit picture's parts), in the site's hand: the site's own drawing code
-(web/pipeline/draw.py: the splat z-buffer, the Lambert pencil tone, the hatch families, the hand wobble, the SVG path
-writer and its stroke classes), fed with STL meshes instead of FreeCAD's hidden-line edges.
-
-What is new here (draw.py has it only for cloth, in perspective): the lines of a CAD mesh seen orthographically. The
-outline comes from the drawn region's contour; inside it, the visible creases (faces meeting at more than CREASE
-degrees) and the silhouettes where a surface turns away.
-Written for kit_drawings.py (2026-11-28); run with the site's venv (py.sh).
+"""Orthographic pencil renderer for STL meshes (used by kit_drawings.py).
+Reuses draw.py's splat z-buffer, Lambert tone, hatching, wobble, and SVG path styling.
 """
 import math, sys
 from pathlib import Path

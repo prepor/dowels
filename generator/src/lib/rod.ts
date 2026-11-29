@@ -1,22 +1,12 @@
-// The rod, the wall and the clamp saddle that every rod clamp shares (band support and front, hook clamp rear and
-// front, and the rail pieces, which fuse the band support whole). Every number here is a function of the rod
-// diameter D; 22 reproduces the FreeCAD numbers exactly. Nothing is scaled: each value has its own rule.
+// Shared rod, wall, and clamp-saddle frame used by all rod clamps (band clamp, hook clamp, and rail clamp).
+// Every dimension is derived from rod diameter D (default Ø22 mm). Nothing is uniformly scaled; each feature follows
+// its own physical rule (fixed wall clearance, fixed bore offset, fixed web margin, or fixed clamp split).
 //
-// Coordinates: clamp-local, as the FreeCAD scripts. Rod axis x = y = 0, along z; clamp centre z = 0; the wall at
-// y = WALL_Y; +y into the room. "Y" in comments is the distance from the wall (Y = y - WALL_Y).
-//
-// Rule kinds, tagged on every value:
-//   [explicit]   the FreeCAD code writes the relation (e.g. AXIS_Y = WALL_GAP + D / 2).
-//   [commented]  a FreeCAD literal whose comment ties it to the rod (e.g. the bore "0.15 clear of the rod").
-//   [inferred]   a FreeCAD literal with no stated relation that must move with the rod or the part breaks; the rule
-//                keeps the margin it has at 22 (named in the comment).
-//   [wall]       fixed from the wall (constant Y): the gap behind the rod is frozen, so anything that sits between
-//                rod and wall keeps its place when the rod changes.
-//   [axis]       fixed from the rod axis (constant y).
-// Sources: scripts/params.py (PP), scripts/accessories.py (ACC, its P dict), scripts/wall_clamp.py (W).
+// Coordinates (clamp-local): rod axis at x = y = 0 along z; clamp centre z = 0; wall at y = WALL_Y; +y into the room.
+// "Y" in comments denotes distance from the wall (Y = y - WALL_Y).
 
 export const ROD_D_DEFAULT = 22;
-/** Presets offered next to the slider: 3/4", Andrey's rods (verified against FreeCAD), 7/8", 1". */
+/** Presets offered next to the slider: 3/4", 22 mm, 7/8", 1". */
 export const ROD_PRESETS = [19.05, 22, 22.225, 25.4] as const;
 
 export type RodFrame = ReturnType<typeof rodFrame>;

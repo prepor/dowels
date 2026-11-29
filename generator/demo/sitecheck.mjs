@@ -1,6 +1,6 @@
 // Checks on the built site (the folder the build-only command writes, what is deployed). Each part prints its time and
 // runs its negatives on the same files changed in memory (nothing on disk is touched). The links and hosts are
-// ../web/links.mjs --root, the names demo/names.mjs --root; site-check.sh runs them all, one stage each.
+// ../web/links.mjs --root, the names demo/names.mjs --root; scripts/site-check.sh runs them all, one stage each.
 //   node --import ./deps.mjs demo/sitecheck.mjs static <folder>     no browser, no FreeCAD: the deploy workflow runs it
 //     limits      no file over 25 MiB, fewer than 20,000 files (Cloudflare Pages' limits), the sizes printed
 //     essentials  404.html, the favicons (ico 16/32/48, svg, 180 and 192 px), robots.txt, the sitemap and the 1200 x 630
@@ -22,7 +22,7 @@
 //                 runs (and one saved over a built file) left alone and the build failed, a second build writing
 //                 nothing, a changed input giving a new built/<digest>/, a build killed half-way leaving its temporary
 //                 folder and the next one working; the build-only command twice into two new folders: the same bytes;
-//                 the site.sh / demo.sh build (startDemo, built/<digest>/) the same bytes again, and its server hands
+//                 the scripts/site.sh build (startDemo, built/<digest>/) the same bytes again, and its server hands
 //                 every file over unchanged (404.html for a missing one)
 //   node --import ./deps.mjs demo/sitecheck.mjs browser <folder>     the generator page of that folder, served from its
 //                 root by the plain static server, builds the wall clamp in headless Chrome and the main page's links
@@ -32,7 +32,7 @@
 //                 of the other revision, the one line when its own are gone
 //   node --import ./deps.mjs demo/sitecheck.mjs gone <folder>       each revision file gone before the page is whole:
 //                 the one line, every control off, nothing handed over
-//   node --import ./deps.mjs demo/sitecheck.mjs fresh      site.sh (PORT=0) on a dependency folder holding only
+//   node --import ./deps.mjs demo/sitecheck.mjs fresh      scripts/site.sh (PORT=0) on a dependency folder holding only
 //                 node_modules: it builds into built/<digest>/ and serves; negative: no cache folder made (ENOENT)
 //   node --import ./deps.mjs demo/sitecheck.mjs whole <folder> --part 1|2 [--only up|deleted|offline|mutant|late|icons]
 //                 the page once whole: from the moment it says, no request to its revision and none by its scripts (the
@@ -867,7 +867,7 @@ process.stdout.write('\\nTRACE ' + JSON.stringify(globalThis.__buildTrace) + '\\
       & neg(say, 'one byte more in one file of the second build', differing(fa, fb, ra, (f) => (f === 'robots.txt' ? Buffer.concat([rb(f), Buffer.from(' ')]) : rb(f))), /^robots\.txt$/)
       & neg(say, 'a file missing from the second build', differing(fa, fb.filter((f) => f !== 'favicon.svg'), ra, rb), /^favicon\.svg$/);
   });
-  // site.sh / demo.sh: startDemo builds into the cache (built/<digest>/) the same bytes, and its server hands each file over
+  // scripts/site.sh: startDemo builds into the cache (built/<digest>/) the same bytes, and its server hands each file over
   const demo = await startDemo({ port: 0 });
   let served = 0;
   const bad = [];
@@ -887,7 +887,7 @@ process.stdout.write('\\nTRACE ' + JSON.stringify(globalThis.__buildTrace) + '\\
   console.log(`    site.sh's build (startDemo, ${demo.outDir.replace(homedir(), '~')}): digest ${dc.slice(0, 16)}, ${dc === da ? 'the same bytes as the build-only command' : 'DIFFERENT from the build-only command'}`);
   console.log(`    served: ${served} files byte for byte${bad.length ? `; wrong: ${bad.join(', ')}` : ''}; a missing page: ${miss.status}, ${/Nothing at this address/.test(missBody) ? 'the site\'s 404.html' : 'NOT the site\'s 404.html'}; _headers: ${headers.status} (Pages does not serve it)`);
   const good = dc === da && bad.length === 0 && served > 20 && miss.status === 404 && /Nothing at this address/.test(missBody) && headers.status === 404;
-  console.log(`  [${((performance.now() - t) / 1000).toFixed(1).padStart(5)} s] ${good ? 'PASS' : 'FAIL'} site.sh and demo.sh serve exactly what the build-only command writes`);
+  console.log(`  [${((performance.now() - t) / 1000).toFixed(1).padStart(5)} s] ${good ? 'PASS' : 'FAIL'} scripts/site.sh serves exactly what the build-only command writes`);
   ok &&= good;
   rmSync(w, { recursive: true, force: true });                      // this check's own folders
 } else if (mode === 'browser') {
@@ -1342,10 +1342,9 @@ process.stdout.write('\\nTRACE ' + JSON.stringify(globalThis.__buildTrace) + '\\
   console.log(`  [${((performance.now() - t) / 1000).toFixed(1).padStart(5)} s] ${good ? 'PASS' : 'FAIL'} once whole the page asks its revision for nothing (${PICKS.map(([l]) => l).join(', ')}${KIT ? ', the kit and its views' : ''}): it works with the revision deleted and offline, the same bytes${only ? ` (a subset: --only ${only})` : ''}`);
   ok &&= good;
 } else if (mode === 'fresh') {
-  // The preview's build path on a fresh dependency folder (setup.sh just run: only its node_modules): site.sh, as typed
-  // (PORT=0 for a free port: the maintainer's 8765 and 8770 are never touched; demo.sh is the same command on 8765),
-  // must build into <deps>/built/<digest>/, making the folders on its way, and serve the generator page. Negative: the
-  // same start with the build not making its cache folder (ENOENT on its temporary folder) must fail.
+  // The preview's build path on a fresh dependency folder (setup.sh just run: only its node_modules): scripts/site.sh,
+  // with PORT=0 for a free port, must build into <deps>/built/<digest>/, making folders on its way, and serve the
+  // generator page. Negative: the same start with the build not making its cache folder (ENOENT) must fail.
   const t = performance.now(), lines = [], say = (l) => lines.push(l);
   const work = mkdtempSync(join(realpathSync(tmpdir()), 'dowels-fresh-deps-'));   // the check's own folder
   /** A fresh dependency folder: only node_modules (a link to the real one; setup.sh would install it there). */
@@ -1354,9 +1353,9 @@ process.stdout.write('\\nTRACE ' + JSON.stringify(globalThis.__buildTrace) + '\\
   const patch = join(work, 'no-cache-folder.mjs');
   writeFileSync(patch, `import fs from 'node:fs'; import { syncBuiltinESMExports } from 'node:module';
 const f = fs.mkdirSync; fs.mkdirSync = (p, o) => (String(p).endsWith('/built') ? undefined : f(p, o)); syncBuiltinESMExports();\n`);
-  /** site.sh started with `env`; resolves when it serves (or exits): { code, out, url, dir, page }. */
+  /** scripts/site.sh started with `env`; resolves when it serves (or exits): { code, out, url, dir, page }. */
   const preview = (env, at = deps) => new Promise((done) => {
-    const child = spawn('sh', ['site.sh'], { cwd: join(HERE, '..'), env: { ...process.env, PORT: '0', DOWEL_REPLICAD_DEPS: at, ...env } });
+    const child = spawn('sh', ['scripts/site.sh'], { cwd: join(HERE, '..'), env: { ...process.env, PORT: '0', DOWEL_REPLICAD_DEPS: at, ...env } });
     let out = '', settled = false;
     const finish = (r) => { if (settled) return; settled = true; clearTimeout(timer); child.kill('SIGTERM'); done({ out, ...r }); };
     const timer = setTimeout(() => finish({ code: 'timeout' }), 30_000);
@@ -1373,7 +1372,7 @@ const f = fs.mkdirSync; fs.mkdirSync = (p, o) => (String(p).endsWith('/built') ?
   const up = await preview({});
   const built = up.dir ?? '';
   const good = up.code === 'serving' && up.page === 200 && /^[0-9a-f]{16}$/.test(built.slice(join(deps, 'built').length + 1)) && built.startsWith(join(deps, 'built') + '/') && !verifyBuild(built, readFileSync(join(built, '.dowels-site-build'), 'utf8'));
-  say(`sh site.sh (PORT=0) on a dependency folder holding only node_modules: ${up.code === 'serving' ? `served ${up.url.replace(/\d+\/generator\/$/, '<port>/generator/')}: ${up.page}; built into ${built.replace(deps, '<deps>')}` : `FAILED (${up.code}: ${up.out.trim().split('\n').pop()})`}`);
+  say(`sh scripts/site.sh (PORT=0) on a dependency folder holding only node_modules: ${up.code === 'serving' ? `served ${up.url.replace(/\d+\/generator\/$/, '<port>/generator/')}: ${up.page}; built into ${built.replace(deps, '<deps>')}` : `FAILED (${up.code}: ${up.out.trim().split('\n').pop()})`}`);
   const bug = await preview({ NODE_OPTIONS: `--import=${patch}` }, freshDeps('deps-bug'));
   const caught = bug.code !== 'serving' && bug.code !== 0 && /ENOENT/.test(bug.out);
   say(`negative, the build not making its cache folder: ${caught ? `caught (exit ${bug.code}: ${bug.out.trim().split('\n').pop().replace(deps, '<deps>').slice(0, 110)})` : `MISSED (${bug.code})`}`);
@@ -1389,7 +1388,7 @@ const f = fs.mkdirSync; fs.mkdirSync = (p, o) => (String(p).endsWith('/built') ?
   const work = mkdtempSync(join(realpathSync(tmpdir()), 'dowels-replace-')), proj = join(work, 'project'), deps = join(work, 'deps'), mine = join(work, 'your-build');
   const root = resolve(HERE, '..', '..');
   const skip = (f) => /\/(out|node_modules|reports|screenshots|__pycache__|dist)(\/|$)|\.DS_Store$/.test(f);
-  for (const d of ['generator', 'web', 'drawings/textures/LICENSE.json', 'THIRD_PARTY_NOTICES.md']) cpSync(join(root, d), join(proj, d), { recursive: true, filter: (f) => !skip(f) });
+  for (const d of ['generator', 'web', 'THIRD_PARTY_NOTICES.md']) cpSync(join(root, d), join(proj, d), { recursive: true, filter: (f) => !skip(f) });
   const pkg = join(DEPS, 'node_modules', 'replicad-opencascadejs', 'dist');
   mkdirSync(mine, { recursive: true });
   cpSync(join(pkg, 'replicad_single.js'), join(mine, 'replicad_single.js'));

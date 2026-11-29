@@ -1,5 +1,4 @@
-// Type-check src/ and demo/ with the pinned TypeScript from the dependency cache. The tsconfig is generated in the
-// cache (it needs the cache's absolute node_modules path), so nothing machine-specific is committed here.
+// Type-check src/, demo/, and tests/ using pinned TypeScript in $DOWEL_REPLICAD_DEPS.
 //   node typecheck.mjs
 import { spawnSync } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
@@ -15,11 +14,10 @@ writeFileSync(config, JSON.stringify({
     target: 'es2023', module: 'esnext', moduleResolution: 'bundler', lib: ['es2023', 'dom'], strict: true,
     noEmit: true, allowImportingTsExtensions: true, erasableSyntaxOnly: true, skipLibCheck: true,
     types: ['node'], typeRoots: [join(DEPS, 'node_modules/@types')],
-    // three ships no types: they come from @types/three, whose addons live under examples/jsm.
     paths: { 'three': [join(DEPS, 'node_modules/@types/three')],
       'three/addons/*': [join(DEPS, 'node_modules/@types/three/examples/jsm/*')], '*': [join(DEPS, 'node_modules/*')] },
   },
-  include: [join(HERE, 'src/**/*.ts'), join(HERE, 'demo/**/*.ts')],
+  include: [join(HERE, 'src/**/*.ts'), join(HERE, 'demo/**/*.ts'), join(HERE, 'tests/**/*.ts')],
 }, null, 2));
 const t = performance.now();
 const r = spawnSync(join(DEPS, 'node_modules/.bin/tsc'), ['-p', config], { stdio: 'inherit' });

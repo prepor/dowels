@@ -8,10 +8,8 @@ generator's real parts (its built STLs in generator/out: Ø22, the default fits,
 - Contents (what's in the zip): every part the kit can hold, once, as it lies on the printer bed, one scale; the
   hardware drawn by hand at twice that scale.
 
-Writes generator/demo/kit/*.svg and generator/demo/kit/sprites.ts (each drawing's size, anchor, the sha256 of its SVG
-and of the geometry of each STL it was drawn from: the page check kit-drawings ties them together). A build step (seconds), not a check:
-    sh py.sh pipeline/kit_drawings.py            (from web/; needs the generator's check scripts' out/)
-From the mock-ups the maintainer chose on 2026-11-28.
+Writes generator/demo/kit/*.svg and generator/demo/kit/sprites.ts (sizes, anchors, SVG and source-STL hashes).
+    sh py.sh pipeline/kit_drawings.py            (from web/; requires generator/out STLs)
 """
 import hashlib, json, math, os, sys, time
 from pathlib import Path

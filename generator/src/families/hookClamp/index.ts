@@ -1,20 +1,17 @@
-// The hook clamp (clamp-rear, clamp-front, cover): parts, print poses, parity files, mating checks. The hooks that
-// drop into its receiver (hook-j, hook-j-deep, horn, soft J, Ring and U holders) are the accessories family; the sweep
-// checks the receiver against the shared tongue feature (src/lib/features/hookInterface.ts) they all use.
+// Hook clamp (clamp-rear, clamp-front, cover) and its mating checks against the shared hook tongue.
 import type { Family, PartSpec } from '../../lib/family.ts';
 import { mate } from '../../lib/family.ts';
 import { box, intervals, moved, overlap, polygon, ray, volume } from '../../lib/geom.ts';
 import type { V2 } from '../../lib/geom.ts';
 import { boltReach, coverSeat, frontMouth, headSeat, ligament, m4Heads, nutPocket, plugCrush, plugRibEnvelopes, plugsClearHeads,
   raisedSeat, rodSeat } from '../../lib/mating.ts';
-import { FLANK_NORMAL, HOOK_IF, m3CaptiveNut, tongue, tongueFitAllowance } from '../../lib/features/hookInterface.ts';
+import { FLANK_NORMAL, HOOK_IF, tongue, tongueFitAllowance } from '../../lib/features/hookInterface.ts';
 import { HEAD_RECESS_R } from '../../lib/features/boltHoles.ts';
 import { HOOK_GATES, hookClampBreakpoints, hookClampParams } from './params.ts';
 import type { HookClampParams } from './params.ts';
 import { buildCover, buildFront, buildRear } from './parts.ts';
 
-/** FreeCAD volumes at Ø22 (cad/accessories/*.step). The guards' sanity range: that volume scaled by the part's own
- *  size rule (disc area x depth), +-30 %: a part that lost a boolean, or a whole feature, falls outside. */
+/** Reference volumes at Ø22 (scaled by disc area x depth, ±30 % sanity range). */
 const V22 = { 'clamp-rear': 11785.891, 'clamp-front': 28471.261, cover: 4027.890 };
 const SCALE: Record<keyof typeof V22, (p: HookClampParams) => number> = {
   'clamp-rear': (p) => (p.DISC_R / 23) ** 2 * (p.REAR_FRONT - p.REAR_BACK) / 9,
@@ -25,27 +22,12 @@ const range = (code: keyof typeof V22) => (p: HookClampParams): [number, number]
   [0.7 * V22[code] * SCALE[code](p), 1.3 * V22[code] * SCALE[code](p)];
 
 const parts: PartSpec<HookClampParams>[] = [
-  // ACC mesh_data(): clamp-front 0.03 / 0.1 ("finer front meshes"), cover 0.01 / 0.03 (the 45-deg bed bevel), others
-  // 0.08 / 0.15.
   { code: 'clamp-rear', label: 'Rear saddle', build: buildRear, printRotation: [90, 0, 0],
-    mesh: { tolerance: 0.08, angularTolerance: 0.15 }, volumeRange: range('clamp-rear'), parity: 'prismatic',
-    freecad: { step: 'cad/accessories/clamp-rear.step', stl: 'print/accessories/clamp-rear.stl',
-      manifest: 'cad/accessories/manifest.json' } },
+    mesh: { tolerance: 0.08, angularTolerance: 0.15 }, volumeRange: range('clamp-rear') },
   { code: 'clamp-front', label: 'Front saddle', build: buildFront, printRotation: [0, 0, 0],
-    mesh: { tolerance: 0.03, angularTolerance: 0.1 }, volumeRange: range('clamp-front'), parity: 'prismatic',
-    freecad: { step: 'cad/accessories/clamp-front.step', stl: 'print/accessories/clamp-front.stl',
-      manifest: 'cad/accessories/manifest.json' } },
+    mesh: { tolerance: 0.03, angularTolerance: 0.1 }, volumeRange: range('clamp-front') },
   { code: 'cover', label: 'Cover', build: buildCover, printRotation: [-90, 0, 0],
-    mesh: { tolerance: 0.01, angularTolerance: 0.03 }, volumeRange: range('cover'), parity: 'prismatic',
-    freecad: { step: 'cad/accessories/cover.step', stl: 'print/accessories/cover.stl',
-      manifest: 'cad/accessories/manifest.json' } },
-  // The shared hook-side interface (every hook is built on it): the tongue at Fits.dovetail with the captive M3
-  // nut, in the clamp frame, against the tongue region of FreeCAD's hook-j (y below its plate: 28.3 - 5).
-  { code: 'hook-tongue', label: 'Hook tongue + captive M3 nut (shared feature)', feature: true,
-    build: (p) => m3CaptiveNut(tongue(p.fits.dovetail)).body.translate([0, p.DY, 0]), printRotation: [0, 0, 0],
-    mesh: { tolerance: 0.03, angularTolerance: 0.1 }, volumeRange: () => [2500, 3800], parity: 'prismatic',   // 3154.65 mm³ at fit -0.05
-    freecad: { step: 'cad/accessories/hook-j.step', stl: 'print/accessories/hook-j.stl',
-      manifest: 'cad/accessories/manifest.json', clip: [[-12, 10, -15], [12, 23.25, 30]] } },
+    mesh: { tolerance: 0.01, angularTolerance: 0.03 }, volumeRange: range('cover') },
 ];
 
 const EPS = 1e-6;
@@ -135,7 +117,7 @@ export const hookClamp: Family<HookClampParams> = {
     return out;
   },
   negatives: [
-    { label: 'the FreeCAD M4 x 30 kept at Ø26', rod: 26, mustFail: 'hook clamp x +: M4 x 30 engages the whole nut',
+    { label: 'the Ø22 M4 x 30 kept at Ø26', rod: 26, mustFail: 'hook clamp x +: M4 x 30 engages the whole nut',
       params: (p) => ({ ...p, BOLT_L: 30, BOLT_TIP: p.BOLT_BEARING - 30 }) },
     // Regression cases (kept for good): the short bolt, one seat raised, the cover floating.
     { label: 'M4 x 30 kept at Ø22.5 (2.55 engaged at -0.65)', rod: 22.5,
@@ -147,7 +129,7 @@ export const hookClamp: Family<HookClampParams> = {
       shapes: (s) => ({ ...s, cover: moved(s.cover, [0, 0.2, 0]) }) },
     { label: 'the cover 0.1 into the front face', rod: 22, mustFail: 'cover: seated on the front face',
       shapes: (s) => ({ ...s, cover: moved(s.cover, [0, -0.1, 0]) }) },
-    { label: 'the FreeCAD Ø46 disc kept at Ø26 (pocket ligament)', rod: 26, mustFail: 'rear: nut pocket ligament',
+    { label: 'the Ø22 Ø46 disc kept at Ø26 (pocket ligament)', rod: 26, mustFail: 'rear: nut pocket ligament',
       params: (p) => ({ ...p, DISC_R: 23, OUTLINE: { ...p.OUTLINE, radius: 23, flatHalfWidth: 12, bottomZ: -23 },
         COVER_TIP_Z: 0.2 + Math.sqrt(22.8 ** 2 - 12.7 ** 2) }) },
     { label: 'the receiver tools 0.1 forward of the floor datum (web 4.95)', rod: 22, mustFail: 'front: web behind the slot',
@@ -155,9 +137,4 @@ export const hookClamp: Family<HookClampParams> = {
     { label: 'the front 0.05 off centre in x', rod: 22, mustFail: 'dovetail: tongue flank gap = Fits.dovetail',
       shapes: (s) => ({ ...s, 'clamp-front': moved(s['clamp-front'], [0.05, 0, 0]) }) },
   ],
-  datums: (p) => ({ WALL_Y: p.WALL_Y, BORE_R: p.BORE_R, BOLT_X: p.BOLT_X, REAR_BACK: p.REAR_BACK, REAR_FRONT: p.REAR_FRONT,
-    NUT_ROOF: p.NUT_ROOF_Y, FRONT_BACK: p.FRONT_BACK, FLOOR_Y: p.FLOOR_Y, FACE_Y: p.FACE_Y, LOCK_Y: p.LOCK_Y,
-    BOLT_BEARING: p.BOLT_BEARING, DISC_R: p.DISC_R, DY: p.DY, PLUG_L: p.PLUG_L, HEAD_RECESS_R, COVER_T: p.COVER_T,
-    COVER_TIP_Z: p.COVER_TIP_Z, NUT_GRIP: p.fits.nutGrip, COVER_PLUG_CRUSH: p.COVER_PLUG_CRUSH,
-    DOVETAIL_FIT: p.fits.dovetail }),
 };

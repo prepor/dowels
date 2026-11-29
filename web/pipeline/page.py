@@ -9,7 +9,6 @@ output is the committed files byte for byte (page_check.py, check.sh).
 """
 import json, sys, time
 from pathlib import Path
-import scenes
 
 SITE = Path(__file__).resolve().parents[1]
 META = json.loads((SITE / 'assets/svg/meta.json').read_text())
@@ -28,18 +27,14 @@ def size(name):
 META['hero'] = {f'{c}-{st}': size(f'hero-{c}-{st}') for c in ('room', 'room_m') for st in ('use', 'system', 'frame')}
 
 HERO_ALT = {
-    'use': {'window': 'Pencil drawing of a room with a sunny window. On the wall, five wooden dowels on band wall clamps '
-                      'hold a baseball cap hanging by its strap, a tote and keys on hooks, a shelf with books and a leafy '
-                      'plant, a tennis and a squash racket in their holder and a floor pump standing in its holder.',
-            'h2': 'Pencil drawing of a wall beside an interior door: five wooden dowels on band wall clamps hold a baseball '
-                  'cap hanging by its strap, a tote and keys on hooks, a shelf with books and a leafy plant, a tennis and '
-                  'a squash racket in their holder and a floor pump hanging in its holder, clear of the floor.'}[scenes.HERO],
+    'use': 'Pencil drawing of a wall beside an interior door: five wooden dowels on band wall clamps hold a baseball '
+           'cap hanging by its strap, a tote and keys on hooks, a shelf with books and a leafy plant, a tennis and '
+           'a squash racket in their holder and a floor pump hanging in its holder, clear of the floor.',
     'system': 'The same wall with only the system: dowels, band wall clamps, hook clamps with their hooks, the shelf '
               'brackets, the Ring holder and the U holder.',
     'frame': 'The same wall with only the frame: five wooden dowels on their band wall clamps.',
 }
-HERO_CAP = {'use': 'In use: what the wall holds.', 'system': 'The system: our parts only.', 'frame': 'The frame: dowels on wall clamps.'}
-LABELS = {'yours': 'Yours<small>Open source.<br>Make yours.</small>'}   # the one label left on the page
+LABELS = {'yours': 'Yours<small>Open source.<br>Make yours.</small>'}
 
 
 def picture(state, cls, eager):

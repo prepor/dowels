@@ -8,7 +8,7 @@ export interface OcctTiming { importMs: number; initMs: number }
 
 /** The OCCT wasm compiled once (23 MB): a sweep compiles it in its main thread and hands the module to every worker
  *  thread, which then shares its machine code. Compiled in each of 36 workers it cost 36 copies of the code, all
- *  compiled at once at the start, on a machine short of memory (the node SIGILL in a worker of 2026-11-01). */
+ *  compiled at once at the start; on a machine short of memory a worker once died of SIGILL in the wasm JIT. */
 export async function compileOcct(): Promise<WebAssembly.Module> {
   return WebAssembly.compile(await readFile(fileURLToPath(import.meta.resolve('replicad-opencascadejs/wasm'))));
 }

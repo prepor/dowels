@@ -23,7 +23,7 @@ export const PARAMETERS = {
   u: { defaults: U_DEFAULTS, ranges: U_RANGES },
 } as const;
 const { min: RING_MIN, max: RING_MAX } = RING_RANGES.itemDiameter;
-/** The fit band the CAD checks qualify at this item (holderParams ringQualified: today's from Ø35 up, the rule's below). */
+/** The fit band the CAD checks qualify at this item (holderParams ringQualified: the full section's from Ø35 up, the rule's below). */
 const bandText=(itemDiameter:number,v:number)=>v.toFixed(itemDiameter<RING_FULL_FROM?3:2);
 export function ringRangeReason(bore:number,mouth:number,itemDiameter:number):string|null {
   if(![bore,mouth,itemDiameter].every(Number.isFinite))return 'Ring dimensions must be finite numbers';
@@ -77,8 +77,8 @@ export function accessoryParams(D = 22, fits: Partial<Fits> = {}, options: Optio
 }
 export type AccessoryParams = ReturnType<typeof accessoryParams>;
 
-/** Exact Green-theorem properties of the unchanged tongue+plate section above each arm root. The FreeCAD
- * coarse-to-fine section sweep verifies this governs throughout the offered reach interval. No load rating. */
+/** Exact Green-theorem properties of the unchanged tongue+plate section above each arm root. A coarse-to-fine
+ * section sweep verified this governs throughout the offered reach interval. No load rating. */
 export function rootStress(reach:number,fit=-.05) {
   const slope=(HOOK_IF.REAR_HALF-HOOK_IF.FRONT_HALF)/(HOOK_IF.FACE_Y-HOOK_IF.FLOOR_Y);
   const inset=fit/FLANK_NORMAL[0]+slope*HOOK_IF.TONGUE_BACK_GAP;

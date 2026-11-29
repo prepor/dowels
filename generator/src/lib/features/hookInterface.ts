@@ -1,15 +1,13 @@
-// The hook interface (scripts/accessories.py receiver(), tongue_blank(), captive_nut() and the flank ribs): the
-// clamp-side dovetail receiver with the hidden M3 lock, and the hook-side dovetail tongue with its captive M3 nut.
-// Every hook and holder drops into the same receiver (all are built on these functions).
+// Shared hook dovetail interface: clamp-side receiver with hidden M3 lock, and hook-side tongue with captive M3 nut.
+// Every hook and holder plugs into this interface.
 //
-// Frame: the FreeCAD legacy coupon frame, receiver floor at y = 21 (FLOOR_Y). A user passes `dy`, the actual floor
-// minus 21: the clamp front builds its receiver at dy directly (FreeCAD: -FRONT_SETBACK), a hook builds at dy = 0 and
-// is moved by dy at the end (FreeCAD: the App::Link placement). The interface itself never changes with the rod: only
-// where the floor sits (hookClamp params: floor = bore + the 4.85 web).
+// Reference frame: receiver floor at y = 21 (FLOOR_Y). Callers pass `dy` (actual floor minus 21): the clamp front
+// builds its receiver directly at `dy`, while hooks/holders build at dy = 0 and translate by `dy` at the end.
+// The dovetail geometry is independent of rod diameter; only `dy` shifts with the rod.
 //
-// The dovetail: rear half width 8 at the floor, 5 at the face (7 deep), so each flank is the line 7 x + 3 y = 119
-// (at dy = 0) with unit normal (7, 3) / sqrt 58; a 10 wide throat above the face. The tongue's flanks sit `fit`
-// off the receiver's along that normal (Fits.dovetail: -0.05 press fit); its back is 0.3 off the floor.
+// Dovetail profile: half-width 8 at the floor, 5 at the face (7 deep), flank line 7x + 3y = 119 (at dy = 0) with
+// unit normal (7, 3) / sqrt(58), and a 10 mm throat above the face. Tongue flanks offset by `fit` along that normal
+// (default -0.05 mm press fit); tongue back sits 0.3 mm off the floor.
 import { box, chamferWhere, coneZ, cyl, fuseAll, hexagonZ, polygon, Z } from '../geom.ts';
 import type { V2 } from '../geom.ts';
 import type { Shape3D } from 'replicad';

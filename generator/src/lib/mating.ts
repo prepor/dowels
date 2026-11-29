@@ -73,8 +73,8 @@ export function headSeat(label: string, front: Shape3D, x: number, fromY: number
 
 /** Bolt reach through the nut: an M4 x L seated on `bearing`, its nut on `roof`, at the nominal length and at both
  *  ends of the agreed +-0.65 length tolerance (every family): the whole nut engaged nominally, at least `shortMin` of
- *  it engaged by a bolt 0.65 short (default the whole nut; a family states a lower bound only where FreeCAD's own
- *  geometry has one, and reports it), the tip clear of the wall by a bolt 0.65 long. `band`: W's rules on top, the tip
+ *  it engaged by a bolt 0.65 short (default the whole nut; a family states a lower bound only where its own
+ *  geometry needs one, and reports it), the tip clear of the wall by a bolt 0.65 long. `band`: W's rules on top, the tip
  *  >= 5 off the wall and past the nut at -0.65. */
 export function boltReach(label: string, wallY: number, bearing: number, roof: number, L: number,
   opts: { shortMin?: number; band?: { tipOffWallMin: number } } = {}): Mating[] {

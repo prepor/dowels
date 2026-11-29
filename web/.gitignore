@@ -1,8 +1,7 @@
-# The site's sources are tracked; everything generated or big for review stays local (it may live here, ignored).
-# Extracts, specs, check caches and the Python venv live outside the checkout: ~/.cache/dowel-web (setup.sh).
+# The site's sources are tracked; screenshots, renders and recordings stay local. Extracts, specs, check caches and the
+# Python venv live outside the checkout: ~/.cache/dowel-web (setup.sh).
 
-# screenshots, renders, motion (the site's own pictures are tracked: the home-screen icons and the social preview,
-# pipeline/site_images.py; the build copies them)
+# pictures (the site's own are tracked: the home-screen icons and the social preview, pipeline/site_images.py)
 *.png
 !/apple-touch-icon.png
 !/icon-192.png
@@ -14,25 +13,6 @@ screenshots/
 __pycache__/
 *.pyc
 
-# pipeline: the cap close-ups (build.py capviews), the garment-options meshes (third-party assets and their cloth
-# simulations, garment_sim.py / settle.py; the sheet's source, not on the page)
-pipeline/views/
-pipeline/garment/
+# pipeline runs
 pipeline/raw*.json
 pipeline/spec*.json
-
-# hero variants: run logs and specs, composition thumbnails and their mesh cache, every variant's drawings and page
-# copies except h2's and its frozen styling (the live hero: h2.py live compares the page against them), the window
-# hero's drawings and spec (the rollback before h2; rebuildable with scenes.HERO = 'window')
-hero-variants/build/
-hero-variants/shots/
-hero-variants/comps/*
-!hero-variants/comps/*.py
-hero-variants/svg/*
-!hero-variants/svg/h2-*.svg
-!hero-variants/svg/h2_m-*.svg
-hero-variants/pages/*
-!hero-variants/pages/h2.html
-!hero-variants/pages/h2-frozen/
-hero-variants/live-before-h2/*.svg
-hero-variants/live-before-h2/spec.json

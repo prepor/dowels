@@ -13,15 +13,15 @@ const u=(t:number):V2=>[Math.sin(t),-Math.cos(t)];
 const add=(a:V2,b:V2,k=1):V2=>[a[0]+k*b[0],a[1]+k*b[1]];
 const xyz=(p:V2):V3=>[p[0],p[1],0];
 
-/** ring_holder.derive, legacy frame. Bore and mouth are independent diameters; the itemDiameter is a check input.
- *  s: the ring's section (holderParams.ts ringSection of the item; default today's, the historical coupons' too). */
+/** The ring's layout, in the hook's own frame. Bore and mouth are independent diameters; the itemDiameter is a check input.
+ *  s: the ring's section (holderParams.ts ringSection of the item; default the full section). */
 export function ringLayout(bore:number,mouth:number,extension=30,s:RingSection=RING_SECTION_FULL) {
   const ri=bore/2,rho=s.throatR,tt=s.tTip,tr=s.tRoot,ro=ri+tr,wn=s.neckHalf,rf=s.rootRound,rp=s.neckRound;
   if(!(rho>=tt+.5-1e-12)) throw new Error(`Ring throat radius ${rho} under the tip wall ${tt} + 0.5 mm: the outer bend needs 0.5 mm`);
   if(!(2*s.topRound<tt)) throw new Error('Ring top rounds would consume the thinnest wall');
   const th1=PI-Math.asin((mouth/2+rho)/(ri+rho));
   if(!Number.isFinite(th1)) throw new Error(`Ring mouth cannot meet the bore with the R${rho} throat`);
-  // Round in the installed frame exactly as FreeCAD (the legacy frame is +5); the cover's root guarded (a small ring).
+  // Round in the installed frame (the hook's own frame is +5); the cover's root guarded (a small ring).
   const cover=27.3+s.coverTravel+Math.sqrt(Math.max(0,ro**2-11.3**2));
   const neck=27.3+rp+s.neckClear+Math.sqrt((ro+rf)**2-(wn+rf)**2);
   const oy=Math.ceil(Math.max(cover,neck)*2)/2+extension+5;

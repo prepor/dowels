@@ -1,6 +1,5 @@
-// The rod seat every clamp half shares: the smooth saddle bore and the crossed wood-grip ribs (three tori around the
-// rod, two long ribs along it with spherical ends), R0.6 at R + 0.4, so each rib bites 0.2 mm into the wood.
-// Sources: scripts/accessories.py (rear saddle) and scripts/wall_clamp.py ribs() (band support, front bore).
+// Shared rod seat: smooth saddle bore and crossed wood-grip ribs (three tori around the rod, two longitudinal
+// ribs with spherical ends), R0.6 centred at R + 0.4 so each rib bites 0.2 mm into the dowel.
 import { cyl, fuzzyFuseAll, isValid, preciseVolume, sphere, torus, Z } from '../geom.ts';
 import type { RodFrame } from '../rod.ts';
 import type { Shape3D } from 'replicad';

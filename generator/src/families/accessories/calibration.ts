@@ -1,13 +1,21 @@
-// New calibration prints. Historical coupons in coupons.ts remain immutable parity references.
+// Parametric fit-calibration coupons (dovetail, cover-plug, ring): 6 numbered variants each.
 import { makeCompound } from 'replicad';
 import type { Shape3D } from 'replicad';
 import { box, house, moved } from '../../lib/geom.ts';
 import { tongue, tongueBlank, receiverGroove } from '../../lib/features/hookInterface.ts';
+import { fusePlugs, plugPrimitives, plugWebs } from '../../lib/features/coverPlug.ts';
 import { HEAD_RECESS_R, HOOK_IF } from '../../lib/features/constants.ts';
 import { ringSolid } from './ring.ts';
-import { notch, plug } from './coupons.ts';
-import { plugWebs } from './plugWebs.ts';
 import type { AccessoryParams } from './params.ts';
+
+function notch(s: Shape3D, count: number, y: number, z: number, depth: number, pitch = 1.6) {
+  for (let j = 0; j < count; j++) s = s.cut(box([.8, 1, depth], [(j - (count - 1) / 2) * pitch - .4, y, z]));
+  return s;
+}
+function plug(crush: number, x: number, y: number) {
+  return fusePlugs(box([10, 1, 12], [-5, 28, -6]), plugPrimitives([0], 24.5, { crush, leadTipR: .15 }))
+    .rotate(-90, [0, 0, 0], [1, 0, 0]).translate([x, y, 29]);
+}
 
 export type CalibrationKind = 'dovetail' | 'cover-plug' | 'ring';
 export interface Specimen { shape:Shape3D; notches:number; role:string; fit:Record<string,number> }
@@ -50,7 +58,7 @@ export function calibrationParts(p:AccessoryParams,kind:CalibrationKind,indices?
     FIT_OFFSETS.forEach((offset,i)=>{
       if(indices&&!indices.includes(i))return;
       const n=i+1,bore=p.bore+2*offset,mouth=p.mouth+2*offset;
-      // The item's own section (holderParams ringSection: today's from Ø35 up), its bed chamfer and top round as production:
+      // The item's own section (holderParams ringSection: the full section from Ø35 up), its bed chamfer and top round as production:
       // first-layer fit must also match. An 8 mm slice: it calibrates the contour, never the full-height grip.
       const ring=ringSolid(bore,mouth,0,0,8,true,ringSection(p.itemDiameter)).translate([0,-5,0]);
       const block=notch(box([22,6,8],[-11,21.3,0]),n,21.29,-1,10,2.4);

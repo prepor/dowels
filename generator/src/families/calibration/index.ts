@@ -35,8 +35,8 @@ function build(p: AccessoryParams, kind: CalibrationKind): Shape3D {
 
 const parts: PartSpec<AccessoryParams>[] = KINDS.map(({ code, kind, label, solids }) => ({
   code, label, build: (p) => build(p, kind), solids, printRotation: [0, 0, 0],
-  mesh: { tolerance: 0.02, angularTolerance: 0.1 },                 // as calibration_build.ts
-  volumeRange: () => [500, 200000], parity: 'swept',
+  mesh: { tolerance: 0.02, angularTolerance: 0.1 },
+  volumeRange: () => [500, 200000],
 }));
 
 /** The variants a coupon offers at these fits (calibration.ts's values, without building the specimens). */
@@ -97,5 +97,4 @@ export const calibration: Family<AccessoryParams> = {
       shapes: (s) => { const q = solidsOf(s['calibration-cover-plug']); return { ...s, 'calibration-cover-plug':
         makeCompound([...q.slice(0, 6), q[6].translate([0, 0, 0.2])]) as unknown as Shape3D }; } },
   ],
-  datums: () => ({}),
 };

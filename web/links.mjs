@@ -1,4 +1,4 @@
-// The site's links (check.sh, and the built-folder checks: ../generator/site-check.sh and the deploy workflow): on every
+// The site's links (check.sh, and the built-folder checks: ../generator/scripts/site-check.sh and the deploy workflow): on every
 // page of the built site (the main page, the generator, 404.html, the licences page) every reference must resolve:
 // each href / src / srcset / poster (the <noscript> drawings too) to a file of the built site (a folder to its
 // index.html, as the static server and any static host do; a root-relative /path from the site's root; an absolute
@@ -9,8 +9,8 @@
 // its files, and the sources of what the site ships from others (../generator/demo/notices.mjs, noticeLinks). Negatives: a missing
 // drawing, one inside <noscript>, a missing anchor here and on the other page, a font and the wasm taken away, a CDN
 // stylesheet, a root-relative file missing on the 404 page, a canonical address with no page, a link to another host
-// not approved, an image from an approved host (a load, still refused); each must be caught. And (2026-11-28, the
-// maintainer: the main page says "dowel" as the generator does) no "rod" or "rods" in anything a visitor or a screen reader
+// not approved, an image from an approved host (a load, still refused); each must be caught. And (the main page says
+// "dowel" as the generator does) no "rod" or "rods" in anything a visitor or a screen reader
 // meets on the main page: its text, alt and title texts, ARIA labels, the meta description (code, file names and the
 // drawings themselves aside); negatives: the headline and an alt text with "rod". Prints the time of every step.
 //   node --import ../generator/deps.mjs links.mjs                     the site built afresh (into the dependency cache)

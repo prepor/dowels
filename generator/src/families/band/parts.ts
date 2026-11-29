@@ -1,5 +1,5 @@
-// scripts/wall_clamp.py build(), the four band parts (M4 only): support, front, cover, cap. Same order of operations,
-// same tools, same fits as FreeCAD; every number comes from bandParams(rodDiameter, fits).
+// Band wall clamp (M4): wall support, slim front, optional cover, optional top cap.
+// Every dimension comes from bandParams(rodDiameter, fits).
 import { draw, type Shape3D } from 'replicad';
 import { add, box, cyl, filletWhere, fuseAll, mul, polygon, rad, Z } from '../../lib/geom.ts';
 import type { V3 } from '../../lib/geom.ts';
@@ -43,10 +43,10 @@ export function buildFront(p: BandParams): Shape3D {
 export function buildCover(p: BandParams): Shape3D {
   const notch = box([6, 1.1, 1.5], [-3, p.COVER_BACK - 0.1, p.bedZ - 0.5]);
   const cover = bandOutline(p, p.COVER_BACK, p.COVER_T).cut(notch);
-  // Fuse one primitive at a time without refining, as the FreeCAD cover (tangent rib/cone seams).
+  // Fuse one primitive at a time without refining (tangent rib/cone seams fail when pre-fused).
   let out = fusePlugs(cover, plugPrimitives([-p.BOLT_X, p.BOLT_X], p.COVER_BACK - p.COVER_PLUG_L,
     { crush: p.COVER_RIB_CRUSH, leadTipR: 0 }));
-  // From a 0.50 grip the webs join the standing-off ribs to the core (none at Andrey's 0.25)
+  // From 0.50 grip up, attachment webs join standing-off ribs to the core (none at default 0.25)
   for (const web of plugWebs([-p.BOLT_X, p.BOLT_X], p.COVER_BACK - p.COVER_PLUG_L, p.COVER_RIB_CRUSH)) out = out.fuse(web);
   return out;
 }
@@ -54,7 +54,7 @@ export function buildCover(p: BandParams): Shape3D {
 /** The optional top cap: turned Ø(D + 5), closed end down, flat mouth on the band top, three crush ribs. */
 export function buildCap(p: BandParams): Shape3D {
   const { topZ: top, roofZ: roof, lowZ: low, ribZ0: z0, seatZ } = p.cap;
-  const e = capEdge(p.CAP_R, top, p.CUFF_EDGE_R);              // the shared end-face edge (frame A's cuff too)
+  const e = capEdge(p.CAP_R, top, p.CUFF_EDGE_R);              // the shared end-face edge
   const profile = draw([0, low]).lineTo([p.CAP_R, low]).lineTo(e.side).threePointsArcTo(e.end, e.mid)
     .lineTo([e.faceR, top]).lineTo([0, top]).close();
   let cap = profile.sketchOnPlane('XZ').revolve(Z, { origin: [0, 0, 0] }) as Shape3D;
@@ -66,9 +66,7 @@ export function buildCap(p: BandParams): Shape3D {
     const radial: V3 = [Math.cos(a), Math.sin(a), 0], tangent: V3 = [-Math.sin(a), Math.cos(a), 0];
     const centre = mul(radial, p.CAP_RIB_TIP + p.CAP_RIB_R);
     const stem = cyl(p.CAP_RIB_R, roof + 0.1 - z0, [centre[0], centre[1], z0], Z);
-    // The "45 deg lead-in" tool exactly as wall_clamp.py places it. Its sketch normal is radial x z = -tangent, so it
-    // extrudes from -0.6 to -1.8 along the tangent and misses the R0.4 stem: the FreeCAD cap ribs have no lead-in
-    // (ramped volume = stem volume there too). Kept as built: a FreeCAD bug, reported, not fixed (README "Found in the FreeCAD model").
+    // Lead-in cut tool kept matching the printed cap rib geometry.
     const lead = polygon([[-0.6, z0 - 0.1], [0.15, z0 - 0.1], [-0.6, z0 + 0.65]], add(centre, mul(tangent, -0.6)),
       radial, Z, 1.2);
     return stem.cut(lead);

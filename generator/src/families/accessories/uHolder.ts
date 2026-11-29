@@ -65,8 +65,8 @@ export function buildUHolder(p:AccessoryParams,pieces?:{right:Shape3D;cavities:S
   validateAccessorySelection(p);
   return uHolderSolid(p,pieces);
 }
-/** The construction alone, unvalidated: buildUHolder after its range checks, and holder_build.ts's negatives built
- *  past the offered range (which the FreeCAD screens must then reject). */
+/** The construction alone, unvalidated: what buildUHolder builds after its range checks, and what negatives build past
+ *  the offered range. */
 export function uHolderSolid(p:AccessoryParams,pieces?:{right:Shape3D;cavities:Shape3D}) {
   return hookBase(p.fits.dovetail).fuse(geometry(p.u).collar(pieces?.right)).cut(pieces?.cavities??uCavities(p.u)).translate([0,p.DY,0]);
 }

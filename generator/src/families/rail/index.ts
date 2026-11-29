@@ -1,5 +1,4 @@
-// Rail C (scripts/rail_clamp.py): the rail pieces of one row for N rods and the key coupon. Parts, print
-// poses, parity files, the D x N x pitch sweep and its mating checks.
+// Rail wall mount: split rail pieces for N dowels and key coupon, plus mating checks.
 import { makeCompound, measureShapeVolumeProperties } from 'replicad';
 import type { Shape3D } from 'replicad';
 import type { Family, Mating, PartSpec, SweepMode, SweepVariant } from '../../lib/family.ts';
@@ -7,59 +6,41 @@ import { mate } from '../../lib/family.ts';
 import { bounds, box, cyl, distance, intervals, moved, polygon, preciseVolume, ray, solidsOf, volume, volumeArea } from '../../lib/geom.ts';
 import type { V2 } from '../../lib/geom.ts';
 import { boltReach, nutPocket } from '../../lib/mating.ts';
-import { FITS } from '../../lib/fits.ts';
 import { buildFront as buildBandFront } from '../band/parts.ts';
 import { buildFront as buildHookFront } from '../hookClamp/parts.ts';
 import { hookClampParams } from '../hookClamp/params.ts';
-import { HANG, HANG_MOMENT_MAX, RAIL_DEFAULTS, RAIL_OFFERED, groups, printedLength, railBreakpoints, railParams, wallPieces }
+import { HANG, HANG_MOMENT_MAX, RAIL_OFFERED, groups, printedLength, railBreakpoints, railParams, wallPieces }
   from './params.ts';
 import type { PieceSpec, RailOptions, RailParams } from './params.ts';
 import { buildKeyCoupon, buildPiece, prepareSupport, station } from './parts.ts';
 
-const MESH = { tolerance: 0.03, angularTolerance: 0.1 };   // RC MESH: LinearDeflection .03, AngularDeflection .1
-const ROT = [90, 0, 0] as const;                            // RC PRINT_ROTATION: the wall face on the bed
+const MESH = { tolerance: 0.03, angularTolerance: 0.1 };
+const ROT = [90, 0, 0] as const;
 
-/** The gates of the rail's mating checks (the hanging-piece bound: params.ts HANG). */
 export const RAIL_GATES = {
-  ROOF_MIN: 2.5,               // RC rail_clamp_check ROOF_MIN: the socket roof measured on the finished solid
-  FRONT_GAP_MIN: 1.0,          // [design choice] fronts on neighbouring rods: two printed sides never touch (print +-0.2
-  //                              a side and the rail's own pitch error over a few hundred mm)
+  ROOF_MIN: 2.5,
+  FRONT_GAP_MIN: 1.0,
 } as const;
 
 const pieceCode = (s: PieceSpec) => `rail-${s.code.toLowerCase()}`;
-/** The negatives' small case: 3 rods split by a 200 mm bed into E1K + S2E (a seam, a dummy groove, two-rod piece). */
 const SMALL = { n: 3, maxLen: 200, layouts: [3], extras: false };
-
-/** The band support's volume at D, scaled from FreeCAD's 14629.3 at 22 by width x depth (the guards' estimate). */
 const supportVolume = (p: RailParams) => p.SUPPORT_VOLUME;
 
-function isDefault(p: RailParams) {
-  const o = p.options;
-  return p.D === 22 && o.n === RAIL_DEFAULTS.n && o.pitch === RAIL_DEFAULTS.pitch && o.maxLen === RAIL_DEFAULTS.maxLen
-    && JSON.stringify(p.fits) === JSON.stringify(FITS);
-}
-
-/** The distinct pieces of the layouts (first occurrence of each code) and the coupon. */
+/** Distinct rail pieces for the active layouts, plus the key coupon unless extras=false. */
 function railParts(p: RailParams): PartSpec<RailParams>[] {
   const seen = new Map<string, PieceSpec>();
   for (const l of p.layouts) for (const s of l.pieces) if (!seen.has(s.code)) seen.set(s.code, s);
-  // the sweep builds one piece a job (options.only); a build builds them all
   if (p.options.only) for (const c of [...seen.keys()]) if (!p.options.only.includes(c)) seen.delete(c);
-  const fc = isDefault(p);
   const pieces = [...seen.values()].map((s): PartSpec<RailParams> => {
     const webs = s.x1 - s.x0 - s.rods.length * 2 * (p.HW - p.OVERLAP);
     const estimate = s.rods.length * supportVolume(p) + Math.max(0, webs) * 84;
     return { code: pieceCode(s), label: `Rail piece ${s.code} (${s.rods.length} rods)`, build: (q) => buildPiece(q, s),
-      printRotation: ROT, mesh: MESH, volumeRange: () => [0.7 * estimate, 1.3 * estimate], parity: 'prismatic',
-      ...(fc ? { freecad: { step: `cad/rail-clamp/${pieceCode(s)}.step`, stl: `print/rail-clamp/${pieceCode(s)}.stl`,
-        manifest: 'cad/rail-clamp/manifest.json' } } : {}) };
+      printRotation: ROT, mesh: MESH, volumeRange: () => [0.7 * estimate, 1.3 * estimate] };
   });
   if (p.options.extras === false) return pieces;
   const coupon: PartSpec<RailParams> = { code: 'rail-key-coupon', label: 'Key coupon (4 fits, 8 pieces)', solids: 8,
-    build: buildKeyCoupon, printRotation: ROT, mesh: MESH, parity: 'prismatic',
-    volumeRange: (q) => [0.7 * 32040.6 * q.HW / 23, 1.3 * 32040.6 * q.HW / 23],
-    ...(fc ? { freecad: { step: 'cad/rail-clamp/rail-key-coupon.step', stl: 'print/rail-clamp/rail-key-coupon.stl',
-      manifest: 'cad/rail-clamp/manifest.json' } } : {}) };
+    build: buildKeyCoupon, printRotation: ROT, mesh: MESH,
+    volumeRange: (q) => [0.7 * 32040.6 * q.HW / 23, 1.3 * 32040.6 * q.HW / 23] };
   return [...pieces, coupon];
 }
 
@@ -78,7 +59,7 @@ function roomStrip(p: RailParams, shape: Shape3D, x: PieceSpec): Shape3D {
   return shape.clone().intersect(box([x.x1 - x.x0 + 12, 3.5, 1], [x.x0 - 1, yr - 2, -0.5]));
 }
 
-/** Volume (adaptive), area and centre of mass: RC station_identical's fingerprint. */
+/** Volume (adaptive), area and centre of mass: the stations' fingerprint. */
 function fingerprint(shape: Shape3D) {
   const props = measureShapeVolumeProperties(shape);
   const out = { volume: preciseVolume(shape, 1e-6), area: volumeArea(shape).area, com: props.centerOfMass };
@@ -94,7 +75,7 @@ function hangMoment(shape: Shape3D, seam: number): number {
   return m;
 }
 
-/** The design half-width of the tongue at dx past the seam (its flank line, RC tongue_outline). */
+/** The design half-width of the tongue at dx past the seam (its flank line). */
 const tongueHalf = (p: RailParams, dx: number) => p.SEC.neck + (p.SEC.tip - p.SEC.neck) * dx / p.SEC.length;
 /** The flank's normal component along z (gap along z x this = the normal gap). */
 const flankCos = (p: RailParams) => p.SEC.length / Math.hypot(p.SEC.length, p.SEC.tip - p.SEC.neck);
@@ -103,8 +84,8 @@ const JOINT_XS = [0.05, 0.5, 2.5, 4.0];   // probe stations along the flanks, pa
  *  chamfers and its 0.2 lead-in to 0.05 short of the tip face (the last mm was once unprobed). */
 const SECTION_XS = [0.05, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.25, 4.5, 4.7, 4.85, 4.95];
 
-/** The tongue's plan past the seam s (x-z), from RC's numbers: neck n at the seam, tip w at s + L, the tip's two
- *  corners chamfered by tip_chamfer along the outline (RC tongue()). Convex; counter-clockwise from the lower neck. */
+/** The tongue's plan past the seam s (x-z), from the design numbers: neck n at the seam, tip w at s + L, the tip's two
+ *  corners chamfered by tip_chamfer along the outline. Convex; counter-clockwise from the lower neck. */
 function tonguePlan(p: RailParams, s: number): V2[] {
   const { neck: n, tip: w, length: L, tip_chamfer: ch } = p.SEC;
   const k = Math.hypot(L, w - n);
@@ -163,7 +144,7 @@ function supportPrint(p: RailParams) {
 }
 
 /** Every station of a built shape (rods `xs`, at height dz): cropped in one boolean, each crop compared with the band
- *  support (RC station_identical's fingerprint: adaptive volume, area, centre of mass) and its two nut pockets measured
+ *  support (the stations' fingerprint: adaptive volume, area, centre of mass) and its two nut pockets measured
  *  (the grip, the roof) with the band bolt's reach through them at +-0.65 (the band front's bearing, M4 x L). */
 function checkStations(p: RailParams, shape: Shape3D, xs: number[], label: string, dz = 0) {
   const prints: { ok: boolean; value: number; where: string }[] = [], nuts: typeof prints = [], reach: typeof prints = [];
@@ -241,7 +222,7 @@ function checkTongue(p: RailParams, sh: Shape3D, x: PieceSpec) {
   });
   const top = p.WALL_Y + 5 - ray(crop, [x.x1 + 2.5, p.WALL_Y + 5, 0], [0, -1, 0], 6);
   const tip = x.x1 + 20 - ray(crop, [x.x1 + 20, p.WALL_Y + 1, 0], [-1, 0, 0], 30);
-  // The section RC's neck check is computed on (and the hanging bound scaled from): on the wall face, key_d - roof_clear
+  // The section the neck check is computed on (and the hanging bound scaled from): on the wall face, key_d - roof_clear
   // thick, at the neck and along the whole tongue to its tip, across its plan; where the 0.2 lead-in runs off the top
   // edges (the tip, its corner chamfers) the design thickness is that chamfer's (sectionAt). Rays up through it.
   const section = SECTION_XS.flatMap((dx) => {
@@ -255,7 +236,7 @@ function checkTongue(p: RailParams, sh: Shape3D, x: PieceSpec) {
           + `${Number.isNaN(bottom) ? 'gone' : bottom.toFixed(4)} off the wall face` };
     });
   });
-  // Between the rays: the material the tongue must have, everywhere past the seam, from its plan and RC's numbers
+  // Between the rays: the material the tongue must have, everywhere past the seam, from its plan and the design numbers
   // (independent of the builder): the plan on the wall face up to the lead-in's foot, and the plan moved in by the
   // lead-in up to the full thickness. Any of it missing (a pocket, a shaved strip) is a deficit.
   const t = p.SEC.key_d - p.ROOF_CLEAR, plan = tonguePlan(p, x.x1).map(([u, v]) => [u, v] as V2);
@@ -337,24 +318,24 @@ function railMating(p: RailParams, s: Record<string, Shape3D>): Mating[] {
     for (const q of c.section) sections.push({ ...q, where: `${x.code} ${q.where}` });
     material.push({ ok: c.deficit < 1e-6, value: c.deficit, where: `${x.code}: ${c.deficit.toExponential(2)} mm³ missing` });
   }
-  out.push(worstOf('joint: socket roof >= 2.5', roofs, `>= ${RAIL_GATES.ROOF_MIN} over every socket (RC ROOF_MIN)`, 'no socket built'));
+  out.push(worstOf('joint: socket roof >= 2.5', roofs, `>= ${RAIL_GATES.ROOF_MIN} over every socket`, 'no socket built'));
   out.push(worstOf('joint: flank gap = Fits.railKey', fits, `= ${p.fits.railKey} normal to the flank, every socket against the tongue's flank`,
     'no socket built'));
   out.push(worstOf('joint: tongue on its flanks, 0.15 under the roof', tongues, `the flank line; ${p.ROOF_CLEAR} under the ${p.SEC.key_d} roof`,
     'no tongue built'));
-  out.push(worstOf('joint: tongue section = RC\'s neck (the hanging bound\'s)', sections,
+  out.push(worstOf('joint: tongue section = the design neck (the hanging bound\'s)', sections,
     `${(p.SEC.key_d - p.ROOF_CLEAR).toFixed(2)} thick on the wall face, the neck to the tip (the tip's lead-in as designed; `
     + `${SECTION_XS.length} x 5 rays)`, 'no tongue built'));
   out.push(worstOf('joint: tongue material between the probes', material,
     '0 mm³ missing from the plan x the section past the seam (the lead-in excluded)', 'no tongue built'));
   out.push(worstOf('joint: socket and tongue clear of the band supports', clear, '> 0 (the socket, the tongue and its root inside the web)',
     'no joint built'));
-  // The hanging piece: each socket piece's moment about its seam against RC's checked rail-s3e.
+  // The hanging piece: each socket piece's moment about its seam against the checked Ø22 rail-s3e.
   const hang = built.filter((q) => q.left === 'socket').map((x) => {
     const r = hangMoment(L(x), x.x0) / HANG.MOMENT_DESIGN;
     return { ok: r * HANG.MOMENT_DESIGN <= HANG_MOMENT_MAX + 1e-6, value: r * HANG.SIGMA_DESIGN, where: `${x.code}: ${r.toFixed(3)} x rail-s3e's moment` };
   });
-  out.push(worstOf('hang: tongue neck stress (scaled from RC)', hang.length ? [hang.reduce((a, b) => (b.value > a.value ? b : a))] : [],
+  out.push(worstOf('hang: tongue neck stress (scaled from rail-s3e)', hang.length ? [hang.reduce((a, b) => (b.value > a.value ? b : a))] : [],
     `<= ${HANG.SIGMA_MAX} MPa at 3 x weight`, 'no hanging piece built'));
   // ------------------------------------------------------------ the key coupon
   if (s['rail-key-coupon']) {
@@ -489,19 +470,19 @@ export const rail: Family<RailParams> = {
       options: { pitch: 56, maxLen: 100, layouts: [3], extras: false }, mustFail: 'joint: socket and tongue clear of the band supports' },
     { label: 'pitch 46.5 at Ø22: the band fronts 0.5 apart', rod: 22, options: { pitch: 46.5, layouts: [1], extras: false },
       mustFail: 'pitch: band fronts on neighbouring rods clear' },
-    { label: 'maxLen 250 with RC\'s K_MAX 3 kept (S3K 275 long)', rod: 22, options: { maxLen: 250, layouts: [10], extras: false },
+    { label: 'maxLen 250 with the 300 mm split (3 rods) kept (S3K 275 long)', rod: 22, options: { maxLen: 250, layouts: [10], extras: false },
       mustFail: 'pieces: printed length within the bed',
       params: (p) => { const q = railParams(22, {}, { layouts: [10], extras: false }); return { ...p, layouts: q.layouts }; } },
     { label: 'a dummy groove left out (n = 3, len 200: E1K + S2E)', rod: 22, options: SMALL,
       mustFail: 'pieces: a V-groove in every gap',
       params: (p) => ({ ...p, layouts: p.layouts.map((l) => ({ ...l, pieces: l.pieces.map((x) => (x.code === 'S2E'
         ? { ...x, grooves: [] } : x)) })) }) },
-    { label: 'the socket built at 0.00, declared -0.05 (RC key_fit negative)', rod: 22, options: SMALL,
+    { label: 'the socket built at 0.00, declared -0.05', rod: 22, options: SMALL,
       mustFail: 'joint: flank gap = Fits.railKey', params: (p) => ({ ...p, FIT: 0 }) },
-    { label: 'the socket roof shaved to 2.3 mm (RC roof negative)', rod: 22, options: SMALL,
+    { label: 'the socket roof shaved to 2.3 mm', rod: 22, options: SMALL,
       mustFail: 'joint: socket roof >= 2.5',
       shapes: (s, p) => ({ ...s, 'rail-s2e': s['rail-s2e'].cut(box([14, 5, 12], [p.pieces[1].x0 + 0.5, p.WALL_Y + p.SEC.key_d + 2.3, -6])) }) },
-    { label: 'a station shifted 0.1 mm (RC station negative)', rod: 22, options: SMALL,
+    { label: 'a station shifted 0.1 mm', rod: 22, options: SMALL,
       mustFail: 'stations: the band support, whole', params: (p) => ({ ...p, STATION_DX: 0.1 }) },
     // Regression cases (kept for good): a nut seat at a station other than the checked one, the roof of a
     // socket other than the first, and the hanging-piece bound with the split by the bed alone.
@@ -521,14 +502,14 @@ export const rail: Family<RailParams> = {
     // The tongue thinned from its wall side (the section the hanging bound is scaled from)
     { label: 'S4K\'s whole tongue 0.6 thinner from its wall side (1.85 instead of 2.45)', rod: 26,
       options: { pitch: 62, maxLen: 340, layouts: [10], extras: false, global: false, only: ['S4K'] },
-      mustFail: 'joint: tongue section = RC\'s neck (the hanging bound\'s)',
+      mustFail: 'joint: tongue section = the design neck (the hanging bound\'s)',
       shapes: (s, p) => {
         const q = p.layouts[0].pieces.find((x) => x.code === 'S4K')!;
         return { ...s, 'rail-s4k': s['rail-s4k'].cut(box([7, 0.7, 20], [q.x1 + 0.1, p.WALL_Y - 0.1, -10])) };
       } },
     { label: 'S4K\'s neck 0.6 thinner over seam + 0.1 .. 2.1 only (the top probe at + 2.5 still sees 2.45)', rod: 26,
       options: { pitch: 62, maxLen: 340, layouts: [10], extras: false, global: false, only: ['S4K'] },
-      mustFail: 'joint: tongue section = RC\'s neck (the hanging bound\'s)',
+      mustFail: 'joint: tongue section = the design neck (the hanging bound\'s)',
       shapes: (s, p) => {
         const q = p.layouts[0].pieces.find((x) => x.code === 'S4K')!;
         return { ...s, 'rail-s4k': s['rail-s4k'].cut(box([2, 0.6, 12], [q.x1 + 0.1, p.WALL_Y + 1.85, -6])) };
@@ -537,7 +518,7 @@ export const rail: Family<RailParams> = {
     // +4 probes), and a pocket between the section rays (only the material gate sees it)
     { label: 'S4K\'s tongue 0.6 thinner from its wall side over seam + 4.1 .. 5 only (1.85 at + 4.5)', rod: 26,
       options: { pitch: 62, maxLen: 340, layouts: [10], extras: false, global: false, only: ['S4K'] },
-      mustFail: 'joint: tongue section = RC\'s neck (the hanging bound\'s)',
+      mustFail: 'joint: tongue section = the design neck (the hanging bound\'s)',
       shapes: (s, p) => {
         const q = p.layouts[0].pieces.find((x) => x.code === 'S4K')!;
         return { ...s, 'rail-s4k': s['rail-s4k'].cut(box([1.0, 0.7, 20], [q.x1 + 4.1, p.WALL_Y - 0.1, -10])) };
@@ -551,15 +532,7 @@ export const rail: Family<RailParams> = {
       } },
     { label: 'Ø26, pitch 62, 340 bed, N 10 split by the bed alone (5 + 5: S5E hangs at 1.25 x the bound)', rod: 26,
       options: { pitch: 62, maxLen: 340, layouts: [10], extras: false, global: false, only: ['S5E'] },
-      mustFail: 'hang: tongue neck stress (scaled from RC)',
+      mustFail: 'hang: tongue neck stress (scaled from rail-s3e)',
       params: (p) => ({ ...p, layouts: [{ n: 10, kmax: 5, pieces: wallPieces(10, p.options.pitch, p.END, groups(10, 5)) }] }) },
   ],
-  datums: (p) => ({ WALL_Y: p.WALL_Y, ROOM_Y: p.ROOM_Y, HW: p.HW, HH: p.HH, OVERLAP: p.OVERLAP, GROOVE: p.GROOVE,
-    FIT: p.FIT, ROOF_CLEAR: p.ROOF_CLEAR, LEAD_IN: p.LEAD_IN, COVE_R: p.COVE_R, SEC: p.SEC, PITCH: p.options.pitch,
-    PIECES: Object.fromEntries(p.pieces.map((x) => [pieceCode(x), x])),
-    COUPON: { ...p.COUPON, reach: p.SEC.length + p.SEC.tip_clear },
-    // every rod count's split at these options, for parity/layout_rail.py (RC's own wall_pieces)
-    ALL_LAYOUTS: p.allLayouts.map((l) => ({ n: l.n, pieces: l.pieces })), MAX_LEN: p.options.maxLen,
-    BAND: { WALL_Y: p.WALL_Y, SUP_FRONT: p.band.SUP_FRONT, BOLT_X: p.band.BOLT_X, ROOF: p.band.ROOF_Y,
-      WS_FLOOR: p.band.WS_FLOOR, NUT_GRIP: p.fits.nutGrip } }),
 };

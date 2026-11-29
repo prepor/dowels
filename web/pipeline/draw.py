@@ -48,38 +48,7 @@ def flat(a, k):
 
 
 # ----------------------------------------------------------------------------------------------- raster
-# Opt-in (off for the page's own hero, so its drawings stay byte-identical): split every triangle whose screen edges
-# are longer than SPLIT_PX raster pixels before splatting. A triangle's samples are capped at 6000 per edge, so a
-# triangle wider than ~3300 px (a wall seen from close by) was sampled with gaps: empty pixels in the wall.
-SPLIT_PX = None
-BUDGET = 4_000_000                  # raster samples splatted at once (a run's arrays: about 0.7 GB)
-
-
-def split_big(A, AB, AC, normals, part_of_tri, limit, W, H, rounds=16):
-    """midpoint-split screen-space triangles (x, y, depth key: all affine on screen) until every edge is <= limit px;
-    pieces wholly off the canvas are dropped on the way"""
-    B, C = A + AB, A + AC
-    for _ in range(rounds):
-        e = np.maximum(np.linalg.norm(B[:, :2] - A[:, :2], axis=1),
-                       np.maximum(np.linalg.norm(C[:, :2] - B[:, :2], axis=1), np.linalg.norm(A[:, :2] - C[:, :2], axis=1)))
-        lo = np.minimum(A[:, :2], np.minimum(B[:, :2], C[:, :2]))
-        hi = np.maximum(A[:, :2], np.maximum(B[:, :2], C[:, :2]))
-        on = (hi[:, 0] >= 0) & (hi[:, 1] >= 0) & (lo[:, 0] < W) & (lo[:, 1] < H)
-        big = on & (e > limit)
-        if not big.any():
-            keep = on
-            A, B, C, normals, part_of_tri = A[keep], B[keep], C[keep], normals[keep], part_of_tri[keep]
-            break
-        small = on & ~big
-        a, b, c = A[big], B[big], C[big]
-        ab, bc, ca = (a + b) / 2, (b + c) / 2, (c + a) / 2
-        A = np.concatenate([A[small], a, ab, ca, ab])
-        B = np.concatenate([B[small], ab, b, bc, bc])
-        C = np.concatenate([C[small], ca, bc, c, ca])
-        n4, p4 = normals[big], part_of_tri[big]
-        normals = np.concatenate([normals[small], n4, n4, n4, n4])
-        part_of_tri = np.concatenate([part_of_tri[small], p4, p4, p4, p4])
-    return A, B - A, C - A, normals, part_of_tri
+BUDGET = 4_000_000                  # raster samples splatted per batch (~0.7 GB peak)
 
 
 class Raster:
@@ -126,8 +95,6 @@ class Raster:
         A = np.concatenate(allA); AB = np.concatenate(allAB); AC = np.concatenate(allAC)
         self.normals = np.concatenate(normals)
         self.part_of_tri = np.concatenate(part_of_tri)
-        if SPLIT_PX:
-            A, AB, AC, self.normals, self.part_of_tri = split_big(A, AB, AC, self.normals, self.part_of_tri, SPLIT_PX, W, H)
         B, C = A + AB, A + AC
         # cull triangles fully outside the canvas
         lo = np.minimum(A[:, :2], np.minimum(B[:, :2], C[:, :2]))
@@ -330,7 +297,6 @@ class Layer:
         self.mat = [p['mat'] for p in self.parts]
         self.mat_arr = np.array(['room' if m in ('wall', 'floor', 'frame') else m for m in self.mat] + ['room'])
         self.sil_gap = sil_gap
-        self.mesh_ids = [i for i, p in enumerate(self.parts) if p.get('mesh')]
 
     # ---- lines
     def lines(self, min_len=1.2):
@@ -342,7 +308,6 @@ class Layer:
                 p = simplify(p, 0.15)
                 if len(p) < 2 or length(p) < min_len:
                     continue
-                # resample long segments so ownership is judged along the whole stroke, not at one midpoint
                 seg_len = np.linalg.norm(np.diff(p, axis=0), axis=1)
                 if seg_len.max() > 10:
                     q = [p[0]]
@@ -350,7 +315,6 @@ class Layer:
                         n = max(1, int(math.ceil(sl / 8)))
                         q += list(a0 + (b0 - a0) * (np.arange(1, n + 1) / n)[:, None])
                     p = np.array(q)
-                # sample each segment's midpoint on both sides
                 a, b = p[:-1], p[1:]
                 m = (a + b) / 2
                 t = b - a
@@ -361,24 +325,14 @@ class Layer:
                 p2, d2 = self.R.lookup(m - n * off)
                 owner = np.where(d1 >= d2, p1, p2)
                 against_paper = (p1 < 0) | (p2 < 0)
-                if self.mesh_ids:
-                    # a mesh part (the simulated coat) is not in the hidden-line pass: a CAD line with the mesh on both
-                    # sides lies behind it (dropped); with the mesh on one side, it belongs to the part on the other
-                    m1, m2 = np.isin(p1, self.mesh_ids), np.isin(p2, self.mesh_ids)
-                    owner = np.where(m1 & ~m2, p2, np.where(m2 & ~m1, p1, owner))
-                    against_paper &= ~(m1 | m2)
-                    hidden = m1 & m2
-                if self.R.persp:                             # an outline in front of something much farther
+                if self.R.persp:
                     with np.errstate(divide='ignore'):
                         D1, D2 = 1 / np.maximum(d1, 1e-12), 1 / np.maximum(d2, 1e-12)
                     against_paper |= (p1 != p2) & (np.abs(D1 - D2) > self.sil_gap) & (self.mat_arr[np.maximum(owner, 0)] != 'room')
                 elif self.sil_gap:
                     against_paper |= (p1 != p2) & (np.abs(d1 - d2) > self.sil_gap)
                 mine = self.own[owner]
-                if self.mesh_ids:
-                    mine = mine & ~hidden
                 mat = np.array([self.mat[o] if o >= 0 else '' for o in owner])
-                # split into runs of constant (mine, against_paper, mat)
                 start = 0
                 for i in range(1, len(owner) + 1):
                     if i == len(owner) or (mine[i], against_paper[i], mat[i]) != (mine[start], against_paper[start], mat[start]):
@@ -389,154 +343,6 @@ class Layer:
                                 role = 'room' if kind != 'smooth' else 'soft'
                             out.append(dict(p=seg, role=role, mat=mat[start], kind=kind, part=int(owner[start])))
                         start = i
-        return out
-
-    # ---- the lines of a mesh part: outline, open edges (hem, cuffs, neck, lapels) and fold silhouettes
-    def mesh_lines(self, rel=0.0025, fold_min=22.0, edge_min=4.0, fold_t=0.30, fold_len=26.0, crease_deg=50.0):
-        out = []
-        persp = self.R.persp
-        for pi in self.mesh_ids:
-            p = self.parts[pi]
-            V = flat(p['v'], 3)
-            F = np.asarray(p['f'], np.int64).reshape(-1, 3)
-            D = persp - V[:, 2]
-            P = self.view.px(V[:, :2] * (persp / D)[:, None])
-            key = 1.0 / D
-            n = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
-            c = V[F].mean(1)
-            front = (n * (np.array([0, 0, persp]) - c)).sum(1) > 0
-            e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
-            fid = np.tile(np.arange(len(F)), 3)
-            e.sort(1)
-            order = np.lexsort((e[:, 1], e[:, 0]))
-            e, fid = e[order], fid[order]
-            same = np.r_[False, (e[1:] == e[:-1]).all(1)]
-            starts = np.flatnonzero(~same)
-            counts = np.diff(np.r_[starts, len(e)])
-            E = e[starts]
-            f0 = fid[starts]
-            f1 = np.where(counts > 1, fid[np.minimum(starts + 1, len(fid) - 1)], -1)
-            boundary = counts == 1
-            sil = (counts > 1) & (front[f0] != front[np.maximum(f1, 0)])
-            nu = n / np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12)
-            crease = (counts > 1) & ((nu[f0] * nu[np.maximum(f1, 0)]).sum(1) < math.cos(math.radians(crease_deg))) & ~sil
-            if p['mat'] not in ('felt',):
-                crease &= False                                  # cloth: no creases, its folds come from its form
-            for kind, sel in (('edge', boundary | crease), ('fold', sil)):
-                ids = np.flatnonzero(sel)
-                if not len(ids):
-                    continue
-                a, b = E[ids, 0], E[ids, 1]
-                vis = np.ones(len(ids), bool)
-                for t in (0.2, 0.5, 0.8):                       # visible where it is not behind anything
-                    q = P[a] * (1 - t) + P[b] * t
-                    kq = key[a] * (1 - t) + key[b] * t
-                    _, dq = self.R.lookup(q)
-                    vis &= kq >= dq * (1 - rel)
-                ids = ids[vis]
-                adj = {}
-                for i in ids:
-                    u, v = E[i]
-                    adj.setdefault(u, []).append(v)
-                    adj.setdefault(v, []).append(u)
-                used = set()
-
-                def walk(a, b):
-                    chain = [a, b]
-                    used.add((min(a, b), max(a, b)))
-                    while True:
-                        tip, prev = chain[-1], chain[-2]
-                        d0 = P[tip] - P[prev]
-                        best, bc = None, 0.5                       # continue only within 60 degrees
-                        for w in adj[tip]:
-                            if (min(tip, w), max(tip, w)) in used:
-                                continue
-                            d1 = P[w] - P[tip]
-                            c = (d0 @ d1) / max(np.linalg.norm(d0) * np.linalg.norm(d1), 1e-9)
-                            if c > bc:
-                                best, bc = w, c
-                        if best is None:
-                            return chain
-                        used.add((min(tip, best), max(tip, best)))
-                        chain.append(best)
-
-                starts = sorted(adj, key=lambda v: len(adj[v]) == 2)   # ends and branches first
-                for a in starts:
-                    for b in adj[a]:
-                        if (min(a, b), max(a, b)) in used:
-                            continue
-                        path = walk(a, b)
-                        pts = P[path]
-                        L = length(pts)
-                        if L < (fold_min if kind == 'fold' else edge_min) * (2.0 if p['mat'] == 'cloth' else 1.0):
-                            continue
-                        if len(pts) > 4:                         # soften the mesh's zigzag
-                            sm = pts.copy()
-                            sm[1:-1] = (pts[:-2] + 2 * pts[1:-1] + pts[2:]) / 4
-                            pts = sm
-                        pts = simplify(pts, 0.35)
-                        if len(pts) < 2:
-                            continue
-                        # interior lines only (both sides are this coat): the outline comes from the visible region
-                        m = (pts[:-1] + pts[1:]) / 2
-                        tdir = pts[1:] - pts[:-1]
-                        tl = np.maximum(np.linalg.norm(tdir, axis=1, keepdims=True), 1e-9)
-                        nn = np.c_[-tdir[:, 1], tdir[:, 0]] / tl
-                        s1, _ = self.R.lookup(m + nn * 1.6)
-                        s2, _ = self.R.lookup(m - nn * 1.6)
-                        if np.mean((s1 != pi) | (s2 != pi)) > 0.4:
-                            continue
-                        role = 'edge' if kind == 'edge' or length(pts) > 60 else 'soft'   # long ones: sleeves, lapels
-                        out.append(dict(p=pts, role=role, mat=p['mat'], kind='mesh', part=pi))
-            # drape folds: where the cloth turns away from the eye (n . v crosses fold_t), drawn sparingly
-            vn = np.zeros_like(V)
-            np.add.at(vn, F[:, 0], n)
-            np.add.at(vn, F[:, 1], n)
-            np.add.at(vn, F[:, 2], n)
-            vn /= np.maximum(np.linalg.norm(vn, axis=1, keepdims=True), 1e-9)
-            to_eye = np.array([0, 0, persp]) - V
-            to_eye /= np.linalg.norm(to_eye, axis=1, keepdims=True)
-            g = np.abs((vn * to_eye).sum(1)) - fold_t
-            segs = []
-            for (i0, i1), (j0, j1) in (((0, 1), (1, 2)), ((1, 2), (2, 0)), ((2, 0), (0, 1))):
-                a0, a1, b0, b1 = F[:, i0], F[:, i1], F[:, j0], F[:, j1]
-                ca = (g[a0] * g[a1]) < 0
-                cb = (g[b0] * g[b1]) < 0
-                sel = np.flatnonzero(ca & cb)
-                ta = g[a0[sel]] / (g[a0[sel]] - g[a1[sel]])
-                tb = g[b0[sel]] / (g[b0[sel]] - g[b1[sel]])
-                pa = V[a0[sel]] + (V[a1[sel]] - V[a0[sel]]) * ta[:, None]
-                pb = V[b0[sel]] + (V[b1[sel]] - V[b0[sel]]) * tb[:, None]
-                segs += list(zip(pa, pb))
-            if segs:
-                A = np.array([q[0] for q in segs]); B = np.array([q[1] for q in segs])
-                proj = lambda X: self.view.px(X[:, :2] * (persp / (persp - X[:, 2]))[:, None])
-                PA, PB = proj(A), proj(B)
-                km = 1.0 / (persp - (A[:, 2] + B[:, 2]) / 2)
-                own_, dm = self.R.lookup((PA + PB) / 2)
-                ok = (km >= dm * (1 - rel)) & (own_ == pi)
-                polys = chain([np.array([a, b]) for a, b, o in zip(PA, PB, ok) if o], tol=0.05)
-                for q in polys:
-                    if length(q) < fold_len * (2.2 if p['mat'] == 'cloth' else 1.0) or len(q) < 4:
-                        continue
-                    sm = q.copy()
-                    sm[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4
-                    out.append(dict(p=simplify(sm, 0.4), role='soft', mat=p['mat'], kind='mesh', part=pi))
-            # the outline: the edge of what is visible of the coat and the things on it (loop, buttons)
-            grp = p.get('grp')
-            ids_g = [i for i, q in enumerate(self.parts) if q.get('grp') == grp]
-            mask = np.isin(self.R.part, ids_g).astype(float)
-            for c in measure.find_contours(np.pad(mask, 1), 0.5):
-                c = (c[:, ::-1] - 1) / self.ss
-                if draw_len(c) < 10:
-                    continue
-                k_ = 5
-                if len(c) > 2 * k_:
-                    ker = np.ones(k_) / k_
-                    c = np.c_[np.convolve(np.r_[c[:k_, 0][::-1], c[:, 0], c[-k_:, 0][::-1]], ker, 'same')[k_:-k_],
-                              np.convolve(np.r_[c[:k_, 1][::-1], c[:, 1], c[-k_:, 1][::-1]], ker, 'same')[k_:-k_]]
-                c = simplify(c, 0.45)
-                out.append(dict(p=c, role='heavy', mat=p['mat'], kind='mesh', part=pi))
         return out
 
     # ---- paper fill
@@ -621,23 +427,6 @@ class Layer:
         return [(st[0], st[1], int(pp)) for st, pp in zip(strokes, part)]
 
 
-def chunk_hatch(strokes, chunks=12, axis=(1, 1)):
-    """Reveal order: a diagonal sweep, top-left to bottom-right, like a hand shading across the part."""
-    if not strokes:
-        return []
-    ax = np.array(axis, float); ax /= np.linalg.norm(ax)
-    keyv = np.array([st[0][1] @ ax for st in strokes])
-    order = np.argsort(keyv, kind='stable')
-    out = []
-    for ci, b in enumerate(np.array_split(order, chunks)):
-        by = {}
-        for i in b:
-            by.setdefault(strokes[i][1], []).append(strokes[i][0])
-        for cls, ps in by.items():
-            out.append((ci, cls, ps))
-    return out
-
-
 # ----------------------------------------------------------------------------------------------- svg out
 STYLE = """
 .fill{fill:#f6f6f6}
@@ -661,31 +450,6 @@ STYLE = """
 .gh{fill:none;stroke:#555;stroke-width:1;stroke-dasharray:7 5;stroke-linecap:round}
 .qm{fill:#1d1d1d}
 """
-
-
-def layer_svg(name, fill, hatches, lines, rng, cls='lyr', ordered=True, delay_buckets=10):
-    """Return the <g> markup for one layer. Lines get one element each (so each can draw itself)."""
-    g = [f'<g class="{cls} lyr-{name}" data-layer="{name}">']
-    if fill:
-        g.append(f'<path class="fill" fill-rule="evenodd" d="{d_of(fill, closed=True)}"/>')
-    if hatches:
-        g.append('<g class="hx">')
-        for ci, hcls, ps in hatches:
-            g.append(f'<path class="{hcls} k{ci}" d="{d_of(ps)}"/>')
-        g.append('</g>')
-    if lines:
-        g.append('<g class="lx">')
-        # drawing order: heavy silhouettes first, long before short, then edges, then tangent edges
-        rank = {'heavy': 0, 'edge': 1, 'soft': 2, 'echo': 3}
-        Ls = sorted(lines, key=lambda l: (rank[l['role']], -length(l['p'])))
-        n = len(Ls)
-        for i, l in enumerate(Ls):
-            b = min(delay_buckets - 1, int(i / max(n, 1) * delay_buckets))
-            w = {'heavy': 'w3', 'edge': 'w2', 'soft': 'w1', 'echo': 'e2'}[l['role']]
-            g.append(f'<path class="ln {w} b{b}" pathLength="1" d="{d_of([l["p"]])}"/>')
-        g.append('</g>')
-    g.append('</g>')
-    return ''.join(g)
 
 
 def pencil_lines(lines, rng, wobble=0.35, over=(1.5, 4.5), echo=0.35):

@@ -16,16 +16,15 @@ export const U_SPREAD_WHY = 'arm spreading: a pocket wider than 70 mm needs a he
   + 'to open no more than the default holder under the generic front load';
 export const RING_DEFAULTS = { itemDiameter: 35.1, reach: 53.2, height: 37 };
 export const RING_RANGES = {
-  itemDiameter: { min: 23, max: 40, why: 'frictionless retention at the minimum (ring_holder_check.py); snap and held strain, '
+  itemDiameter: { min: 23, max: 40, why: 'frictionless retention at the minimum; snap and held strain, '
     + 'retention and hanging-load bending over the range' },
   reach: { max: 53.2, why: 'neck clearance at the minimum; sag and clamp moment at the maximum' },
   height: { min: 34, max: 37, why: 'hanging-load torsion and sag at the minimum; push force at the maximum' },
 };
 
 // ------------------------------------------------------------------------------------- the ring's section by item Ø
-// The ring rule (README "Generic holder dimensions"): one rule, the same as scripts/ring_holder.py ring_section (the FreeCAD side; the holder suite compares
-// the two on every specimen). From Ø35 up the section is today's (RING_SECTION_FULL, the default part byte for byte, Ø35..40
-// today's parts). Below Ø35 each dimension is interpolated between the study's Ø24 anchor and today's values placed at
+// The ring rule: one rule sets the section from the item's diameter. From Ø35 up the section is the full one
+// (RING_SECTION_FULL). Below Ø35 each dimension is interpolated between the Ø24 anchor and the full section's values at
 // Ø35, linear in the diameter, then the floors (preload 0.40, opening 0.90, top round 0.05) and the throat radius at least
 // the tip wall + 0.5. Preload and opening a side are at the default ring fit. The other values never scale: the 0.8 neck
 // round, the 0.3 straight neck, the 50° lips, the cover's 4 mm travel and the taper (0.5° past the root fillet, 40° before
@@ -36,18 +35,17 @@ export interface RingSection { preload: number; opening: number; tRoot: number; 
   neckRound: number; neckClear: number; lipAngle: number; coverTravel: number; taperStart: number; taperEnd: number }
 type Scaled = Omit<RingSection, 'neckRound' | 'neckClear' | 'lipAngle' | 'coverTravel' | 'taperStart' | 'taperEnd'>;
 const FIXED = { neckRound: .8, neckClear: .3, lipAngle: 50, coverTravel: 4, taperStart: .5, taperEnd: 40 };
-/** Today's section (scripts/ring_holder.py DESIGN at its RING_FIT): from Ø35 up. */
+/** The full section: from Ø35 up. */
 export const RING_SECTION_FULL: Readonly<RingSection> = Object.freeze({ preload: .85, opening: 4, tRoot: 3.4, tTip: 2, throatR: 3.2,
   rootRound: 2.5, neckHalf: 3, lipLength: 8, height: 37, reach: 53.2, topRound: .6, bedChamfer: .5, ...FIXED });
-/** The study's Ø24 anchor. */
+/** The Ø24 anchor. */
 const RING_SECTION_24: Scaled = { preload: .46, opening: 2, tRoot: 2.5, tTip: 1.65, throatR: 2.2, rootRound: 1.7, neckHalf: 2.5,
   lipLength: 5.65, height: 42, reach: 36.4, topRound: .1, bedChamfer: .35 };
 const RING_FLOORS = { preload: .4, opening: .9, topRound: .05 };
-/** The offered diameters in load classes, each its own range, anchors and design mass (FreeCAD ring_holder.py
- *  RING_CLASSES, the load checks' LOAD_MASS): one class today; a lighter class below its lower end is one more entry. */
+/** The offered diameters in load classes, each its own range, anchors and design mass: one class today; a lighter class below its lower end is one more entry. */
 export const RING_CLASSES = [{ name: 'standard', items: [RING_RANGES.itemDiameter.min, RING_RANGES.itemDiameter.max] as const,
   anchors: [24, 35] as const, small: RING_SECTION_24, full: RING_SECTION_FULL, loadKg: 2.5 }];
-/** The full-section diameter: from here up the section, height / reach ranges and fit band are today's. */
+/** The full-section diameter: from here up the section, height / reach ranges and fit band are the full section's. */
 export const RING_FULL_FROM = 35;
 export const ringClass = (D: number) => RING_CLASSES.find((c) => D >= c.items[0] - 1e-9 && D <= c.items[1] + 1e-9);
 /** The rule: the ring's section for an item of diameter D (outside the offered range: the standard rule extrapolated). */
@@ -60,15 +58,15 @@ export function ringSection(D: number): RingSection {
   s.throatR = Math.max(s.tTip + .5, s.throatR);
   return s;
 }
-/** How much the rule's preload / opening at D differ from today's (0 from Ø35 up, exactly): the printer's ring fit and the
+/** How much the rule's preload / opening at D differ from the full section's (0 from Ø35 up, exactly): the printer's ring fit and the
  *  calibration bands are carried a side relative to the rule, so the fit has one meaning at every diameter. */
 export function ringGripShift(D: number) {
   if (!(D < RING_FULL_FROM)) return { preload: 0, opening: 0 };
   const s = ringSection(D);
   return { preload: s.preload - RING_SECTION_FULL.preload, opening: s.opening - RING_SECTION_FULL.opening };
 }
-/** The fit band the CAD checks qualify at D, a side (outside it a value is accepted with a warning): today's from Ø35 up;
- *  below, the rule's own preload and opening (the band's loose corner fails retention at Ø23: ring_holder_check.py). */
+/** The fit band the CAD checks qualify at D, a side (outside it a value is accepted with a warning): the full section's from Ø35 up;
+ *  below, the rule's own preload and opening (the band's loose corner fails retention at Ø23). */
 export function ringQualified(D: number) {
   if (!(D < RING_FULL_FROM)) return { preload: { min: .8, max: .85 }, opening: { min: 3.95, max: 4 } };
   const s = ringSection(D), e = 1e-6;              // (+-1 µm: the page keeps bore and mouth to the micrometre)
@@ -84,7 +82,7 @@ export function ringBoreMouth(D: number, fit = RING_FIT_DEFAULT) {
   return { bore: r6(D - 2 * (s.preload - q)), mouth: r6(D - 2 * (s.opening - q)) };
 }
 /** Bore and mouth for a new item diameter, each keeping its offset a side from the rule (both at the default fit: the
- *  rule's). From Ø35 to 40 that is today's: the same preload and opening. */
+ *  rule's). From Ø35 to 40: the same preload and opening. */
 export function ringRetarget(D0: number, bore: number, mouth: number, D: number) {
   const a = ringSection(D0), b = ringSection(D);
   const qb = a.preload - (D0 - bore) / 2, qm = a.opening - (D0 - mouth) / 2;
@@ -110,7 +108,7 @@ export const uDimensionKey = (d: UDimensions) => [d.pocketWidth, d.mouthGap, d.p
 
 /** Plate front to item axis at zero extension: enough neck between the section's rounds and the cover removal path,
  * from the real section (its root wall, root fillet and neck), the cover's root guarded for a ring wholly inside the
- * cover seam. Round in the installed frame, just as the FreeCAD layout; the generator's legacy frame is 5 mm farther out. */
+ * cover seam. Round in the installed frame; the hook's own frame is 5 mm farther out. */
 export function ringMinimumReach(bore: number, s: RingSection = RING_SECTION_FULL): number {
   const ro = bore / 2 + s.tRoot;
   const cover = 27.3 + s.coverTravel + Math.sqrt(Math.max(0, ro ** 2 - 11.3 ** 2));

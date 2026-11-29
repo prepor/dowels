@@ -1,5 +1,4 @@
-// Bought hardware: the envelopes the parts and the checks are built around. Values from scripts/nut_pocket.py (NP),
-// scripts/wall_clamp.py (W.KIT), scripts/accessories.py (ACC) and scripts/params.py (PP). Threads are plain cylinders.
+// Standard off-the-shelf hardware envelopes used by part builders and mating checks. Threads are plain cylinders.
 
 /** ISO 4762 M4 socket head cap screw and ISO 4032 / DIN 934 M4 nut. */
 export const M4 = {

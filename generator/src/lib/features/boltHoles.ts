@@ -10,7 +10,7 @@ import { HEAD_RECESS_R } from './constants.ts';
 export { HEAD_RECESS_R };
 
 /** Cut, at each x: the Ø4.3 house hole from y0 over `throughL`, then the head recess from the bearing face over
- *  `headL`. Lengths are passed as the FreeCAD code computes them, so the solids match exactly. */
+ *  `headL`. Lengths are passed as computed (not rounded), so the solids stay exact. */
 export function m4HouseHoles(body: Shape3D, xs: number[], y0: number, throughL: number, bearing: number, headL: number): Shape3D {
   for (const x of xs) {
     body = body.cut(house(M4.clearance / 2, throughL, [x, y0, 0])).cut(house(HEAD_RECESS_R, headL, [x, bearing, 0]));

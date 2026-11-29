@@ -2,18 +2,19 @@
   "name": "dowel-generator",
   "private": true,
   "type": "module",
-  "description": "Dowel Wall Storage generator: the printable parts as parametric replicad (OpenCascade) code, all but the shelf bracket, its fork adapters and its coupon (FreeCAD-only: scripts/shelf_bracket.py). node_modules live in ~/.cache/dowel-replicad (setup.sh), never in the source tree.",
+  "description": "Parametric replicad (OpenCascade) CAD library and static site generator for Dowel Wall Storage.",
   "scripts": {
-    "setup": "sh setup.sh",
+    "setup": "sh scripts/setup.sh",
     "typecheck": "node typecheck.mjs",
     "build": "node --import ./deps.mjs src/build.ts",
-    "build:site": "node --import ./deps.mjs demo/serve.mjs --build-only --out-dir ../dist",
-    "check:site": "sh site-check.sh",
     "sweep": "node --import ./deps.mjs src/sweep.ts",
-    "check": "sh check.sh",
-    "parity": "sh parity.sh",
-    "demo": "sh demo.sh",
-    "demo:smoke": "node --import ./deps.mjs demo/smoke.mjs"
+    "dev": "sh scripts/site.sh",
+    "build:site": "node --import ./deps.mjs demo/serve.mjs --build-only --out-dir ../dist",
+    "check": "sh scripts/check.sh",
+    "check:rail": "sh scripts/check-rail.sh",
+    "check:accessories": "sh scripts/check-accessories.sh",
+    "check:page": "sh scripts/page.sh && sh scripts/page-values.sh && sh scripts/page-kit.sh",
+    "check:site": "sh scripts/site-check.sh"
   },
   "dependencies": {
     "replicad": "1.2.0",

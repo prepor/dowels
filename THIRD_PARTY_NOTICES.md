@@ -156,7 +156,7 @@ pair: replace them together, never one without the other.
    node --import ./generator/deps.mjs generator/demo/notices.mjs --library-changed "$WHAT_CHANGED"
    npm --prefix generator run build:site
    ```
-   The site is in `dist/`. `sh generator/site-check.sh` follows these steps with a changed wasm on every run.
+   The site is in `dist/`. `sh generator/scripts/site-check.sh` follows these steps with a changed wasm on every run.
 
 The release also carries `MANIFEST.md`, the full manifest: what each archive contains, how it was checked,
 the exact build flags and the detailed rebuild steps.
@@ -2420,15 +2420,3 @@ DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
 ```
-
-## Used by the repository, not shipped by the website
-
-### Wood 096 textures (ambientCG)
-
-Used for pale pine on the rods in the frame, accessory and integration renders. Not part of the website.
-
-- Licence: CC0 1.0 (https://docs.ambientcg.com/license/).
-- Source: https://ambientcg.com/view?id=Wood096
-- Download: https://ambientcg.com/get?file=Wood096_2K-JPG.zip
-- `drawings/textures/Wood096_2K-JPG_Color.jpg`: sha256 421925658a123eaaf1f6ad09086d7d9556948d9a1ae92d353523bf6721271893
-- `drawings/textures/Wood096_2K-JPG_NormalGL.jpg`: sha256 6f076b249a7f27d1ba5fee873c5ea2446066efa57129bf75a86824b6b258e142

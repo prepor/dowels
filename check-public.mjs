@@ -16,19 +16,15 @@
 //   moved      no working-notes material: a reports folder, a concept or an experiment, the old documentation site, a
 //              retired part
 //   kinds      every file is of a kind on KINDS below, by its name and its first bytes (text: valid UTF-8 with no
-//              NUL; STEP, STL, PNG, JPEG, PDF, an icon, the FreeCAD document, the woff2 fonts), and so is every member
-//              of a FreeCAD document, the one container read as one: a zip whose every member is stored or deflated,
-//              plain, and of a kind a FreeCAD document holds by name and first bytes (its XML, shapes and string lists
-//              as text, its property lists with nothing packed in them, its thumbnail as a PNG). Any other kind of file
-//              or member, or one that is not what its name says, is refused: a new kind is added on purpose. The six
+//              NUL; STEP, STL, PNG, JPEG, PDF, an icon, the woff2 fonts). Any other kind of file (a zip, a FreeCAD
+//              document), or one that is not what its name says, is refused: a new kind is added on purpose. The three
 //              woff2 fonts are pinned by path and sha256 on FONTS. The kinds are a gate only: no format is parsed
 //   paths      no real home path (/Users/<name>/, /home/<name>/, C:\Users\<name>\, or one written into a folder's
 //              name, -Users-<name>-), and not this machine's home folder or login name, in any file's path or bytes,
 //              read as ASCII and as UTF-16 of both byte orders; in every zlib stream found in those bytes by brute
 //              force (an inflate tried at every position that holds a valid zlib header, knowing nothing of the
-//              format around it) and in every member of a FreeCAD document; and in every zlib stream inside those:
-//              the raw bytes and two layers of inflation (a FreeCAD document's members are its first), and what a
-//              third layer of compression holds is not read; and decoded: a JSON file's strings, any text's escapes
+//              format around it); and in every zlib stream inside those: the raw bytes and two layers of inflation,
+//              and what a third layer of compression holds is not read; and decoded: a JSON file's strings, any text's escapes
 //              (\u002f, \x2f, \/, &#47;). Not read: data packed in any other way (another PDF filter, a zlib stream
 //              with a preset dictionary or split across PNG image chunks, brotli inside the fonts, base64). The test
 //              fixtures that need a home path are on FIXTURES, with why
@@ -37,8 +33,7 @@
 //              credential split across strings or lines, or encoded, is not caught (GitHub's secret scanning is the
 //              second net)
 //   sizes      no tracked file over 25 MB (25,000,000 bytes)
-//   licences   every FreeCAD document says CC BY 4.0 (its License and LicenseURL) and names no one; no STEP header
-//              names an author or an organisation, or carries a path
+//   licences   no STEP header names an author or an organisation, or carries a path
 //
 // THE DOCUMENT QUALITY (best effort): it finds mistakes in the docs. It is not a guard against anything private, and
 // it reads only what is said here; other forms are not read:
@@ -67,7 +62,7 @@ import { existsSync, lstatSync, mkdtempSync, readFileSync, readdirSync, readlink
 import { homedir, tmpdir, userInfo } from 'node:os';
 import { dirname, join, posix, relative, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { deflateRawSync, deflateSync, inflateRawSync, inflateSync } from 'node:zlib';
+import { deflateRawSync, deflateSync, inflateSync } from 'node:zlib';
 const deflate = (t) => deflateSync(Buffer.from(t, 'latin1'));
 
 const ROOT = dirname(fileURLToPath(import.meta.url));
@@ -168,74 +163,20 @@ const { files, others } = sortEntries(entries, (f) => lstatSync(join(ROOT, f)));
 const bytes = new Map();
 const read = (f) => { if (!bytes.has(f)) bytes.set(f, readFileSync(join(ROOT, f))); return bytes.get(f); };
 
-/** The members of a zip (a FreeCAD document) whose names match `want`: [[name, bytes]]. */
-function zipMembers(b, want) {
-  const out = [];
-  let eocd = b.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
-  if (eocd < 0) return out;
-  let at = b.readUInt32LE(eocd + 16);
-  const n = b.readUInt16LE(eocd + 10);
-  for (let i = 0; i < n && b.readUInt32LE(at) === 0x02014b50; i++) {
-    const method = b.readUInt16LE(at + 10), size = b.readUInt32LE(at + 20), nameLen = b.readUInt16LE(at + 28);
-    const extra = b.readUInt16LE(at + 30), comment = b.readUInt16LE(at + 32), local = b.readUInt32LE(at + 42);
-    const name = b.subarray(at + 46, at + 46 + nameLen).toString('utf8');
-    if (want.test(name)) {
-      const start = local + 30 + b.readUInt16LE(local + 26) + b.readUInt16LE(local + 28);
-      const raw = b.subarray(start, start + size);
-      if (method === 8) { try { out.push([name, inflateRawSync(raw)]); } catch { out.push([name, raw]); } } else out.push([name, raw]);
-    }
-    at += 46 + nameLen + extra + comment;
-  }
-  return out;
-}
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 // ------------------------------------------------------------------------------------------------ the kinds of file
-/** The six fonts the site ships (third-party, with their licences), pinned by path and sha256: the one kind the check
+/** The three fonts the site ships (third-party, with their licences), pinned by path and sha256: the one kind the check
  *  does not read inside (woff2 tables are Brotli-compressed). Another woff2, or one of these changed, is refused. */
 export const FONTS = new Map([
   ['web/assets/fonts/GeistMono.woff2', 'af1f7dbd6c6cb00d176d013e4da7cff848497a6561005951e2cd0c2f61491368'],
   ['web/assets/fonts/InstrumentSerif-Italic.woff2', 'ec31c7fd6b878cb8cb1b0816147c1969f5bef9a3f3e0ac0f074b084bfa08fdaf'],
   ['web/assets/fonts/InstrumentSerif-Regular.woff2', 'f4c2d9c6e6590975a3c8e7b008d4c97fdbe34a44bdf717aacf787b0e7579b043'],
-  ['web/hero-variants/pages/h2-frozen/fonts/GeistMono.woff2', 'af1f7dbd6c6cb00d176d013e4da7cff848497a6561005951e2cd0c2f61491368'],
-  ['web/hero-variants/pages/h2-frozen/fonts/InstrumentSerif-Italic.woff2', 'ec31c7fd6b878cb8cb1b0816147c1969f5bef9a3f3e0ac0f074b084bfa08fdaf'],
-  ['web/hero-variants/pages/h2-frozen/fonts/InstrumentSerif-Regular.woff2', 'f4c2d9c6e6590975a3c8e7b008d4c97fdbe34a44bdf717aacf787b0e7579b043'],
 ]);
 const utf8 = new TextDecoder('utf-8', { fatal: true });
 /** Text: valid UTF-8 with no NUL (a compressed or binary file under a text name fails both). */
 const isUtf8Text = (b) => { if (b.includes(0)) return false; try { utf8.decode(b); return true; } catch { return false; } };
 const isPng = (b) => b.subarray(0, 8).equals(PNG);
-const PACKED_MAGIC = [[0x1f, 0x8b], [0x50, 0x4b], [0x42, 0x5a], [0x28, 0xb5], [0xfd, 0x37], [0x37, 0x7a]];
-/** The members a FreeCAD document holds, by name and first bytes: [name, is it, what]: its XML, its shapes (OpenCascade
- *  BREP text) and string lists as text, its property lists (edges, placements, scales: raw numbers, nothing packed),
- *  its thumbnail as a PNG. */
-const FC_MEMBERS = [[/^(Document|GuiDocument)\.xml$/, isUtf8Text, 'text'], [/\.(brp|brep)$/, isUtf8Text, 'text'], [/\.txt$/, isUtf8Text, 'text'],
-  [/^(Edges|PlacementList|ScaleList)\d*$/, (b) => !PACKED_MAGIC.some(([x, y]) => b[0] === x && b[1] === y), 'property list (raw numbers, nothing packed)'],
-  [/^thumbnails\/Thumbnail\.png$/, isPng, 'PNG']];
-/** A zip's members: [{ name, data }] (stored, or deflated and inflated) or { why }. Every entry of the central
- *  directory, each checked against its local header; anything but stored or deflated, plain, is refused. */
-function zipEntries(b) {
-  const eocd = b.lastIndexOf(Buffer.from([0x50, 0x4b, 0x05, 0x06]));
-  if (eocd < 0 || eocd + 22 > b.length) return { why: 'no end of central directory' };
-  const n = b.readUInt16LE(eocd + 10), out = [];
-  let at = b.readUInt32LE(eocd + 16);
-  for (let i = 0; i < n; i++) {
-    if (at + 46 > b.length || b.readUInt32LE(at) !== 0x02014b50) return { why: `central directory entry ${i} unreadable` };
-    const flags = b.readUInt16LE(at + 8), method = b.readUInt16LE(at + 10), csize = b.readUInt32LE(at + 20), usize = b.readUInt32LE(at + 24);
-    const nameLen = b.readUInt16LE(at + 28), extra = b.readUInt16LE(at + 30), comment = b.readUInt16LE(at + 32), local = b.readUInt32LE(at + 42);
-    const name = b.subarray(at + 46, at + 46 + nameLen).toString('utf8');
-    if (local + 30 > b.length || b.readUInt32LE(local) !== 0x04034b50) return { why: `${name}: no local header` };
-    const start = local + 30 + b.readUInt16LE(local + 26) + b.readUInt16LE(local + 28), raw = b.subarray(start, start + csize);
-    let data = raw;
-    if (flags & 1) return { why: `${name}: encrypted` };
-    if (method === 8) { try { data = inflateRawSync(raw); } catch { return { why: `${name}: its deflate data does not inflate` }; } }
-    else if (method !== 0) return { why: `${name}: compression method ${method} (only stored, 0, or deflated, 8, are read)` };
-    if (data.length !== usize) return { why: `${name}: ${data.length} bytes, not the ${usize} its entry says` };
-    out.push({ name, data });
-    at += 46 + nameLen + extra + comment;
-  }
-  return { entries: out };
-}
 /** Every zlib stream in `b`, found by brute force: an inflate tried at every position that holds a valid zlib header
  *  (deflate, a window up to 32K, the header's check, no preset dictionary), knowing nothing of the format around it;
  *  the ones that inflate to their end, checksum included: [[offset, data]]. */
@@ -262,13 +203,11 @@ export const KINDS = [
   ['JPEG', /\.jpe?g$/i, (b) => b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff],
   ['PDF', /\.pdf$/i, (b) => b.subarray(0, 5).toString('latin1') === '%PDF-'],
   ['icon', /\.ico$/i, (b) => b.length >= 6 && b.readUInt16LE(0) === 0 && b.readUInt16LE(2) === 1],
-  ['FreeCAD document', /\.FCStd$/, (b) => b.length > 4 && b.readUInt32LE(0) === 0x04034b50],
   ['font', /\.woff2$/i, (b) => b.subarray(0, 4).toString('latin1') === 'wOF2'],
 ];
 /** What the scans read of a file, and why its kind refuses it: { kind, parts: [[label, bytes]], problems }. The parts:
- *  the file's bytes; every zlib stream found in them by brute force, inflated; a FreeCAD document's every member (of a
- *  kind it holds, by name and first bytes); and the same again inside whatever was inflated, to DEPTH. A font: its
- *  bytes only, and it must be on FONTS with its sha256. */
+ *  the file's bytes; every zlib stream found in them by brute force, inflated; and the same again inside whatever was
+ *  inflated, to DEPTH. A font: its bytes only, and it must be on FONTS with its sha256. */
 export function contentsOf(f, b) {
   const kind = KINDS.find(([, names]) => names.test(f)), parts = [[f, b]], problems = [];
   if (!kind) return { kind: null, parts, problems: [`${f}: a kind of file the check does not know (${posix.extname(f) || 'no extension'}): a new kind is added on purpose, to KINDS in check-public.mjs`] };
@@ -284,17 +223,6 @@ export function contentsOf(f, b) {
     for (const [at, y] of zlibStreams(x)) { const l = `${label} (a zlib stream at byte ${at})`; parts.push([l, y]); dig(l, y, depth + 1); }
   };
   dig(f, b, 1);
-  if (name === 'FreeCAD document') {
-    const z = zipEntries(b);
-    if (z.why) problems.push(`${f}: a zip that the check does not read whole (${z.why})`);
-    for (const { name: m, data } of z.entries ?? []) {
-      const as = FC_MEMBERS.find(([re]) => re.test(m)), label = `${f}/${m}`;
-      if (!as) { problems.push(`${label}: a member a FreeCAD document does not hold: a new kind is added on purpose`); continue; }
-      if (!as[1](data)) { problems.push(`${label}: not a ${as[2]}, though its name says so (packed data inside, or binary)`); continue; }
-      parts.push([label, data]);
-      dig(label, data, 2);
-    }
-  }
   return { kind: name, parts, problems };
 }
 
@@ -302,15 +230,11 @@ export function contentsOf(f, b) {
 /** Every document of the repository, by path: Markdown, plain text, PDF, HTML and files with no extension. A document
  *  not on this list fails the check: adding one to what is public is a deliberate act, done here in the same commit. */
 export const DOCUMENTS = new Set([
-  'README.md', 'AGENTS.md', 'CONTRIBUTING.md', 'ACCESSORIES.md', 'THIRD_PARTY_NOTICES.md', 'LICENSE', 'LICENSE-CC-BY-4.0.txt',
-  'generator/README.md', 'generator/demo/notice-opencascade.md', 'generator/demo/index.html', 'generator/parity/requirements.txt',
-  'references/sources.md', 'drawings/drilling-howto.pdf',
+  'README.md', 'AGENTS.md', 'CONTRIBUTING.md', 'THIRD_PARTY_NOTICES.md', 'LICENSE', 'LICENSE-CC-BY-4.0.txt',
+  'generator/README.md', 'generator/demo/notice-opencascade.md', 'generator/demo/index.html',
   'web/index.html', 'web/404.html', 'web/licences/index.html', 'web/robots.txt', 'web/requirements.txt', 'web/_headers',
   'web/assets/fonts/GeistMono-OFL.txt', 'web/assets/fonts/InstrumentSerif-OFL.txt',
   ...['compiler-rt', 'emscripten', 'libcxx', 'libcxxabi', 'mimalloc', 'musl', 'occt-lgpl-exception'].map((n) => `web/licences/${n}.txt`),
-  'web/hero-variants/live-before-h2/README.md', 'web/hero-variants/live-before-h2/index-hero.html', 'web/hero-variants/pages/h2.html',
-  'web/hero-variants/pages/h2-frozen/README.md', 'web/hero-variants/pages/h2-frozen/fonts/GeistMono-OFL.txt',
-  'web/hero-variants/pages/h2-frozen/fonts/InstrumentSerif-OFL.txt',
 ]);
 const DOC_EXT = /\.(md|markdown|mdx|txt|text|rst|adoc|asciidoc|org|tex|pdf|html?|rtf|docx?|odt|pages)$/i;
 export const isDocument = (f) => DOC_EXT.test(f) || !posix.basename(f).includes('.');
@@ -325,7 +249,6 @@ export const MOVED = [
   [(f) => /(^|\/)reports\//.test(f), 'a reports folder'],
   [(f) => /(^|\/)(concepts|experiments)\//.test(f), 'a concept or an experiment'],
   [(f) => /^site\//.test(f), 'the old documentation site'],
-  [(f) => /^cad\/accessories\/archive\/(peg|scoop|tile)\.step$/.test(f), 'a retired part'],
 ];
 export const movedProblems = (list) => list.flatMap((f) => MOVED.filter(([is]) => is(f)).map(([, what]) => `${f}: ${what}`));
 
@@ -504,7 +427,7 @@ async function markdownIt() {
     const { default: MarkdownIt } = await import(pathToFileURL(join(at, entry)).href);
     return { md: new MarkdownIt({ html: true }) };
   } catch {
-    return { why: `no markdown-it in the dependency folder (${deps.replace(homedir(), '~')}): run sh generator/setup.sh, which installs generator/package-lock.json there` };
+    return { why: `no markdown-it in the dependency folder (${deps.replace(homedir(), '~')}): run sh generator/scripts/setup.sh, which installs generator/package-lock.json there` };
   }
 }
 
@@ -575,21 +498,10 @@ export function commandProblems({ cmd, base, where }, exists, scriptsOf) {
   return out;
 }
 
-const CC_BY = { License: 'CC BY 4.0', LicenseURL: 'https://creativecommons.org/licenses/by/4.0/' };
-/** A FreeCAD document's licence fields (Document.xml), and a STEP header's author, organisation and paths. */
+/** A STEP header's author, organisation and paths. */
 export function licenceProblems(f, b) {
   const out = [];
-  if (f.endsWith('.FCStd')) {
-    const doc = zipMembers(b, /^Document\.xml$/)[0]?.[1]?.toString('utf8') ?? '';
-    for (const [k, want] of Object.entries(CC_BY)) {
-      const got = doc.match(new RegExp(`<Property name="${k}" type="App::PropertyString"[^>]*>\\s*<String value="([^"]*)"`))?.[1];
-      if (got !== want) out.push(`${f}: ${k} is ${got === undefined ? 'missing' : `"${got}"`}, not "${want}"`);
-    }
-    for (const k of ['CreatedBy', 'LastModifiedBy', 'Company']) {
-      const got = doc.match(new RegExp(`<Property name="${k}" type="App::PropertyString"[^>]*>\\s*<String value="([^"]*)"`))?.[1];
-      if (got) out.push(`${f}: ${k} names someone ("${got}")`);
-    }
-  } else if (/\.(step|stp)$/i.test(f)) {
+  if (/\.(step|stp)$/i.test(f)) {
     const head = b.subarray(0, 2000).toString('latin1');
     const name = head.match(/FILE_NAME\(([\s\S]*?)\);/)?.[1] ?? '';
     const fields = [...name.matchAll(/'([^']*)'/g)].map((m) => m[1]);
@@ -606,23 +518,8 @@ const contents = (f) => { if (!contentsCache.has(f)) contentsCache.set(f, conten
 const has = (() => { const set = new Set(files); const dirs = new Set(files.flatMap((f) => f.split('/').slice(0, -1).map((_, i, a) => `${a.slice(0, i + 1).join('/')}/`))); return (p) => set.has(p) || dirs.has(p); })();
 const readText = (f) => read(f).toString('utf8');
 console.log(`check-public: ${files.length} files (${how}) in ${ROOT.split(sep).slice(-1)[0]}/`);
-console.log('THE PRIVACY GUARD (strict, fails closed): every tracked path a file on disk and committed, no link, every document listed, no notes, every file of a known kind, no home path or login in any file\'s bytes or the zlib streams and zip members in them, no credential shape, no file over 25 MB, the licence fields');
+console.log('THE PRIVACY GUARD (strict, fails closed): every tracked path a file on disk and committed, no link, every document listed, no notes, every file of a known kind, no home path or login in any file\'s bytes or the zlib streams in them, no credential shape, no file over 25 MB, the STEP headers');
 
-/** A zip of [[name, bytes]], its members deflated as FreeCAD writes them (the negatives' FreeCAD documents). */
-function deflatedZip(members) {
-  const locals = [], centrals = [];
-  let off = 0;
-  for (const [n, raw] of members) {
-    const name = Buffer.from(n), head = Buffer.alloc(30), cd = Buffer.alloc(46), data = deflateRawSync(raw);
-    head.writeUInt32LE(0x04034b50, 0); head.writeUInt16LE(8, 8); head.writeUInt32LE(data.length, 18); head.writeUInt32LE(raw.length, 22); head.writeUInt16LE(name.length, 26);
-    cd.writeUInt32LE(0x02014b50, 0); cd.writeUInt16LE(8, 10); cd.writeUInt32LE(data.length, 20); cd.writeUInt32LE(raw.length, 24); cd.writeUInt16LE(name.length, 28); cd.writeUInt32LE(off, 42);
-    locals.push(head, name, data); centrals.push(cd, name);
-    off += 30 + name.length + data.length;
-  }
-  const eo = Buffer.alloc(22);
-  eo.writeUInt32LE(0x06054b50, 0); eo.writeUInt16LE(members.length, 8); eo.writeUInt16LE(members.length, 10); eo.writeUInt32LE(off, 16);
-  return Buffer.concat([...locals, ...centrals, eo]);
-}
 const chunk = (type, data) => { const h = Buffer.alloc(8); h.writeUInt32BE(data.length, 0); h.write(type, 4, 'latin1'); return Buffer.concat([h, data, Buffer.alloc(4)]); };
 
 part('links out: every tracked path a regular file on disk, no symbolic link, no submodule', (say) => {
@@ -673,27 +570,26 @@ part('documents: every document is on the list, every listed one is tracked', (s
     & neg(say, 'a notes file in plain text', documentProblems([...files, 'web/notes.txt']))
     & neg(say, 'a review as a PDF', documentProblems([...files, 'drawings/review.pdf']))
     & neg(say, 'a handoff with no extension', documentProblems([...files, 'HANDOFF']))
-    & neg(say, 'a listed document that is gone', documentProblems(files.filter((f) => f !== 'ACCESSORIES.md')));
+    & neg(say, 'a listed document that is gone', documentProblems(files.filter((f) => f !== 'CONTRIBUTING.md')));
 });
 
-part('moved: no reports folder, concept, experiment, old site or retired part', (say) => {
+part('moved: no reports folder, concept, experiment or old site', (say) => {
   const got = movedProblems(files);
   for (const p of got) say(p);
   return got.length === 0
     & neg(say, 'a reports folder', movedProblems(['generator/src/families/accessories/reports/run-build.json']))
     & neg(say, 'a concept', movedProblems(['concepts/kit-visual/a-wall.html']))
-    & neg(say, 'the old site', movedProblems(['site/index.html']))
-    & neg(say, 'a retired part', movedProblems(['cad/accessories/archive/peg.step']));
+    & neg(say, 'the old site', movedProblems(['site/index.html']));
 });
 
-part('kinds: every file, and every member of a FreeCAD document, of a kind the check knows', (say) => {
+part('kinds: every file of a kind the check knows', (say) => {
   const got = [], count = new Map();
   for (const f of files) { const c = contents(f); got.push(...c.problems); count.set(c.kind, (count.get(c.kind) ?? 0) + 1); }
   for (const p of got) say(p);
-  say(`${files.length} files: ${[...count].map(([k, n]) => `${n} ${k ?? 'unknown'}`).join(', ')}; ${[...files].reduce((n, f) => n + contents(f).parts.length - 1, 0)} zip members and zlib streams found inside them`);
+  say(`${files.length} files: ${[...count].map(([k, n]) => `${n} ${k ?? 'unknown'}`).join(', ')}; ${[...files].reduce((n, f) => n + contents(f).parts.length - 1, 0)} zlib streams found inside them`);
   const K = (f, b) => contentsOf(f, b).problems;
-  const home = ['', 'Users', 'workshop.person', 'x.FCStd'].join('/');
-  const stored = (members, method = 0) => {               // a zip with one method for every member (Codex's: bzip2, 12)
+  const home = ['', 'Users', 'workshop.person', 'x.step'].join('/');
+  const stored = (members, method = 0) => {               // a zip with one method for every member
     const locals = [], centrals = []; let off = 0;
     for (const [n, raw] of members) {
       const name = Buffer.from(n), head = Buffer.alloc(30), cd = Buffer.alloc(46);
@@ -710,19 +606,15 @@ part('kinds: every file, and every member of a FreeCAD document, of a kind the c
     & neg(say, 'a kind the check does not know (a zip archive)', K('drawings/x.zip', stored([['a.txt', Buffer.from('a')]])))
     & neg(say, 'a kind the check does not know (an svgz drawing)', K('drawings/x.svgz', gz('<svg/>')))
     & neg(say, 'gzip data under a text name', K('drawings/x.svg', gz(`<svg><text>${home}</text></svg>`)))
-    & neg(say, 'a FreeCAD document with a bzip2 member (method 12), a home path inside', K('cad/x.FCStd', stored([['Document.xml', Buffer.from(`<a>${home}</a>`)]], 12)))
-    & neg(say, 'a FreeCAD document with a gzip member, a home path inside', K('cad/x.FCStd', deflatedZip([['Document.xml', Buffer.from('<Document/>')], ['GuiDocument.xml', gz(`<File value="${home}"/>`)]])))
-    & neg(say, 'a FreeCAD document with a member of another kind', K('cad/x.FCStd', deflatedZip([['Document.xml', Buffer.from('<Document/>')], ['notes.zip', Buffer.from('PK')]])))
+    & neg(say, 'a FreeCAD document (a zip: a kind the check does not read)', K('models/x.FCStd', stored([['Document.xml', Buffer.from(`<a>${home}</a>`)]])))
     & neg(say, 'a woff2 font not on FONTS, in the fonts folder', K('web/assets/fonts/Other-Regular.woff2', Buffer.from('wOF2abcdefgh')))
     & neg(say, 'a file that is not what its name says (a PNG that is text)', K('drawings/x.png', Buffer.from('not a png')))
-    & neg(say, 'a FreeCAD document whose thumbnail is not a PNG (a bad signature)', K('cad/x.FCStd', deflatedZip([['Document.xml', Buffer.from('<Document/>')], ['thumbnails/Thumbnail.png', Buffer.concat([Buffer.from('NOT PNG!'), chunk('IEND', Buffer.alloc(0))])]])))
     & neg(say, 'a font changed under its pinned path', K('web/assets/fonts/GeistMono.woff2', Buffer.concat([Buffer.from('wOF2'), Buffer.from(home)])))
     & neg(say, 'a home path in a zlib stream of a PDF whose dictionary nests another (the paths part finds it by brute force)', pathsIn('drawings/x.pdf', Buffer.concat([Buffer.from('%PDF-1.4\n4 0 obj\n<< /Filter /FlateDecode /DecodeParms << /Predictor 1 >> /Length 40 >>\nstream\n', 'latin1'), deflate(`% ${home}\n0 0 m 1 1 l S\n`), Buffer.from('\nendstream\nendobj\n%%EOF\n', 'latin1')])))
-    & neg(say, 'a home path in a FreeCAD document\'s thumbnail (a tEXt chunk)', pathsIn('cad/x.FCStd', deflatedZip([['Document.xml', Buffer.from('<Document/>')], ['thumbnails/Thumbnail.png', png(chunk('tEXt', Buffer.from(`Source\0${home}`)))]])))
     & neg(say, 'a home path compressed in an iTXt chunk under an unknown compression flag', pathsIn('drawings/x.png', png(chunk('iTXt', Buffer.concat([Buffer.from('Source\0\x02\0\0\0', 'latin1'), deflate(home)])))))
     & neg(say, 'a home path in a PNG\'s compressed colour profile', pathsIn('drawings/x.png', png(chunk('iCCP', Buffer.concat([Buffer.from('icc\0\0'), deflate(home)])))))
-    & (K('cad/x.FCStd', deflatedZip([['Document.xml', Buffer.from('<Document/>')], ['PartShape.brp', Buffer.from('DBRep_DrawableShape')], ['Edges1', Buffer.from([1, 0, 0, 0])]])).length === 0
-      || (say('control, a FreeCAD document of the kinds it holds: REFUSED'), false));
+    & (K('print/x.stl', Buffer.concat([Buffer.alloc(80), Buffer.from([0, 0, 0, 0])])).length === 0
+      || (say('control, an empty binary STL: REFUSED'), false));
 });
 
 part('paths: no real home path, no home folder or login name of this machine, in any file\'s bytes', (say) => {
@@ -735,14 +627,13 @@ part('paths: no real home path, no home folder or login name of this machine, in
     got.push(...pathsIn(f, b, FIXTURES, c.parts));
   }
   for (const p of got) say(p);
-  say(`${files.length} files, ${mb.toFixed(1)} MB, read as ASCII and UTF-16; ${packed} zip members and zlib streams inside them read; JSON strings and escapes decoded; fixtures allowed a home path: ${Object.keys(FIXTURES).join(', ')}`);
+  say(`${files.length} files, ${mb.toFixed(1)} MB, read as ASCII and UTF-16; ${packed} zlib streams inside them read; JSON strings and escapes decoded; fixtures allowed a home path: ${Object.keys(FIXTURES).join(', ')}`);
   const J = (...p) => p.join('');
   const layer = (x) => deflateSync(Buffer.concat([Buffer.alloc(4096, 0x20), x, Buffer.alloc(4096, 0x20)]));   // one layer of zlib that hides x
   const SYNTH = machineOf(['', 'home', 'workshop.person'].join('/'), 'workshop.person');   // a machine of a person, not this one
-  const home = ['', 'Users', 'workshop.person', 'Documents', 'source.FCStd'].join('/'), linux = ['', 'home', 'builder', '.cache', 'x'].join('/');
+  const home = ['', 'Users', 'workshop.person', 'Documents', 'source.step'].join('/'), linux = ['', 'home', 'builder', '.cache', 'x'].join('/');
   const stl = Buffer.alloc(84); stl.write(home, 0, 'latin1');
   const u16 = Buffer.concat([Buffer.alloc(16), Buffer.from(home, 'utf16le'), Buffer.alloc(16)]);
-  const zip = deflatedZip([['Document.xml', Buffer.from('<Document/>')], ['GuiDocument.xml', Buffer.from(`<File value="${home}"/>`)]]);
   const png = Buffer.concat([PNG, chunk('zTXt', Buffer.concat([Buffer.from('Source\0\0'), deflate(home)])), chunk('IEND', Buffer.alloc(0))]);
   const pdf = Buffer.from(`%PDF-1.4\n1 0 obj<< /Filter /FlateDecode /Length 9 >>stream\n${deflate(home).toString('latin1')}\nendstream\nendobj\n`, 'latin1');
   const slash = J('\\', 'u002f'), escaped = `{"source":"${home.split('/').join(slash)}"}`;
@@ -756,7 +647,6 @@ part('paths: no real home path, no home folder or login name of this machine, in
     & neg(say, 'a home path in escaped JSON', pathsIn('generator/probe.json', Buffer.from(escaped)))
     & neg(say, 'a home path in a script\'s \\x escapes', pathsIn('generator/x.mjs', Buffer.from(`const p = '${home.split('/').join(J('\\', 'x2f'))}';`)))
     & neg(say, 'a home path in an SVG\'s character references', pathsIn('drawings/x.svg', Buffer.from(`<text>${home.split('/').join(J('&', '#47;'))}</text>`)))
-    & neg(say, 'a home path in a member of a FreeCAD document', pathsIn('cad/x.FCStd', zip))
     & neg(say, 'a home path in a PNG\'s compressed text', pathsIn('drawings/x.png', png))
     & neg(say, 'a home path in a PDF\'s Flate stream', pathsIn('drawings/x.pdf', pdf))
     // (each layer padded, so zlib codes it: compressed bytes alone it would store as they are, the inner stream in sight)
@@ -857,9 +747,7 @@ const BANNED = [
 /** Files allowed a term, and why: [file pattern, terms, why]. */
 const BANNED_OK = [
   [/^(THIRD_PARTY_NOTICES\.md|web\/licences\/[\w.-]+\.txt)$/, ['owner', 'brief'], 'third-party licence texts, verbatim ("copyright owner", "a brief idea")'],
-  [/^(scripts\/(accessories|rail_clamp)\.py|cad\/(accessories|rail-clamp)\/manifest\.json)$/, ['owner'], 'the owner\'s decisions as these producers record them in their models\' records (rewording them rebuilds the models)'],
   [/^AGENTS\.md$/, ['agent', 'brief'], 'the rules for people and for coding agents, and the working notes (briefs) they keep out'],
-  [/^scripts\/(params|accessories_render)\.py$/, ['owner'], 'its source is pinned by the models\' and the renders\' records (rewording it rebuilds them)'],
   [/^web\/pipeline\/draw\.py$/, ['owner'], 'a variable: the part that owns an edge'],
   [/^check-public\.mjs$/, BANNED.map(([k]) => k), 'this list and its negatives'],
 ];
@@ -868,27 +756,16 @@ export function bannedProblems(f, text) {
   return BANNED.filter(([k, re]) => !ok.has(k) && re.test(text)).map(([k, re, what]) => `${f}: ${what}, "${text.match(re)[0]}"`);
 }
 
-part('licences: the FreeCAD documents say CC BY 4.0, no STEP header names anyone', (say) => {
-  const fc = files.filter((f) => f.endsWith('.FCStd')), steps = files.filter((f) => /\.(step|stp)$/i.test(f));
-  const got = [...fc, ...steps].flatMap((f) => licenceProblems(f, read(f)));
+part('licences: no STEP header names anyone or carries a path', (say) => {
+  const steps = files.filter((f) => /\.(step|stp)$/i.test(f));
+  const got = steps.flatMap((f) => licenceProblems(f, read(f)));
   for (const p of got) say(p);
-  say(`${fc.length} FreeCAD documents, ${steps.length} STEP headers`);
-  const doc = fc[0] && read(fc[0]);
-  const step = steps[0] && read(steps[0]).toString('latin1');
-  const swap = (b, from, to) => {           // the same document with one value changed in Document.xml (a stored zip)
-    const x = zipMembers(b, /^Document\.xml$/)[0][1].toString('utf8').replace(from, to);
-    const head = Buffer.alloc(30); head.writeUInt32LE(0x04034b50, 0); head.writeUInt16LE(9, 26);
-    const name = Buffer.from('Document.xml'), data = Buffer.from(x);
-    const cd = Buffer.alloc(46); cd.writeUInt32LE(0x02014b50, 0); cd.writeUInt32LE(data.length, 20); cd.writeUInt16LE(12, 28); cd.writeUInt32LE(0, 42);
-    const eo = Buffer.alloc(22); eo.writeUInt32LE(0x06054b50, 0); eo.writeUInt16LE(1, 10); eo.writeUInt32LE(30 + 12 + data.length, 16);
-    head.writeUInt16LE(12, 26);
-    return Buffer.concat([head, name, data, cd, name, eo]);
-  };
-  return got.length === 0 && fc.length > 0
-    & neg(say, '"All rights reserved" in a document', doc ? licenceProblems('cad/x.FCStd', swap(doc, /(<Property name="License" type="App::PropertyString"[^>]*>\s*<String value=")[^"]*/, '$1All rights reserved')) : [])
-    & neg(say, 'an author in a document', doc ? licenceProblems('cad/x.FCStd', swap(doc, /(<Property name="CreatedBy" type="App::PropertyString"[^>]*>\s*<String value=")[^"]*/, '$1Someone')) : [])
-    & neg(say, 'an author in a STEP header', step ? licenceProblems('cad/x.step', Buffer.from(step.replace(/FILE_NAME\('([^']*)','([^']*)',\('[^']*'\)/, "FILE_NAME('$1','$2',('Someone Somebody')"))) : [])
-    & neg(say, 'a path in a STEP header', step ? licenceProblems('cad/x.step', Buffer.from(step.replace(/FILE_NAME\('[^']*'/, `FILE_NAME('${['', 'Users', 'someone', 'x.step'].join('/')}'`))) : []);
+  say(`${steps.length} STEP headers`);
+  // the negatives edit a real header (a synthetic one when no STEP is tracked, so they always run)
+  const step = steps[0] ? read(steps[0]).toString('latin1') : "ISO-10303-21;\nHEADER;\nFILE_NAME('x','2026-01-01T00:00:00',('Author'),(''),'','','');\nENDSEC;\n";
+  return got.length === 0 && steps.length > 0
+    & neg(say, 'an author in a STEP header', licenceProblems('print/x.step', Buffer.from(step.replace(/FILE_NAME\('([^']*)','([^']*)',\('[^']*'\)/, "FILE_NAME('$1','$2',('Someone Somebody')"))))
+    & neg(say, 'a path in a STEP header', licenceProblems('print/x.step', Buffer.from(step.replace(/FILE_NAME\('[^']*'/, `FILE_NAME('${['', 'Users', 'someone', 'x.step'].join('/')}'`))));
 });
 
 const privacy = ok;
@@ -906,9 +783,9 @@ part('links: every relative link of a Markdown document, as CommonMark reads it,
   const fake = (f, text) => linkProblems(f, text, has, readText, parser.md);
   return got.length === 0
     & neg(say, 'a link to a moved brief', fake('generator/README.md', 'See [the plan](PLAN.md).'))
-    & neg(say, 'a link to the old site', fake('references/sources.md', 'See the [list](../site/index.html#shopping).'))
+    & neg(say, 'a link to the old site', fake('generator/README.md', 'See the [list](../site/index.html#shopping).'))
     & neg(say, 'a heading that is not there', fake('README.md', 'See [it](generator/README.md#no-such-heading).'))
-    & neg(say, 'an image that is not there', fake('ACCESSORIES.md', '![x](drawings/no-such.png)'))
+    & neg(say, 'an image that is not there', fake('README.md', '![x](web/assets/no-such.png)'))
     & neg(say, 'a link into the parent folder', fake('README.md', 'See [the rules](../AGENTS.md).'))
     & neg(say, 'a reference-style link out of the tree', fake('generator/probe.md', '[x][outside]\n\n[outside]: ../../outside.txt\n'))
     & neg(say, 'a reference definition to a file that is not there', fake('README.md', 'See [the plan][p].\n\n[p]: generator/PLAN.md "the plan"\n'))
@@ -917,17 +794,17 @@ part('links: every relative link of a Markdown document, as CommonMark reads it,
     & neg(say, 'a link whose text runs over two lines', fake('README.md', 'See [the\nrules](../AGENTS.md).\n'))
     & neg(say, 'a link with a single-quoted title, out of the tree', fake('README.md', "See [the rules](../AGENTS.md 'the rules')."))
     & neg(say, 'raw HTML with a single-quoted href', fake('README.md', "See <a href='../outside.txt'>it</a>."))
-    & neg(say, 'a raw HTML image', fake('ACCESSORIES.md', '<img src="drawings/hook-j.png" width="300">'))
+    & neg(say, 'a raw HTML image', fake('README.md', '<img src="web/assets/social.png" width="300">'))
     & neg(say, 'a reference definition with an angle-bracket destination, out of the tree', fake('README.md', '[x]\n\n[x]: <../out side.txt>\n'))
     & (linkProblems('README.md', 'See [the part](probe.md#a-setext-heading).', (q) => q === 'probe.md' || has(q), (q) => (q === 'probe.md' ? 'A Setext heading\n================\n' : readText(q)), parser.md).length === 0
       || (say('control, a link to a Setext heading: REFUSED'), false))
-    & (fake('README.md', 'See [the rules](AGENTS.md#rules-for-this-repository "t"), [x][r], ![m](drawings/drilling-howto.pdf), <https://example.org/>.\n\n[r]: CONTRIBUTING.md\n').length === 0
+    & (fake('README.md', 'See [the rules](AGENTS.md#rules-for-this-repository "t"), [x][r], ![m](web/assets/social.png), <https://example.org/>.\n\n[r]: CONTRIBUTING.md\n').length === 0
       || (say('control, real links (a title, a reference, an image, an autolink): REFUSED'), false));
 });
 
 part('pointers: every path a document writes in code and every document a source names is here', (say) => {
   const mds = files.filter((f) => f.endsWith('.md'));
-  const sources = files.filter((f) => !isDocument(f) && !/\.(json|svg|png|jpe?g|stl|step|FCStd|woff2|ico|wasm)$/i.test(f) && f !== 'check-public.mjs' && isText(read(f)));
+  const sources = files.filter((f) => !isDocument(f) && !/\.(json|svg|png|jpe?g|stl|step|woff2|ico|wasm)$/i.test(f) && f !== 'check-public.mjs' && isText(read(f)));
   const got = [...mds.flatMap((d) => [...pointerProblems(d, readText(d), has, licences), ...mdNameProblems(d, readText(d), mds)]), ...sources.flatMap((f) => mdNameProblems(f, readText(f), mds))];
   for (const p of got) say(p);
   say(`${mds.length} documents' code spans and ${sources.length} source files read; outputs allowed: the ${[...OUTPUT_DIRS].join(', ')} folders; ${licences.size} licence texts`);
@@ -940,7 +817,7 @@ part('pointers: every path a document writes in code and every document a source
     & neg(say, 'a path into the parent folder', pointerProblems('README.md', 'The rules: `../AGENTS.md`.', has, licences))
     & neg(say, 'an output prefix climbing out to a missing file', pointerProblems('README.md', 'See `out/../cad/missing.step`.', has, licences))
     & neg(say, 'a licence text the site does not have', pointerProblems('THIRD_PARTY_NOTICES.md', 'In `licences/nonexistent.txt`.', has, licences))
-    & (pointerProblems('generator/README.md', 'It writes `out/records/` and `../dist/`; see `demo/serve.mjs`, `licences/three.txt` and `../scripts/records.py`.', has, licences).length === 0 || (say('control, outputs, a licence text and real paths: REFUSED'), false));
+    & (pointerProblems('generator/README.md', 'It writes `out/records/` and `../dist/`; see `demo/serve.mjs`, `licences/three.txt` and `../shelf-bracket/build.py`.', has, licences).length === 0 || (say('control, outputs, a licence text and real paths: REFUSED'), false));
 });
 
 part('commands: every command the docs give resolves from where they say to run it', (say) => {
@@ -954,7 +831,7 @@ part('commands: every command the docs give resolves from where they say to run 
   say(`${cmds.length} commands in ${docs.join(', ')}`);
   const fake = (f, cmd, base) => commandProblems({ cmd, base, where: f }, exists, scriptsOf);
   return got.length === 0
-    & neg(say, 'a generator command documented from generator/ with the root\'s path', fake('generator/README.md', 'sh generator/site-check.sh dist', 'generator'))
+    & neg(say, 'a generator command documented from generator/ with the root\'s path', fake('generator/README.md', 'sh generator/scripts/site-check.sh dist', 'generator'))
     & neg(say, 'an npm script that does not exist', fake('README.md', 'npm --prefix generator run build:nope', ''))
     & neg(say, 'npm run without --prefix, a script that does not exist', fake('generator/README.md', 'npm run build:nope', 'generator'))
     & neg(say, 'npm --prefix=<folder> run, a script that does not exist', fake('README.md', 'npm --prefix=generator run build:nope', ''))
@@ -976,7 +853,7 @@ part('wording: no agent or model name, brief, round, phase, review round, hand-o
     & neg(say, 'the brief in a document', bannedProblems('README.md', W('Rules from the ', 'brief.')))
     & neg(say, 'a phase in a document', bannedProblems('generator/README.md', W('Since ', 'phase 3 the page ...')))
     & neg(say, 'the owner in a script', bannedProblems('scripts/x.py', W('# the ', 'owner chose it')))
-    & neg(say, 'the owner in a producer\'s manifest is allowed, Codex is not', bannedProblems('cad/accessories/manifest.json', W('"x": "owner; ', 'Cla', 'ude\'s"')))
+    & neg(say, 'the owner in a licence text is allowed, a model name is not', bannedProblems('THIRD_PARTY_NOTICES.md', W('copyright owner; ', 'Cla', 'ude')))
     & (bannedProblems('generator/README.md', 'top round 0.6 mm, a round 2 mm wide, User-agent: *, see AGENTS.md').length === 0
       || (say('control, real words (a round 0.6, User-agent, AGENTS.md): REFUSED'), false));
 });

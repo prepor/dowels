@@ -1,7 +1,6 @@
-// Geometry helpers shared by every family. They mirror the builder helpers of the FreeCAD scripts (cyl, box, polygon,
-// hexagon, house, fillet, profile/extrude in wall_clamp.py and accessories.py build()) and keep each FreeCAD primitive's
-// placement convention, so a ported part reads like its original. Raw OCCT appears only where replicad has no
-// wrapper (torus, fuzzy fuse, tight bounding box, validity, topology counts, volume, line probes).
+// Geometry helpers shared by every family (cyl, box, polygon, hexagon, house, fillet, profile/extrude).
+// Raw OCCT calls appear only where replicad has no wrapper (torus, fuzzy fuse, tight bounds, validity, topology,
+// volume, line probes).
 //
 // replicad gotcha: translate / rotate / mirror delete their receiver. Clone a shape before reusing it.
 import { Plane, cast, draw, getOC, makeBox, makeCylinder, makeLine, makeSphere, measureDistanceBetween } from 'replicad';
@@ -21,10 +20,10 @@ export const rad = (deg: number) => (deg * Math.PI) / 180;
 const Y: V3 = [0, 1, 0];
 export const Z: V3 = [0, 0, 1];
 
-/** FreeCAD profile() placement: local (a, b) -> xyz + a u + b v; the sketch normal (extrusion direction) is u x v. */
+/** A sketch plane: local (a, b) -> xyz + a u + b v; the sketch normal (extrusion direction) is u x v. */
 export const profilePlane = (xyz: V3, u: V3, v: V3) => new Plane(xyz, u, cross(u, v));
 
-/** A closed loop of lines and three-point arcs (FreeCAD profile segments); a final straight edge is drawn by close(). */
+/** A closed loop of lines and three-point arcs; a final straight edge is drawn by close(). */
 export function loop(segments: Segment[]) {
   let pen = draw(segments[0][0]);
   segments.forEach((s, i) => {
@@ -34,12 +33,12 @@ export function loop(segments: Segment[]) {
   return pen.close();
 }
 
-/** FreeCAD extrude(profile(...)): the closed profile on the plane (xyz, u, v), extruded `length` along u x v. */
+/** The closed profile on the plane (xyz, u, v), extruded `length` along u x v. */
 export function extrudeProfile(segments: Segment[], xyz: V3, u: V3, v: V3, length: number): Shape3D {
   return loop(segments).sketchOnPlane(profilePlane(xyz, u, v)).extrude(length) as Shape3D;
 }
 
-/** FreeCAD polygon(): a closed polyline profile extruded along its sketch normal. */
+/** A closed polyline profile extruded along its sketch normal. */
 export function polygon(points: V2[], xyz: V3, u: V3, v: V3, length: number): Shape3D {
   return extrudeProfile(points.map((p, i) => [p, points[(i + 1) % points.length]]), xyz, u, v, length);
 }
@@ -83,21 +82,21 @@ export function coneZ(r1: number, r2: number, h: number, base: V3): Shape3D {
   return sk.revolve([0, 0, 1], { origin: base }) as Shape3D;
 }
 
-/** FreeCAD hexagon(): Part::Prism along +y from xyz, flats facing +-x (vertices at +-z), across flats `af`. */
+/** A hexagonal prism along +y from xyz, flats facing +-x (vertices at +-z), across flats `af`. */
 export function hexagon(af: number, length: number, xyz: V3): Shape3D {
   const rc = af / Math.sqrt(3);
   const pts: V2[] = [30, 90, 150, 210, 270, 330].map((deg) => [rc * Math.sin(rad(deg)), rc * Math.cos(rad(deg))]);
   return polygon(pts, xyz, [0, 0, 1], [1, 0, 0], length);   // plane (u = +z, v = +x): normal +y
 }
 
-/** FreeCAD hexagon(..., direction=(0, 0, 1), angle=0): Part::Prism along +z from xyz, vertices at +-x (flats +-y). */
+/** A hexagonal prism along +z from xyz, vertices at +-x (flats +-y). */
 export function hexagonZ(af: number, length: number, xyz: V3): Shape3D {
   const rc = af / Math.sqrt(3);
   const pts: V2[] = [0, 60, 120, 180, 240, 300].map((deg) => [rc * Math.cos(rad(deg)), rc * Math.sin(rad(deg))]);
   return polygon(pts, xyz, [1, 0, 0], [0, 1, 0], length);   // plane (u = +x, v = +y): normal +z
 }
 
-/** FreeCAD house(): round lower 270 degrees, tangent 45-degree roof (+z); the solid spans y from xyz.y to
+/** A house-shaped hole: round lower 270 degrees, tangent 45-degree roof (+z); the solid spans y from xyz.y to
  *  xyz.y + length (the sketch normal is -y, so it starts at the far end). */
 export function house(radius: number, length: number, xyz: V3): Shape3D {
   const q = radius / Math.SQRT2;
@@ -125,7 +124,7 @@ export function bounds(shape: AnyShape, optimal = false): Bounds {
     xLen: hi[0] - lo[0], yLen: hi[1] - lo[1], zLen: hi[2] - lo[2] };
 }
 
-/** FreeCAD fillet(): fillet every edge whose bounding box passes `predicate` (Part::Fillet, as replicad). Throws if no
+/** Fillet every edge whose bounding box passes `predicate`. Throws if no
  *  edge is selected or the result is invalid: a fillet that silently fails must fail the build. */
 export function filletWhere(shape: Shape3D, radius: number, predicate: (b: Bounds) => boolean, label: string): Shape3D {
   let count = 0;
@@ -148,7 +147,7 @@ export function fuseAll(shapes: Shape3D[], simplify = true): Shape3D {
   return shapes.slice(1).reduce((acc, s) => acc.fuse(s, { simplify }), shapes[0]);
 }
 
-/** One Boolean operation with many tools (FreeCAD's multiFuse / a cut by a fused tool list), then the same cleanup as
+/** One Boolean operation with many tools (a multi-fuse, or a cut by a fused tool list), then the same cleanup as
  *  replicad's own fuse and cut (`simplify`: SimplifyResult(true, true, 1e-3)). OCCT runs the general fuse once instead
  *  of once per tool: the rail pieces fuse up to five band supports, webs and coves. Throws on an OCCT error. */
 export function booleanMany(kind: 'fuse' | 'cut', base: Shape3D, tools: Shape3D[], simplify = true): Shape3D {
@@ -261,7 +260,7 @@ export function intervals(shape: Shape3D, from: V3, to: V3): [number, number][] 
 }
 
 /** Distance from `origin` to the first material along `direction` (0 if origin is inside material, `reach` if
- *  nothing is hit), as the FreeCAD checks' ray(). */
+ *  nothing is hit). */
 export function ray(shape: Shape3D, origin: V3, direction: V3, reach = 30): number {
   const u = mul(direction, 1 / norm(direction));
   const hits = intervals(shape, origin, add(origin, mul(u, reach)));

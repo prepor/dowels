@@ -1,4 +1,4 @@
-// scripts/nut_pocket.py: the captive M4 nut pocket shared by every clamp half that holds a nut (band support, hook
+// The captive M4 nut pocket shared by every clamp half that holds a nut (band support, hook
 // clamp rear, the rail pieces and the nut-pocket coupon). A 7.2 AF hex shaft with R0.5 corners, three R1.0
 // crush ribs with 45 deg ramps that grip a 7.0 AF nut by `grip` a side, the Ø4.3 bolt hole with its 0.8 x 45 deg
 // countersink, and the two-layer stepped roof. The bolt axis runs along +y; x = the bolt x, z = 0.
@@ -30,7 +30,7 @@ export function ribSpan(mouth: number, roof: number, grip: number): [number, num
 }
 
 /** NP.build(): cut the pockets at bolt x in `xs` into `body`. mouth: the nut's entry face (y); roof: its bearing face;
- *  entry: the face the bolt comes in through (y > roof). Same tools and the same three stages as the FreeCAD module
+ *  entry: the face the bolt comes in through (y > roof). Three stages
  *  (cut hole + pocket + lead-in, fuse the ramped crush ribs, cut the stepped roof). The tools are built once at x = 0
  *  and moved to each bolt, and each stage is one boolean with all bolts' tools: the same set operations in the same
  *  order (cuts commute), so the same solid, at about half the cost (the fillets and the sequential booleans were most

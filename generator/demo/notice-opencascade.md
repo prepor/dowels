@@ -144,7 +144,7 @@ pair: replace them together, never one without the other.
    node --import ./generator/deps.mjs generator/demo/notices.mjs --library-changed "$WHAT_CHANGED"
    npm --prefix generator run build:site
    ```
-   The site is in `dist/`. `sh generator/site-check.sh` follows these steps with a changed wasm on every run.
+   The site is in `dist/`. `sh generator/scripts/site-check.sh` follows these steps with a changed wasm on every run.
 
 The release also carries `MANIFEST.md`, the full manifest: what each archive contains, how it was checked,
 the exact build flags and the detailed rebuild steps.

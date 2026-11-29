@@ -1,6 +1,5 @@
-// The nut-pocket coupon (scripts/wall_clamp.py, W: COUPON_*): the band support's captive M4 pocket at four crush-rib
-// grips, one specimen each, notched 1..4, in the band support's own frame (mouth on the wall face, roof at Y 9.1, the
-// bolt's entry face = the support's room face). Every number from bandParams(D, fits); D = 22 reproduces FreeCAD.
+// Nut-pocket calibration coupon: captive M4 pocket at four crush-rib grips (0.3 / 0.5 / 0.8 / 1.1 mm), notched 1..4,
+// in the band support frame (mouth on wall face, roof at Y 9.1, bolt entry at support front face).
 import { bandParams } from '../band/params.ts';
 import type { Fits } from '../../lib/fits.ts';
 import { NP } from '../../lib/features/constants.ts';

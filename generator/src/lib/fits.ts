@@ -1,19 +1,14 @@
-// The fit settings: every value that a printer prints differently, as one named parameter each. The defaults are
-// Andrey's coupon results (../../../AGENTS.md, the project's: "Fits on the printer", README "Fits" and "Calibration prints");
-// another printer finds its own values with the same coupons (the generator's library builds them, src/families/
-// calibration; the page does not offer them).
+// Fit settings: every value that varies by printer, exposed as one named parameter each.
+// Defaults come from printed PETG calibration coupons (AGENTS.md); other printers can tune them with
+// the calibration coupons (src/families/calibration/).
 //
 // Two ranges per fit:
-//   FIT_QUALIFIED  the CAD qualification band: the values the CAD checks were designed around (a snug slide with no
-//                  positive clearance, a real plug interference, the ring's grip and strain screens). Outside it a
-//                  value is still accepted, with a warning (fitWarnings): fits compensate a printer's error, so a value
-//                  the coupon proved is right for that printer even when the CAD screen says otherwise.
-//   FIT_RANGES     what the generator accepts: for the calibrated fits exactly what the calibration coupons can offer
-//                  (src/lib/calibrationParams.ts, the one source; it can't widen itself), for the others the coupon's
-//                  own range. Outside it a value is refused with the reason (fitsWith throws).
+//   FIT_QUALIFIED  CAD qualification band (snug interference, grip and strain limits). Values outside this
+//                  band are still accepted with a warning (fitWarnings) so printer compensation works.
+//   FIT_RANGES     Accepted range: for calibrated fits, the exact span reachable by the calibration coupons
+//                  (src/lib/calibrationParams.ts); values outside throw in fitsWith().
 //
-// Extension point: a family that needs a new fit adds one field here (its default, the coupon that sets it, its bands)
-// and reads it from the `fits` argument of its params(); it never hard-codes it.
+// Extension point: add any new fit parameter here (default, coupon, bands) and read it from `fits` in params().
 import { RING_RANGES, ringGripShift } from '../families/accessories/holderParams.ts';
 import { calibratedRanges, calibrationSeeds } from './calibrationParams.ts';
 import type { Band, Qualified } from './calibrationParams.ts';
@@ -22,25 +17,20 @@ export { FIT_OFFSETS, GRIP_OFFSETS } from './calibrationParams.ts';
 
 export interface Fits {
   /** Hook dovetail, normal clearance per flank of the hook tongue in the clamp receiver (mm; negative = press fit).
-   *  fit-coupon-2: pair 3 (-0.05, three notches) is Andrey's pick. 0 selects pair 4, exact size with two 0.15 mm ramped
-   *  flank ribs (scripts/accessories.py HOOK_FLANK_CLEARANCE; the ribs come with 0 automatically). */
+   *  Default -0.05; 0 selects an exact-size fit with two 0.15 mm ramped flank ribs automatically. */
   dovetail: number;
-  /** M4 nut pocket, radial interference a side of each crush-rib tip with a 7.0 AF nut's flat (mm).
-   *  nut-pocket-coupon prints 0.3 / 0.5 / 0.8 / 1.1; 0.5 (two notches) is the production value until Andrey picks
-   *  (scripts/nut_pocket.py NUT_GRIP: one number for every part with a captive M4 nut). */
+  /** M4 nut pocket, radial interference per side of each crush-rib tip with a 7.0 AF nut flat (mm).
+   *  The nut-pocket coupon prints 0.3 / 0.5 / 0.8 / 1.1; 0.5 is the default across all captive M4 pockets. */
   nutGrip: number;
-  /** Cover plugs, radial crush of each plug rib in its Ø7.5 house recess (mm). fit-coupon-2: 0.25, Andrey's pick
-   *  (scripts/wall_clamp.py COVER_RIB_CRUSH and scripts/accessories.py COVER_PLUG_CRUSH, both 0.25). From 0.50 the ribs
-   *  stand off the plug core and attachment webs join them (src/lib/features/coverPlug.ts). */
+  /** Cover plugs, radial crush of each plug rib in its Ø7.5 house recess (mm). Default 0.25.
+   *  From 0.50 up, attachment webs join the standing-off ribs to the core (src/lib/features/coverPlug.ts). */
   coverPlugCrush: number;
-  /** Rail C key, normal clearance per flank of the dovetail tongue in its socket between two rail pieces (mm; negative
-   *  = press). scripts/rail_clamp.py FIT -0.05, the maintainer's hook dovetail value (README: chosen for the hook and the
-   *  rail dovetail); rail-key-coupon prints 0 / -0.05 / -0.10 and a ribbed 0. Its own number: the joint differs. */
+  /** Rail key, normal clearance per flank of the dovetail tongue in its socket between two rail pieces (mm; negative
+   *  = press fit). Default -0.05; rail-key-coupon prints 0 / -0.05 / -0.10 and a ribbed 0. */
   railKey: number;
-  /** The Ring holder's ring: the round item it holds (offered Ø23 .. 40, the holder's design value 35.1), the
-   *  ring's bore (itemDiameter - 2 x preload a side; 33.4 = 0.85 preload) and its mouth (itemDiameter - 2 x opening an arm; 27.1 =
-   *  4.00). Below Ø35 the rule's preload / opening are smaller (holderParams ringSection), and every band here is carried
-   *  a side relative to the rule (ringGripShift). ring calibration coupon: six rings 0.20 a side apart. */
+  /** Ring holder: nominal diameter of the round item held (offered Ø23..40, default 35.1), ring bore
+   *  (itemDiameter - 2 * preload; 33.4 = 0.85 preload) and mouth (itemDiameter - 2 * opening; 27.1 = 4.00).
+   *  Below Ø35 preload/opening scale down (holderParams.ringSection) and bands shift accordingly (ringGripShift). */
   ringItemDiameter: number;
   ringBore: number;
   ringMouth: number;
@@ -54,9 +44,9 @@ export interface FitBand extends Band { why: string }
 /** The CAD qualification band (warn outside). The ring's bore and mouth bands are a side: preload and opening, at the
  *  full section (Ø35 up); at another item, holderParams ringQualified. */
 export const FIT_QUALIFIED: Record<keyof Qualified | 'nutGrip' | 'railKey', FitBand> = {
-  dovetail: { min: -0.85, max: 0, why: 'no positive clearance on a snug slide (AGENTS.md); 0 = the ribbed exact fit' },
-  coverPlugCrush: { min: 0.1, max: 0.45, why: 'W.COVER_RIB_CRUSH_MIN 0.10 (a real interference) .. fit-coupon-2\'s tightest plug' },
-  nutGrip: { min: 0.3, max: 1.1, why: 'nut_pocket.py NUT_GRIP_MIN 0.3 (real interference) .. the coupon\'s tightest' },
+  dovetail: { min: -0.85, max: 0, why: 'no positive clearance on a snug slide (AGENTS.md); 0 = ribbed exact fit' },
+  coverPlugCrush: { min: 0.1, max: 0.45, why: '0.10 (real interference) .. 0.45 (tightest qualified plug crush)' },
+  nutGrip: { min: 0.3, max: 1.1, why: '0.3 (real interference) .. 1.1 (nut-pocket coupon tightest)' },
   railKey: { min: -0.5, max: 0, why: 'no positive clearance on a press fit (AGENTS.md) .. well past the key coupon\'s -0.10' },
   ringItemDiameter: { ...RING_RANGES.itemDiameter },
   ringPreload: { min: 0.8, max: 0.85, why: 'CAD grip / retention (>= 0.80) and the 0.5 % sustained-strain screen (<= 0.85)' },

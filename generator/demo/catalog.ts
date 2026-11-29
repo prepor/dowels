@@ -2,7 +2,7 @@
 // their parameters within the offered ranges, the reason for anything refused, the warnings, the hardware, and the
 // whole-wall kit. Pure parameter code (no OCCT): the page runs it on every change; the worker builds the plan's sets.
 // Every number comes from the families (src/families/*): params(), offeredFor(), hardware(), notes(); the words a
-// visitor reads come from texts.ts. The library keeps frame A and the coupon families; the page offers neither.
+// visitor reads come from texts.ts. The coupon families stay in the library and are not shown on the page.
 import { family } from '../src/families/index.ts';
 import { offeredOf, partsOf } from '../src/lib/family.ts';
 import type { HardwareItem } from '../src/lib/family.ts';
@@ -56,7 +56,7 @@ const fmt = num;
 const U_KEYS = Object.keys(U_DEFAULTS) as (keyof UDimensions)[];
 export const U_LABELS: Record<keyof UDimensions, string> = { pocketWidth: 'Pocket width', mouthGap: 'Mouth gap',
   pocketDepth: 'Pocket depth', standOff: 'Stand-off', height: 'Height' };
-/** How far a U holder sticks out, as the page shows it under its dimensions (and holder_values_check.ts asserts). */
+/** How far a U holder sticks out, as the page shows it under its dimensions (and tests/accessories/holder-values.test.ts asserts). */
 export const uReachText = (u: UDimensions) => `Total reach: ${fmt(uReach(u))} mm from clamp.`;
 /** Only the U holder's own dimensions, whatever else an object carries (a part's options take nothing more). */
 export const uOptions = (u: UDimensions): UDimensions =>
@@ -256,7 +256,7 @@ export function plan(sel: Selection): Plan {
       if (out.refusal) return out;
       const f = family(id);
       const p = f.params(rod, fits, {});
-      const codes = partsOf(f, p).filter((s) => !s.feature).map((s) => s.code);
+      const codes = partsOf(f, p).map((s) => s.code);
       add({ family: id, rod, fits, options: {}, codes, role: 'main' }, codes);
       if (id === 'hook-clamp') add({ family: 'accessories', rod, fits, options: { only: ['hook-j'] }, codes: ['hook-j'], role: 'context' }, ['hook-j']);
       for (const c of codes) hw.push(...hardwareOf(out.sets[0], c));

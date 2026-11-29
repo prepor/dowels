@@ -1,7 +1,6 @@
-// scripts/rail_clamp.py (RC): the rail pieces and the key coupon, thin section only (the 'flush' S1
-// section is not ported: RC keeps it as a parameter setting, nothing prints it). Same tools and order of operations as
-// RC piece(); every number comes from railParams(rodDiameter, fits, options). Coordinates as RC: x along the wall
-// (rod 1 at x = 0), rod axis y = 0, the wall at WALL_Y, z up with z = 0 at the rail centre.
+// The rail pieces and the key coupon (thin web section). Every number comes from railParams(rodDiameter, fits,
+// options). Coordinates: x along the wall (rod 1 at x = 0), rod axis y = 0, the wall at WALL_Y, z up with z = 0 at the
+// rail centre.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,11 +16,10 @@ import type { PieceSpec, RailParams } from './params.ts';
 
 const X: V3 = [1, 0, 0], Y: V3 = [0, 1, 0], Z: V3 = [0, 0, 1];
 
-/** RC poly_xz(): a prism along +y from y0 to y1 from a closed (x, z) polyline. */
+/** A prism along +y from y0 to y1 from a closed (x, z) polyline. */
 const polyXZ = (pts: V2[], y0: number, y1: number) => polygon(pts, [0, y1, 0], X, Z, y1 - y0);
 
-/** The band support at x = 0, built once per rod and fits in a process (each piece fuses moved copies of it, as RC
- *  reads it once from its STEP; a sweep worker keeps it across its jobs at the same rod). The last few are kept. */
+/** The band support at x = 0, built once per rod and fits in a process (each piece fuses moved copies of it; a sweep worker keeps it across its jobs at the same rod). The last few are kept. */
 const supports = new Map<string, Shape3D>();
 /** Where a sweep keeps the support of a rod (its prepare step built it), as BREP text. */
 export const supportFile = (D: number, fits: unknown) =>
@@ -50,7 +48,7 @@ export function prepareSupport(p: RailParams) {
   renameSync(`${file}.tmp`, file);
 }
 
-/** RC web_bar(): the (y, z) section web_h tall, web_d deep, rounded R web_r on its two room-side edges, along x. */
+/** The (y, z) section web_h tall, web_d deep, rounded R web_r on its two room-side edges, along x. */
 export function webBar(p: RailParams, x0: number, x1: number): Shape3D {
   const h = p.SEC.web_h / 2, r = p.SEC.web_r, yr = p.WALL_Y + p.SEC.web_d, q = r * (1 - Math.sqrt(0.5));
   const segs: Segment[] = [[[p.WALL_Y, h], [p.WALL_Y, -h]], [[p.WALL_Y, -h], [yr - r, -h]],
@@ -59,7 +57,7 @@ export function webBar(p: RailParams, x0: number, x1: number): Shape3D {
   return extrudeProfile(segs, [x0, 0, 0], Y, Z, x1 - x0);         // plane (u = y, v = z): normal +x
 }
 
-/** RC cove(): the R3 cove where the web's room face meets a support's side face x = xs (side +1: the web runs to +x),
+/** The R3 cove where the web's room face meets a support's side face x = xs (side +1: the web runs to +x),
  *  over the web's flat room face only. */
 export function cove(p: RailParams, xs: number, side: 1 | -1): Shape3D {
   const r = p.COVE_R, h = p.SEC.web_h / 2 - p.SEC.web_r, yw = p.WALL_Y + p.SEC.web_d;
@@ -71,20 +69,20 @@ export function cove(p: RailParams, xs: number, side: 1 | -1): Shape3D {
   return extrudeProfile(segs, [0, 0, -h], X, Y, 2 * h);
 }
 
-/** RC tongue_outline(): the dovetail at the seam x = s in x-z, pointing +x, from 1 behind the seam to the tip. */
+/** The dovetail at the seam x = s in x-z, pointing +x, from 1 behind the seam to the tip. */
 export function tongueOutline(p: RailParams, s: number): V2[] {
   const { neck: n, tip: w, length: L } = p.SEC;
   return [[s - 1, -n], [s, -n], [s + L, -w], [s + L, w], [s, n], [s - 1, n]];
 }
 
-/** RC flanks(): [start, end, outward unit normal] of the two flanks in x-z. */
+/** The two flanks in x-z: [start, end, outward unit normal]. */
 export function flanks(p: RailParams, s: number): [V2, V2, V2][] {
   const { neck: n, tip: w, length: L } = p.SEC;
   const k = Math.hypot(L, w - n);
   return [1, -1].map((g) => [[s, g * n], [s + L, g * w], [-(w - n) / k, g * L / k]] as [V2, V2, V2]);
 }
 
-/** RC tongue(): from the wall face key_d - roof_clear deep (2.45), its tip corners chamfered so only the flanks fit,
+/** From the wall face key_d - roof_clear deep (2.45), its tip corners chamfered so only the flanks fit,
  *  a 45-deg lead-in on its top edges past the seam; `ribs`: two crush ribs a flank with a lead cone at the top. */
 export function tongue(p: RailParams, s: number, roofClear: number, ribs = false): Shape3D {
   const { neck: n, tip: w, length: L, tip_chamfer: ch } = p.SEC;
@@ -113,7 +111,7 @@ export function tongue(p: RailParams, s: number, roofClear: number, ribs = false
   return t;
 }
 
-/** RC offset_polygon(): a counter-clockwise (x, z) polygon offset outward by d, mitred corners, same vertices. */
+/** A counter-clockwise (x, z) polygon offset outward by d, mitred corners, same vertices. */
 export function offsetPolygon(pts: V2[], d: number): V2[] {
   const n = pts.length;
   const lines = pts.map((a, i) => {
@@ -131,14 +129,14 @@ export function offsetPolygon(pts: V2[], d: number): V2[] {
   });
 }
 
-/** RC socket_outline(): the tongue outline grown by `fit` a side, its tip pushed out by tip_clear (only flanks fit). */
+/** The tongue outline grown by `fit` a side, its tip pushed out by tip_clear (only flanks fit). */
 export function socketOutline(p: RailParams, s: number, fit: number): V2[] {
   const g = offsetPolygon(tongueOutline(p, s), fit);
   const [tx, tlz] = g[2], tuz = g[3][1];
   return [...g.slice(0, 3), [tx + p.SEC.tip_clear, tlz], [tx + p.SEC.tip_clear, tuz], ...g.slice(3)];
 }
 
-/** RC frustum(): the solid between two parallel-edged polygons (same order) in the planes y0 and y1, planar faces. */
+/** The solid between two parallel-edged polygons (same order) in the planes y0 and y1, planar faces. */
 function frustum(lower: V2[], upper: V2[], y0: number, y1: number): Shape3D {
   const lo: V3[] = lower.map(([x, z]) => [x, y0, z]), up: V3[] = upper.map(([x, z]) => [x, y1, z]);
   const faces: Face[] = [makePolygon(lo), makePolygon(up)];
@@ -149,7 +147,7 @@ function frustum(lower: V2[], upper: V2[], y0: number, y1: number): Shape3D {
   return makeSolid(faces) as unknown as Shape3D;
 }
 
-/** RC socket(): the void, open on the wall face with a 45-deg LEAD_IN at the mouth, roof at key_d (a bridge). */
+/** The void, open on the wall face with a 45-deg LEAD_IN at the mouth, roof at key_d (a bridge). */
 export function socketVoid(p: RailParams, s: number, fit: number): Shape3D {
   const o = socketOutline(p, s, fit);
   let v = polyXZ(o, p.WALL_Y - 1, p.WALL_Y + p.SEC.key_d);
@@ -160,7 +158,7 @@ export function socketVoid(p: RailParams, s: number, fit: number): Shape3D {
   return v;
 }
 
-/** RC groove_tool(): a 45-deg V across the web at x = xg on the room face and the top and bottom faces. */
+/** A 45-deg V across the web at x = xg on the room face and the top and bottom faces. */
 export function grooveTool(p: RailParams, xg: number, depth = p.GROOVE): Shape3D {
   const g = depth, h = p.SEC.web_h / 2, yr = p.WALL_Y + p.SEC.web_d, e = 1.0;
   const room = polygon([[xg - g - e, yr + e], [xg + g + e, yr + e], [xg, yr - g]], [0, 0, -h - e], X, Y, 2 * h + 2 * e);
@@ -169,11 +167,11 @@ export function grooveTool(p: RailParams, xg: number, depth = p.GROOVE): Shape3D
   return booleanMany('fuse', room, tops);
 }
 
-/** RC notch_tools(). */
+/** The notch tools. */
 const notchTools = (p: RailParams, xs: number[]) => xs.map((x) => box([p.COUPON.NOTCH.w, p.RAIL_D + 2, p.COUPON.NOTCH.d + 1],
   [x - p.COUPON.NOTCH.w / 2, p.WALL_Y - 1, -p.SEC.web_h / 2 - 1]));
 
-/** RC piece(): one rail piece. A seam end gets the knob or socket and half of a V-groove (the same tool as the dummy
+/** One rail piece. A seam end gets the knob or socket and half of a V-groove (the same tool as the dummy
  *  grooves); a 'stub' end is a plain web end (coupon only). */
 export function buildPiece(p: RailParams, spec: PieceSpec, o: { fit?: number; roofClear?: number; stationDx?: number } = {}): Shape3D {
   const fit = o.fit ?? p.FIT, roofClear = o.roofClear ?? p.ROOF_CLEAR, dx = o.stationDx ?? p.STATION_DX;
@@ -199,7 +197,7 @@ export function buildPiece(p: RailParams, spec: PieceSpec, o: { fit?: number; ro
   return cuts.length ? booleanMany('cut', body, cuts) : body.simplify();
 }
 
-/** RC coupon(): the coupon pairs assembled at the seam x = 0, laid out as one plate (a compound of 2 x 4 solids). The
+/** The coupon pairs assembled at the seam x = 0, laid out as one plate (a compound of 2 x 4 solids). The
  *  pieces' plate offsets are returned for the checks. */
 export function keyCoupon(p: RailParams) {
   const reach = p.SEC.length + p.SEC.tip_clear;

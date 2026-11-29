@@ -19,8 +19,8 @@ export interface PlugOptions {
   recessR?: number;
 }
 
-/** The plug primitives in the FreeCAD union order: per plug the core, then rib and lead per angle. The cover fuses
- *  them one at a time without refining (both FreeCAD covers: pre-fused tangent rib/cone seams fail in OCC). */
+/** The plug primitives in union order: per plug the core, then rib and lead per angle. The cover fuses them one at
+ *  a time without refining (pre-fused tangent rib/cone seams fail in OCC). */
 export function plugPrimitives(xs: number[], y0: number, o: PlugOptions): Shape3D[] {
   const recessR = o.recessR ?? HEAD_RECESS_R;
   const ribCentre = recessR + o.crush - PLUG.RIB_R;      // W.COVER_RIB_CENTRE 3.65 at 0.25

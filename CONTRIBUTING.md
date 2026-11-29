@@ -1,47 +1,39 @@
 # Contributing
 
-Thanks for helping. The rules behind this page are in `AGENTS.md`.
+Thanks for helping. The rules behind this page are in [AGENTS.md](AGENTS.md).
 
 ## Set up
 
-- Node at the version in `.node-version`. The dependencies live outside the working tree, in
-  `~/.cache/dowel-replicad` (or `$DOWEL_REPLICAD_DEPS`): `sh generator/setup.sh` installs them from the lock file and
-  also makes the Python venv the parity tools use (it needs `uv`). For the website alone, the npm part is enough:
-  `mkdir -p ~/.cache/dowel-replicad && cp generator/package.json generator/package-lock.json ~/.cache/dowel-replicad/ && npm ci --prefix ~/.cache/dowel-replicad`.
-- The CAD checks need FreeCAD 1.1.4 at `/Applications/FreeCAD.app`; the page checks Google Chrome; the main page's
-  pipeline its own venv (`sh web/setup.sh`).
-- Build and serve the whole site locally: `sh generator/site.sh` (http://127.0.0.1:8770/). Build it only:
-  `npm --prefix generator run build:site` (into `dist/`, which must not exist yet or be empty: the build never deletes
-  anything, so remove `dist/` yourself before building again).
+- Node at the version in `.node-version`. `sh generator/scripts/setup.sh` installs the dependencies from the lock file
+  into `~/.cache/dowel-replicad` (or `$DOWEL_REPLICAD_DEPS`), outside the working tree.
+- The page checks need Google Chrome; the shelf bracket and the main page's drawings need FreeCAD 1.1.4 at
+  `/Applications/FreeCAD.app`; the main page's pipeline needs its own Python (`sh web/setup.sh`, needs `uv`).
+- Serve the whole site locally: `npm --prefix generator run dev` (http://127.0.0.1:8770/). Build it only:
+  `npm --prefix generator run build:site` (into `dist/`, which must not exist or be empty).
 
 ## Checks
 
-Run the checks of what you changed, one script at a time; each prints the time of every stage (at most 30 s each, 2
-minutes a script). The local gates are Mac-only for now: they use FreeCAD's and Chrome's macOS paths, `sysctl` and
-`/usr/bin/time -l`.
+Run the checks of what you changed. Each prints the time of every stage (at most 30 s each, 2 minutes a script). The
+local gates run on macOS for now.
 
-- The parts: `sh generator/check.sh`, `check-rail.sh`, `check-accessories.sh`; against the FreeCAD parts:
-  `sh generator/parity.sh` and `parity-mesh*.sh`.
-- The generator page: `sh generator/page.sh`, `page-values.sh`, `page-kit.sh` (after the three check scripts).
-- The built site: `sh generator/site-check.sh`. The main page: `sh web/check.sh`.
-- Every opt-in path (the `--full` sweeps and audits, the explore sweeps, the band adapter, the accessories' groups, the
-  study tools): `sh check-full.sh`, for real, one at a time; run it before a push that changes what those paths read
-  (an hour or two, not a default gate).
-- What the repository publishes: `sh check-public.sh`, before every push and after committing (in a Git checkout every
-  tracked file must be on disk and committed: it reads what a push sends): the privacy guard (strict: no symbolic link,
-  every document on its list, no notes, every file of a known kind, no home path in its bytes or the zlib streams and
-  zip members in them, no credential shape, no
-  file over 25 MB, the licence fields) and the document quality (best effort: the Markdown links, the paths in code
-  spans, the commands, the wording). AGENTS.md says what each tier promises.
+- The parts: `sh generator/scripts/check.sh`, `sh generator/scripts/check-rail.sh`,
+  `sh generator/scripts/check-accessories.sh`.
+- The generator page, after those three: `sh generator/scripts/page.sh`, `sh generator/scripts/page-values.sh`,
+  `sh generator/scripts/page-kit.sh`.
+- The built site: `sh generator/scripts/site-check.sh`. The main page: `sh web/check.sh`.
+- The shelf bracket: `shelf-bracket/check.py` in FreeCAD's Python (see [README.md](README.md#build)).
+- Every opt-in path (the `--full` sweeps, the explore sweeps, the main page's full collision check): `sh check-full.sh`,
+  before a push that changes what those paths read.
+- What the repository publishes: `sh check-public.sh`, after committing and before every push. [AGENTS.md](AGENTS.md)
+  says what it checks.
 
-The workflow runs only what needs neither FreeCAD nor a Mac: the typecheck, the site build and its static checks
-(links, names, limits, the public-site files, `_headers`, the source link, the third-party notices). The full `names`
-check, which also reads every download in Chrome, stays a local gate before a push.
+The workflow (`.github/workflows/deploy.yml`) runs only what needs neither FreeCAD nor a Mac: `check-public.mjs`, the
+typecheck, the site build twice (the same bytes) and the built site's static checks.
 
 ## Pull requests
 
-- Say what changed and why, and paste the output of the gates you ran, with their times.
+- Say what changed and why, and paste the output of the checks you ran, with their times.
 - A new check comes with its negatives; a new fit with its coupon and one named parameter; a new third-party component
-  with its notice (`generator/demo/notices.mjs`; then, from `generator/`, `node --import ./deps.mjs demo/notices.mjs --write`).
-- Keep the READMEs in step with the code. Pull requests are built and checked, never deployed: merging to `main`
+  with its notice (`generator/demo/notices.mjs`).
+- Keep the READMEs in step with the code. Pull requests are built and checked, never deployed: a merge to `main`
   deploys the site.

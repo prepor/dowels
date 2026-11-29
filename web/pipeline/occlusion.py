@@ -71,12 +71,11 @@ for (sc, st) in DRAWINGS:
     R.normal = R.normals[np.maximum(R.tri, 0)]
     R.normal[R.tri < 0] = 0
     lines = np.split(c['pts'], np.cumsum(c['lens'])[:-1]) if len(c['lens']) else []
-    with scenes.hero():                                  # as the build draws it: the page's hero layout
-        try:
-            build.occlusion_check(sc, st, draw.View(*m['view']), R, lines)
-        except SystemExit as e:
-            print(f'    {name}: {e}', flush=True)
-            ok = False
+    try:
+        build.occlusion_check(sc, st, draw.View(*m['view']), R, lines)
+    except SystemExit as e:
+        print(f'    {name}: {e}', flush=True)
+        ok = False
     step(f'{name}: occlusion check on the drawing on the page (sha256 {m["svg_sha256"][:12]})', t)
 
 # negative: a cache held against another drawing is refused

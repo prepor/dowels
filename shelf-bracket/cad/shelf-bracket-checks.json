@@ -1,0 +1,972 @@
+{
+ "ok": true,
+ "slow_gates": [],
+ "gates": {
+  "outputs_bound": {
+   "ok": true,
+   "sources_bound": {
+    "build.py": true,
+    "check.py": true
+   },
+   "outputs_bound": true,
+   "outputs_listed": true,
+   "measured": {
+    "shelf-bracket": true,
+    "shelf-adapter-top": true,
+    "shelf-adapter-bottom": true,
+    "shelf-fork-coupon": true
+   },
+   "stl_bytes": {
+    "shelf-bracket": 9025184,
+    "shelf-adapter-top": 1266484,
+    "shelf-adapter-bottom": 1103484,
+    "shelf-fork-coupon": 609084
+   },
+   "size_limits_pass": true,
+   "stl_facet_self_intersections": {
+    "shelf-bracket": 95,
+    "shelf-adapter-top": 18,
+    "shelf-adapter-bottom": 34,
+    "shelf-fork-coupon": 0
+   },
+   "stl_intersection_max_penetration_mm": {
+    "shelf-bracket": 0.000584314603319363,
+    "shelf-adapter-top": 0.0,
+    "shelf-adapter-bottom": 0.0,
+    "shelf-fork-coupon": 0.0
+   },
+   "moved_step_fails": true,
+   "edited_bytes_fail": true
+  },
+  "continuity_G2": {
+   "ok": true,
+   "tangent_jump_rad": 6.6857430702782494e-09,
+   "curvature_jump": 3.113464005707889e-09,
+   "step_section_edges": 232,
+   "step_bspline_continuity": [
+    "C2"
+   ],
+   "degree": [
+    3
+   ],
+   "source": "shelf-bracket.step"
+  },
+  "outline_fairness": {
+   "ok": true,
+   "window_concave_min": 13.862940070158825,
+   "nose_concave_min": 6.8866919737366565,
+   "convex_min": 2.1295135955085023,
+   "lug_corner_min": 2.036574576641094,
+   "seats": {
+    "28.0": {
+     "inflections": 2,
+     "min_r": 3.36,
+     "at": [
+      38.02,
+      151.58
+     ]
+    },
+    "138.0": {
+     "inflections": 1,
+     "min_r": 2.59,
+     "at": [
+      149.69,
+      159.71
+     ]
+    }
+   },
+   "source": "shelf-bracket.step",
+   "stl_checked_by": "saved_surface"
+  },
+  "outer_fairness": {
+   "ok": true,
+   "guarantee": "(1) The print file against its CAD, on the whole outer loop (705 mm, the tight rounds included), at the side wall (w 3 and 9.5): every point of the saved STL lies within 0.03 mm of the saved CAD outline. So a bump or dent of 0.05 mm or more (the 0.03 limit plus at most the 0.02 mm export chord), of any width, anywhere on the loop, fails. (2) The CAD outline itself, on the 621 mm outside the 12 enumerated tight rounds: a bump or dent of 0.1 mm or more fails if its Gaussian sigma is 0.5-1 mm and it is centred anywhere at least 1 mm from an excluded round. On the five exact flats (214 mm) it fails for sigma up to 10 mm. On the three sweeps (304 mm: outer arch, arch inner edge, rear tie back) it fails for sigma up to 2 mm anywhere, and up to 10 mm when centred at least 3.5 sigma from the sweep end. On the six R7 fillets and the four 7-9 mm lug and nose stretches (102 mm), a wider bump is not told apart from a different blend. Calibration: its calibration study, every 1 mm, both signs, through this code.",
+   "print_vs_cad_mm": {
+    "w3.0": 0.0177,
+    "w9.5": 0.019
+   },
+   "print_vs_cad_limit_mm": 0.03,
+   "cad_fair": {
+    "stretches": {
+     "after bottom lug, back-top": {
+      "length_mm": 7.6,
+      "match": true,
+      "extrema": [
+       [
+        "min",
+        [
+         5.3,
+         36.9
+        ]
+       ]
+      ]
+     },
+     "after bottom lug, front-top": {
+      "length_mm": 166.7,
+      "match": true,
+      "extrema": [
+       [
+        "min",
+        [
+         21.2,
+         29.5
+        ]
+       ],
+       [
+        "max",
+        [
+         48.8,
+         41.5
+        ]
+       ],
+       [
+        "min",
+        [
+         61.6,
+         53.8
+        ]
+       ],
+       [
+        "max",
+        [
+         63.5,
+         68.0
+        ]
+       ],
+       [
+        "min",
+        [
+         49.8,
+         151.5
+        ]
+       ],
+       [
+        "max",
+        [
+         39.9,
+         152.9
+        ]
+       ]
+      ]
+     },
+     "after rear seat rise: R4 round and corner": {
+      "length_mm": 10.8,
+      "match": true,
+      "extrema": []
+     },
+     "after rear seat -> top lug: R4 round, lug front, corner": {
+      "length_mm": 7.4,
+      "match": true,
+      "extrema": [
+       [
+        "min",
+        [
+         5.0,
+         135.1
+        ]
+       ]
+      ]
+     },
+     "after top lug, back-bottom": {
+      "length_mm": 31.8,
+      "match": true,
+      "extrema": [
+       [
+        "min",
+        [
+         0.0,
+         168.7
+        ]
+       ]
+      ]
+     },
+     "after top lug, back-top": {
+      "length_mm": 142.4,
+      "match": true,
+      "extrema": [
+       [
+        "min",
+        [
+         144.4,
+         174.0
+        ]
+       ]
+      ]
+     },
+     "after nose, top": {
+      "length_mm": 7.6,
+      "match": true,
+      "extrema": [
+       [
+        "min",
+        [
+         150.0,
+         165.5
+        ]
+       ]
+      ]
+     },
+     "after nose, bottom": {
+      "length_mm": 207.8,
+      "match": true,
+      "extrema": [
+       [
+        "min",
+        [
+         126.3,
+         154.1
+        ]
+       ],
+       [
+        "max",
+        [
+         34.4,
+         20.4
+        ]
+       ],
+       [
+        "min",
+        [
+         20.2,
+         13.7
+        ]
+       ]
+      ]
+     },
+     "after bottom lug, front-bottom": {
+      "length_mm": 8.7,
+      "match": true,
+      "extrema": [
+       [
+        "min",
+        [
+         7.3,
+         0.0
+        ]
+       ]
+      ]
+     },
+     "after bottom lug, back-bottom": {
+      "length_mm": 30.2,
+      "match": true,
+      "extrema": [
+       [
+        "min",
+        [
+         0.0,
+         5.1
+        ]
+       ]
+      ]
+     }
+    },
+    "height_mm_by_scale": {
+     "1": 0.0012,
+     "2": 0.004,
+     "3": 0.0123,
+     "4": 0.026,
+     "6": 0.0323,
+     "8": 0.0449,
+     "12": 0.0308,
+     "16": 0.0198
+    },
+    "exact_flats_off_line_mm": {
+     "bottom lug back face (mount flat)": 0.0,
+     "top lug back face": 0.0,
+     "shelf top face": 0.0,
+     "rear screw seat": 0.0,
+     "front screw seat": 0.0
+    },
+    "excluded_corners_mm": 83.9,
+    "checked_mm": 621.0
+   },
+   "height_limits_mm": {
+    "1": 0.01,
+    "2": 0.012,
+    "3": 0.02,
+    "4": 0.035,
+    "6": 0.045,
+    "8": 0.06,
+    "12": 0.045,
+    "16": 0.035
+   },
+   "curvature_prominence": 0.005,
+   "excluded_corners": [
+    "bottom lug, back-top",
+    "bottom lug, front-top",
+    "rear seat rise: R4 round and corner",
+    "rear seat -> top lug: R4 round, lug front, corner",
+    "top lug, back-bottom",
+    "top lug, back-top",
+    "nose, top",
+    "nose, bottom",
+    "bottom lug, front-bottom",
+    "bottom lug, back-bottom"
+   ],
+   "stl_negatives": {
+    "nose transition (127.478, 154.928) +0.25 s1.2": {
+     "fails": true,
+     "worst_mm": 0.2534
+    },
+    "bottom fork root (19.728, 13.223) +0.25 s1.2": {
+     "fails": true,
+     "worst_mm": 0.2503
+    },
+    "arch, 0.096 / sigma 5 (91.167, 75.382) +0.1 s5.0": {
+     "fails": true,
+     "worst_mm": 0.0962
+    },
+    "arch, sigma 10 (91.167, 75.382) +0.25 s10.0": {
+     "fails": true,
+     "worst_mm": 0.2476
+    },
+    "random spot (126.95, 174.0) +0.1 s2.0": {
+     "fails": true,
+     "worst_mm": 0.0989
+    },
+    "random spot off the flats, dent (41.79, 153.64) -0.1 s4.0": {
+     "fails": true,
+     "worst_mm": 0.1001
+    }
+   },
+   "cad_negatives": {
+    "nose fillet (127.478, 154.928) +0.1 s1.0": {
+     "fails": true
+    },
+    "bottom fork root fillet (19.728, 13.223) +0.1 s1.0": {
+     "fails": true
+    },
+    "outer arch (91.167, 75.382) +0.1 s5.0": {
+     "fails": true
+    },
+    "outer arch (91.167, 75.382) +0.1 s10.0": {
+     "fails": true
+    },
+    "random spot (126.95, 174.0) +0.1 s2.0": {
+     "fails": true
+    },
+    "random spot off the flats, dent (41.79, 153.64) -0.1 s1.0": {
+     "fails": true
+    },
+    "rear tie back, dent (63.4, 100.0) -0.1 s1.0": {
+     "fails": true
+    },
+    "nose front (150.0, 165.5) +0.1 s0.5": {
+     "fails": true
+    }
+   },
+   "unfaired_cad_fails": true,
+   "unfaired_stretches_mismatched": [
+    "after bottom lug, back-top",
+    "after bottom lug, front-top",
+    "after rear seat -> top lug: R4 round, lug front, corner",
+    "after nose, bottom",
+    "after bottom lug, front-bottom"
+   ],
+   "unfaired_height_mm": {
+    "1": 0.0325,
+    "2": 0.2113,
+    "3": 0.3828,
+    "4": 0.5056,
+    "6": 0.6083,
+    "8": 0.6255,
+    "12": 0.6376,
+    "16": 0.5804
+   },
+   "sources": [
+    "shelf-bracket.stl",
+    "shelf-bracket.step"
+   ]
+  },
+  "envelope_flats": {
+   "ok": true,
+   "shelf_face_min_width": 8.86,
+   "lug_face_missing_mm2": 0.0,
+   "lug_lead_in": true,
+   "seat_ring_missing_mm2": {
+    "28.0": 0.0,
+    "138.0": 0.0
+   },
+   "source": "shelf-bracket.stl"
+  },
+  "edge_rounds": {
+   "ok": true,
+   "max_exact_arc_deviation_bound_mm": 0.024996191781435854,
+   "whole_surface_bound_mm": 0.028999602059750326,
+   "tolerance_mm": 0.06,
+   "sampled_zones": {
+    "lead_out": 6365,
+    "rear_seat": 1486,
+    "front_seat": 1615,
+    "bed": 63951
+   },
+   "max_top_join_facet_angle_deg": 5.420757966568142,
+   "source": "shelf-bracket.stl"
+  },
+  "step_round_tangency": {
+   "ok": true,
+   "source": "shelf-bracket.step",
+   "tangent_error_deg": {
+    "top_to_wall": 1.4787793334710982e-06,
+    "top_to_side": 0.0,
+    "bed_chamfer_to_arc": 1.4787793334710982e-06,
+    "bed_arc_to_wall": 1.4787793334710982e-06
+   },
+   "samples": {
+    "top_to_wall": 1738,
+    "top_to_side": 1738,
+    "bed_chamfer_to_arc": 1738,
+    "bed_arc_to_wall": 1738
+   },
+   "radius_error_mm": 0.0025982094401666433,
+   "normal_offset_error_mm": 0.009384144626755964
+  },
+  "saved_surface": {
+   "ok": true,
+   "max_deviation_bound_mm": 0.028999602059750326,
+   "stl_vertices": 90237,
+   "step_samples": 647009,
+   "stl_to_step_bound_mm": 0.02899862796960561,
+   "step_to_stl_bound_mm": 0.028999602059750326,
+   "tolerance_mm": 0.06,
+   "reference_chord_mm": 0.004,
+   "sources": [
+    "shelf-bracket.stl",
+    "shelf-bracket.step"
+   ]
+  },
+  "saved_notch": {
+   "ok": true,
+   "saved_mutation": "notch",
+   "stl_step_error_mm": 0.9321630010671375,
+   "surface_rejects": true,
+   "round_rejects": true,
+   "round_measurements": {
+    "max_exact_arc_deviation_bound_mm": 0.8103995021848013,
+    "whole_surface_bound_mm": 0.9321630010671375,
+    "tolerance_mm": 0.06,
+    "sampled_zones": {
+     "lead_out": 6365,
+     "rear_seat": 1486,
+     "front_seat": 1615,
+     "bed": 63951
+    },
+    "max_top_join_facet_angle_deg": 5.420757966568142
+   }
+  },
+  "saved_bulge": {
+   "ok": true,
+   "saved_mutation": "bulge",
+   "stl_step_error_mm": 1.2000814222693443,
+   "surface_rejects": true,
+   "round_rejects": true,
+   "round_measurements": {
+    "max_exact_arc_deviation_bound_mm": 0.9549922923090435,
+    "whole_surface_bound_mm": 1.2000814222693443,
+    "tolerance_mm": 0.06,
+    "sampled_zones": {
+     "lead_out": 6365,
+     "rear_seat": 1486,
+     "front_seat": 1615,
+     "bed": 63951
+    },
+    "max_top_join_facet_angle_deg": 170.99122419004613
+   }
+  },
+  "saved_kink": {
+   "ok": true,
+   "saved_mutation": "kinked_round",
+   "stl_step_error_mm": 0.15868228089705813,
+   "surface_rejects": true,
+   "round_rejects": true,
+   "round_measurements": {
+    "max_exact_arc_deviation_bound_mm": 0.15449950177676341,
+    "whole_surface_bound_mm": 0.15868228089705813,
+    "tolerance_mm": 0.06,
+    "sampled_zones": {
+     "lead_out": 6365,
+     "rear_seat": 1486,
+     "front_seat": 1615,
+     "bed": 63951
+    },
+    "max_top_join_facet_angle_deg": 12.31518005767981
+   }
+  },
+  "saved_moved": {
+   "ok": true,
+   "saved_mutation": "moved",
+   "stl_step_error_mm": 2.0255482387212056,
+   "surface_rejects": true,
+   "round_rejects": true,
+   "round_measurements": {
+    "max_exact_arc_deviation_bound_mm": 2.0025642703876367,
+    "whole_surface_bound_mm": 2.0255482387212056,
+    "tolerance_mm": 0.06,
+    "sampled_zones": {
+     "lead_out": 6365,
+     "rear_seat": 1486,
+     "front_seat": 1615,
+     "bed": 63951
+    },
+    "max_top_join_facet_angle_deg": 5.420757966568142
+   }
+  },
+  "saved_lead_out_bulge": {
+   "ok": true,
+   "saved_mutation": "lead_out_bulge",
+   "stl_step_error_mm": 0.18493576723143673,
+   "surface_rejects": true,
+   "round_rejects": true,
+   "round_measurements": {
+    "max_exact_arc_deviation_bound_mm": 0.14156094223183738,
+    "whole_surface_bound_mm": 0.18493576723143673,
+    "tolerance_mm": 0.06,
+    "sampled_zones": {
+     "lead_out": 6365,
+     "rear_seat": 1486,
+     "front_seat": 1615,
+     "bed": 63951
+    },
+    "max_top_join_facet_angle_deg": 5.420757966568142
+   }
+  },
+  "saved_bed_bulge": {
+   "ok": true,
+   "saved_mutation": "bed_bulge",
+   "stl_step_error_mm": 0.11622544019370339,
+   "surface_rejects": true,
+   "round_rejects": true,
+   "round_measurements": {
+    "max_exact_arc_deviation_bound_mm": 0.09280668814184817,
+    "whole_surface_bound_mm": 0.11622544019370339,
+    "tolerance_mm": 0.06,
+    "sampled_zones": {
+     "lead_out": 6365,
+     "rear_seat": 1486,
+     "front_seat": 1615,
+     "bed": 63951
+    },
+    "max_top_join_facet_angle_deg": 5.420757966568142
+   }
+  },
+  "interface": {
+   "ok": true,
+   "top": {
+    "tongue_vs_hook_j_mm3": 0.0,
+    "grip_a_side": [
+     0.05000019073486328,
+     0.05000019073486328
+    ],
+    "relief_interference": -0.25,
+    "above_z23_mm3": 0.0
+   },
+   "bottom": {
+    "tongue_vs_hook_j_mm3": 0.0,
+    "grip_a_side": [
+     0.05000019073486328,
+     0.05000019073486328
+    ],
+    "relief_interference": -0.25,
+    "above_z23_mm3": 0.0
+   },
+   "pins_coaxial": 1.0,
+   "clamp_spacing": 135.00000000000003,
+   "clamps_above_z23_mm3": {
+    "clamp-front": 0.0,
+    "clamp-rear": 0.0
+   },
+   "shelf_gap": 1.999998353421688,
+   "back_face_y": 48.29999999251348,
+   "measured_pins": [
+    [
+     7.999999983470567,
+     9.999998353421683
+    ],
+    [
+     7.999999983470527,
+     27.999998353421688
+    ],
+    [
+     7.999999983470494,
+     144.99999835342172
+    ],
+    [
+     7.999999983470487,
+     162.99999835342166
+    ]
+   ],
+   "lock_handle_front_y": 47.5,
+   "lock_straight_path": 90.0,
+   "open_back": true,
+   "clearance_fork": [
+    -0.3000001907348633,
+    0.40000009536743164
+   ],
+   "clearance_fork_fails": true
+  },
+  "cover_forward_path": {
+   "ok": true,
+   "top": {
+    "swept_overlap_mm2": 0.0,
+    "minimum_clearance_mm": 0.3000001907348633
+   },
+   "bottom": {
+    "swept_overlap_mm2": 0.0,
+    "minimum_clearance_mm": 0.3000001907348633
+   },
+   "travel": "adapter clearance only; installed motion is checked by cover_removal_motion",
+   "old_width_colliding_vertices": 5052,
+   "old_width_fails": true,
+   "sources": [
+    "cover.step",
+    "shelf-adapter-top.stl",
+    "shelf-adapter-bottom.stl"
+   ]
+  },
+  "cover_removal_motion": {
+   "ok": true,
+   "swept_intersection_mm3": {
+    "top_forward_4": {
+     "bracket": 0.0,
+     "top_adapter": 0.0,
+     "bottom_adapter": 0.0
+    },
+    "top_down_35": {
+     "bracket": 0.0,
+     "top_adapter": 0.0,
+     "bottom_adapter": 0.0
+    },
+    "top_sideways_60": {
+     "bracket": 0.0,
+     "top_adapter": 0.0,
+     "bottom_adapter": 0.0
+    },
+    "bottom_forward_170": {
+     "bracket": 0.0,
+     "top_adapter": 0.0,
+     "bottom_adapter": 0.0
+    }
+   },
+   "plugs_clear_after_4_mm": true,
+   "top": "pull 4 mm forward, lower 35 mm through open back, then move 60 mm sideways; reverse to fit",
+   "bottom": "pull at least 4 mm forward to release plugs, then continue straight forward",
+   "top_straight_56_mm_collision_mm3": 11.05512796528508,
+   "top_straight_removal_rejected": true,
+   "sources": [
+    "cover.step",
+    "shelf-bracket.step",
+    "shelf-adapter-top.step",
+    "shelf-adapter-bottom.step"
+   ]
+  },
+  "tool_access": {
+   "ok": true,
+   "straight_driver_drop_mm": {
+    "28.0": 117.2,
+    "138.0": "open to air"
+   },
+   "wood_engagement_mm": {
+    "28.0": 14.0,
+    "138.0": 12.0
+   },
+   "lkey_side_right_0_60": true,
+   "lkey_side_left_120_180": true,
+   "lkey_forward_60_120_hits": true,
+   "blocked_variant": {
+    "28.0": 48.2,
+    "138.0": "open to air"
+   },
+   "blocked_fails": true
+  },
+  "support_free": {
+   "ok": true,
+   "bracket_down_mm2": 98.3,
+   "bracket_allow": 124.6,
+   "adapter_down_mm2": {
+    "top": 55.1,
+    "bottom": 53.8
+   },
+   "adapter_allow": 63.2,
+   "hook_j_own_bridges_mm2": 35.1,
+   "coupon_down_mm2": 40.7,
+   "coupon_allow": 91.1,
+   "round_bore_variant_mm2": 175.0,
+   "round_bore_fails": true
+  },
+  "member_width": {
+   "ok": true,
+   "worst_strip_disc5_mm2": 0.25,
+   "worst_strip_disc55_mm2": 0.4375,
+   "openings_mm": [
+    18.4,
+    18.7
+   ],
+   "thin_tie_variant_strip_mm2": 57.6,
+   "thin_variant_fails": true
+  },
+  "adapter_ligaments": {
+   "ok": true,
+   "top": {
+    "edge": {
+     "head": 5.73,
+     "hole": 7.35,
+     "nut": 4.9
+    },
+    "skins": {
+     "-4.0": {
+      "head": 1.9,
+      "nut": 2.4
+     },
+     "14.0": {
+      "head": 1.9,
+      "nut": 2.4
+     }
+    }
+   },
+   "bottom": {
+    "edge": {
+     "head": 5.73,
+     "hole": 7.35,
+     "nut": 4.9
+    },
+    "skins": {
+     "-4.0": {
+      "head": 1.9,
+      "nut": 2.4
+     },
+     "14.0": {
+      "head": 1.9,
+      "nut": 2.4
+     }
+    }
+   },
+   "thin_cheek_skins": {},
+   "thin_cheek_fails": true
+  },
+  "adapter_rounds_and_foot": {
+   "ok": true,
+   "top": {
+    "round_radius_range": [
+     1.9956647030505152,
+     2.0100278745967977
+    ],
+    "plate_samples": 25,
+    "foot_outer_x_at_z005_z05": [
+     10.650000245230688,
+     10.949999809265137
+    ],
+    "foot_chamfer_mm": 0.35,
+    "top_rail_height_range": [
+     23.0,
+     23.0
+    ]
+   },
+   "bottom": {
+    "round_radius_range": [
+     1.9946990054005482,
+     2.0099449459135528
+    ],
+    "plate_samples": 25,
+    "foot_outer_x_at_z005_z05": [
+     10.650000245230688,
+     10.949999809265137
+    ],
+    "foot_chamfer_mm": 0.35,
+    "top_rail_height_range": null
+   }
+  },
+  "top_adapter_surface": {
+   "ok": true,
+   "max_deviation_bound_mm": 0.028997593754848103,
+   "stl_vertices": 12660,
+   "step_samples": 121030,
+   "stl_to_step_bound_mm": 0.028982898099193778,
+   "step_to_stl_bound_mm": 0.028997593754848103,
+   "tolerance_mm": 0.06,
+   "reference_chord_mm": 0.004,
+   "sources": [
+    "shelf-adapter-top.stl",
+    "shelf-adapter-top.step"
+   ]
+  },
+  "bottom_adapter_surface": {
+   "ok": true,
+   "max_deviation_bound_mm": 0.028988400972406802,
+   "stl_vertices": 11030,
+   "step_samples": 105609,
+   "stl_to_step_bound_mm": 0.028976236572278817,
+   "step_to_stl_bound_mm": 0.028988400972406802,
+   "tolerance_mm": 0.06,
+   "reference_chord_mm": 0.004,
+   "sources": [
+    "shelf-adapter-bottom.stl",
+    "shelf-adapter-bottom.step"
+   ]
+  },
+  "stress_5kg": {
+   "ok": true,
+   "spread": {
+    "peak": 3.5423723729106413,
+    "at": [
+     27.75,
+     173.75
+    ],
+    "in_bore": true,
+    "peak_off_bore": 1.6665634811844199,
+    "bore_peak_all_kt": 3.592767116084613,
+    "front_drop": 0.06929962130212462
+   },
+   "front_edge": {
+    "peak": 4.804776292018799,
+    "at": [
+     136.75,
+     173.75
+    ],
+    "in_bore": true,
+    "peak_off_bore": 3.231581343507341,
+    "bore_peak_all_kt": 4.811693061773871,
+    "front_drop": 0.23360480416709564
+   },
+   "bore_kt": 3.5326297720695568,
+   "source": "shelf-bracket.stl",
+   "thickness_sections": 48
+  },
+  "saved_weak_seats": {
+   "ok": true,
+   "saved_mutation": "weak-seats.stl",
+   "rejected": true,
+   "spread_MPa": 6.7049417205738635,
+   "front_edge_MPa": 8.315420478062915
+  },
+  "cheek_stress": {
+   "ok": true,
+   "pull_out_N": 69.58,
+   "per_cheek_hole_N": 21.28,
+   "bearing_MPa": 3.39,
+   "net_section_kt3_MPa": 0.71,
+   "peak": 3.39,
+   "thin_cheek_peak": 12.9,
+   "thin_fails": true
+  },
+  "sideways_10N": {
+   "ok": true,
+   "front_mm": 2.341487669047189,
+   "vm_max": 4.659776530171356,
+   "vm999": 3.6957694108651307,
+   "t8_front_mm": 7.212837311122023,
+   "t8_vm_max": 9.735424392749042,
+   "t8_fails": true,
+   "source": "shelf-bracket.stl",
+   "screw_bores": "voids in the w=5 and w=7 mm layers; remaining four layers retain material"
+  },
+  "hardware": {
+   "ok": true,
+   "bolt": "DIN 912 M3 x 18 A2",
+   "top": {
+    "rows": [
+     {
+      "tip": 10.1,
+      "nut_far": 8.4,
+      "blind": 10.4,
+      "recess_depth": 3.1,
+      "pocket_depth": 2.6
+     },
+     {
+      "tip": 10.1,
+      "nut_far": 8.4,
+      "blind": 10.4,
+      "recess_depth": 3.1,
+      "pocket_depth": 2.6
+     }
+    ],
+    "nut_grip_a_side": [
+     0.15,
+     0.15
+    ]
+   },
+   "bottom": {
+    "rows": [
+     {
+      "tip": 10.1,
+      "nut_far": 8.4,
+      "blind": 10.4,
+      "recess_depth": 3.1,
+      "pocket_depth": 2.6
+     },
+     {
+      "tip": 10.1,
+      "nut_far": 8.4,
+      "blind": 10.4,
+      "recess_depth": 3.1,
+      "pocket_depth": 2.6
+     }
+    ],
+    "nut_grip_a_side": [
+     0.15,
+     0.15
+    ]
+   },
+   "nut_grip": 0.15,
+   "nut_grip_pick": 0.15,
+   "m3x16_fails": true,
+   "m3x25_fails": true,
+   "tight_pocket_grip": [
+    0.35,
+    0.35
+   ],
+   "tight_pocket_fails": true,
+   "wood": [
+    "SPAX 4 x 40 pan head T20",
+    "SPAX 4 x 30 pan head T20"
+   ]
+  },
+  "coupon": {
+   "ok": true,
+   "fork_series": {
+    "per_side": [
+     0.05,
+     0.25,
+     0.45,
+     0.65,
+     0.85
+    ],
+    "production_index": 0
+   },
+   "nut_series": {
+    "per_side": [
+     0.15,
+     0.35,
+     0.55,
+     0.75,
+     0.95
+    ],
+    "production_index": 0
+   },
+   "measured_gaps": [
+    11.9,
+    11.5,
+    11.1,
+    10.7,
+    10.3
+   ],
+   "measured_nut_af": [
+    5.2,
+    4.8,
+    4.4,
+    4.0,
+    3.6
+   ],
+   "solids": 7,
+   "narrow_nut_series": {
+    "per_side": [
+     0.05,
+     0.15,
+     0.25,
+     0.35
+    ],
+    "production_index": 1
+   },
+   "narrow_series_fails": true
+  }
+ }
+}

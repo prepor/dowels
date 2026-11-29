@@ -1,4 +1,4 @@
-// Family B: the band wall clamp (support, front, cover, cap). Parts, print poses, parity files, mating checks.
+// Band wall clamp (band-support, band-front, band-cover, band-cap).
 import type { Family, PartSpec } from '../../lib/family.ts';
 import { mate } from '../../lib/family.ts';
 import { intervals, moved, ray } from '../../lib/geom.ts';
@@ -10,8 +10,7 @@ import { BAND_GATES, bandBreakpoints, bandParams } from './params.ts';
 import type { BandParams } from './params.ts';
 import { buildCap, buildCover, buildFront, buildSupport } from './parts.ts';
 
-/** FreeCAD volumes at Ø22 (cad/wall-clamp/*.step). The guards' sanity range: that volume scaled by the part's own size
- *  rule (outline width x depth), +-30 %: a part that lost a boolean, or a whole feature, falls outside. */
+/** Reference volumes at Ø22 (scaled by outline width x depth, ±30 % sanity range). */
 const V22 = { 'band-support': 14629.329, 'band-front': 14775.579, 'band-cover': 5609.244, 'band-cap': 3042.100 };
 const SCALE: Record<keyof typeof V22, (p: BandParams) => number> = {
   'band-support': (p) => (p.BAND_HALF_W / 23) * (p.SUP_FRONT - p.WALL_Y) / 14.5,
@@ -21,30 +20,18 @@ const SCALE: Record<keyof typeof V22, (p: BandParams) => number> = {
 };
 const range = (code: keyof typeof V22) => (p: BandParams): [number, number] =>
   [0.7 * V22[code] * SCALE[code](p), 1.3 * V22[code] * SCALE[code](p)];
-const MESH = { tolerance: 0.03, angularTolerance: 0.1 };   // W build(): MeshPart LinearDeflection .03, AngularDeflection .1
+const MESH = { tolerance: 0.03, angularTolerance: 0.1 };
 
 const parts: PartSpec<BandParams>[] = [
-  { code: 'band-support', label: 'Wall support', build: buildSupport, printRotation: [90, 0, 0], mesh: MESH,
-    volumeRange: range('band-support'), parity: 'prismatic',
-    freecad: { step: 'cad/wall-clamp/band-support.step', stl: 'print/wall-clamp/band-support.stl',
-      manifest: 'cad/wall-clamp/manifest.json' } },
-  { code: 'band-front', label: 'Front', build: buildFront, printRotation: [0, 0, 0], mesh: MESH,
-    volumeRange: range('band-front'), parity: 'prismatic',
-    freecad: { step: 'cad/wall-clamp/band-front.step', stl: 'print/wall-clamp/band-front.stl',
-      manifest: 'cad/wall-clamp/manifest.json' } },
-  { code: 'band-cover', label: 'Cover', build: buildCover, printRotation: [-90, 0, 0], mesh: MESH,
-    volumeRange: range('band-cover'), parity: 'prismatic',
-    freecad: { step: 'cad/wall-clamp/band-cover.step', stl: 'print/wall-clamp/band-cover.stl',
-      manifest: 'cad/wall-clamp/manifest.json' } },
-  { code: 'band-cap', label: 'Top cap', build: buildCap, printRotation: [180, 0, 0], mesh: MESH,
-    volumeRange: range('band-cap'), parity: 'prismatic',
-    freecad: { step: 'cad/wall-clamp/band-cap.step', stl: 'print/wall-clamp/band-cap.stl',
-      manifest: 'cad/wall-clamp/manifest.json' } },
+  { code: 'band-support', label: 'Wall support', build: buildSupport, printRotation: [90, 0, 0], mesh: MESH, volumeRange: range('band-support') },
+  { code: 'band-front', label: 'Front', build: buildFront, printRotation: [0, 0, 0], mesh: MESH, volumeRange: range('band-front') },
+  { code: 'band-cover', label: 'Cover', build: buildCover, printRotation: [-90, 0, 0], mesh: MESH, volumeRange: range('band-cover') },
+  { code: 'band-cap', label: 'Top cap', build: buildCap, printRotation: [180, 0, 0], mesh: MESH, volumeRange: range('band-cap') },
 ];
 
 export const band: Family<BandParams> = {
   id: 'band',
-  label: 'Band wall clamp (option B)',
+  label: 'Band wall clamp',
   params: bandParams,
   rod: (p) => p.D,
   parts,
@@ -56,7 +43,7 @@ export const band: Family<BandParams> = {
       { label: 'fits loosest (grip -0.10, nut 0.3)', options: {}, fits: { coverPlugCrush: -0.1, nutGrip: 0.3 }, offered: true, rods: [18, 22, 26] },
       { label: 'fits tightest (grip 1.25, nut 1.1)', options: {}, fits: { coverPlugCrush: 1.25, nutGrip: 1.1 }, offered: true, rods: [18, 22, 26] }] },
   breakpoints: bandBreakpoints,
-  // one clamp: the support screwed to the wall under the rod, the front bolted over it (README option B)
+  // one clamp: the support screwed to the wall under the rod, the front bolted over it 
   hardware: (p, code) => (code === 'band-support' ? [
     { item: `SPAX pan head ${WALL_SCREW.d} x ${WALL_SCREW.length}, T20 (heads <= Ø10.5, <= 3.4 high)`, qty: 1 },
     { item: 'fischer DuoPower 6 x 30 (Ø6 x 50 wall hole)', qty: 1 }]
@@ -111,7 +98,7 @@ export const band: Family<BandParams> = {
     return out;
   },
   negatives: [
-    { label: 'the FreeCAD M4 x 20 kept at Ø18 (heads at Y 25)', rod: 18, mustFail: 'band x +: cover plugs clear the M4 heads',
+    { label: 'the Ø22 M4 x 20 kept at Ø18 (heads at Y 25)', rod: 18, mustFail: 'band x +: cover plugs clear the M4 heads',
       params: (p) => ({ ...p, BOLT_L: 20, BOLT_BEARING: p.BOLT_TIP_Y + 20 }) },
     { label: 'nut grip 0.18 (the loose first pocket)', rod: 22, mustFail: 'support: nut grip x +',
       params: (p) => ({ ...p, fits: { ...p.fits, nutGrip: 0.18 } }) },
@@ -126,8 +113,4 @@ export const band: Family<BandParams> = {
     { label: 'the cover 0.1 into the front face', rod: 22, mustFail: 'cover: seated on the front face',
       shapes: (s) => ({ ...s, 'band-cover': moved(s['band-cover'], [0, -0.1, 0]) }) },
   ],
-  datums: (p) => ({ WALL_Y: p.WALL_Y, SUP_FRONT: p.SUP_FRONT, FRONT_BACK: p.FRONT_BACK, FRONT_FACE: p.FRONT_FACE,
-    BOLT_X: p.BOLT_X, ROOF: p.ROOF_Y, WS_FLOOR: p.WS_FLOOR, COVER_BACK: p.COVER_BACK, PLUG_L: p.COVER_PLUG_L,
-    HEAD_RECESS_R: p.HEAD_RECESS_R, CAP_PROBE_Z: (p.cap.ribZ0 + p.cap.roofZ) / 2, CAP_TOP_Z: p.cap.topZ,
-    CAP_RIB_ANGLES: p.CAP_RIB_ANGLES, NUT_GRIP: p.fits.nutGrip, COVER_RIB_CRUSH: p.COVER_RIB_CRUSH }),
 };

@@ -1,6 +1,5 @@
-// Every number of the band wall clamp (option B), as a function of the rod diameter D and the fits. Source of each
-// value: scripts/wall_clamp.py (W), scripts/params.py (PP); the saddle numbers come from src/lib/rod.ts. Literals are
-// copied, not re-derived; the rule tags are those of rod.ts. D = 22 with the default fits reproduces FreeCAD exactly.
+// Parameters for the band wall clamp as a function of rod diameter D and printer fits.
+// Shared saddle rules come from src/lib/rod.ts.
 import { M4_LENGTHS, rodFrame } from '../../lib/rod.ts';
 import { fitsWith } from '../../lib/fits.ts';
 import type { Fits } from '../../lib/fits.ts';
@@ -31,7 +30,7 @@ export function bandParams(rodDiameter = 22, fitOverrides: Partial<Fits> = {}) {
   const COVER_PLUG_L = PLUG.LENGTH;              // 3.5
   const COVER_RIB_CRUSH = fits.coverPlugCrush;
 
-  // The clamp bolts. FreeCAD: M4 x 20, heads seated at Y 25.0 ([wall]), tips at Y 5.0, 0.9 past the seated nut
+  // The clamp bolts. At Ø22: M4 x 20, heads seated at Y 25.0 ([wall]), tips at Y 5.0, 0.9 past the seated nut
   // (Y 5.9 .. 9.1): W's reach gate holds the tip between 5.0 off the wall and 0.65 past the nut, so the tip stays at
   // Y 5.0 at every rod. The front face follows the rod, so a fixed M4 x 20 head meets the cover plugs below Ø21.5
   // (README "The rod diameter": they collide at Ø18). [derived rule] The bolt is the longest standard M4 length whose head,

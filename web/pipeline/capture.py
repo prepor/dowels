@@ -179,23 +179,6 @@ def closeups(b, url):
     step('close-ups (cap, rackets)', t0)
 
 
-def capviews(b, url):
-    """the orthographic close-ups of the cap (front, side, top cut at z 1300), from pipeline/views"""
-    import re
-    t0 = time.time()
-    base = url.rsplit('/', 1)[0]
-    for name, out in (('capfront', 'cap-front'), ('capside', 'cap-side'), ('captop', 'cap-top')):
-        svg = (SITE / 'pipeline/views' / f'{name}.svg').read_text()[:400]
-        W, H = (int(v) for v in re.search(r'width="(\d+)" height="(\d+)"', svg).groups())
-        ctx = b.new_context(viewport=dict(width=W, height=H), device_scale_factor=1)
-        page = ctx.new_page()
-        guard(page, url)
-        page.goto(f'{base}/pipeline/views/{name}.svg', wait_until='networkidle')
-        page.screenshot(path=str(SHOTS / f'{out}.png'))
-        ctx.close()
-    step('cap views (front, side, top)', t0)
-
-
 if __name__ == '__main__':
     t = time.time()
     httpd, url = serve()
@@ -203,7 +186,6 @@ if __name__ == '__main__':
         b = p.chromium.launch(executable_path=CHROME, headless=True)
         stills(b, url)
         closeups(b, url)
-        capviews(b, url)
         motion(b, url)
         b.close()
     httpd.shutdown()

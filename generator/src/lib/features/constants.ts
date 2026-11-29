@@ -2,7 +2,7 @@
 // read them without loading replicad. Each feature module re-exports its own.
 import { M4 } from '../hardware.ts';
 
-// scripts/nut_pocket.py: the captive M4 nut pocket (features/nutPocketM4.ts).
+// Captive M4 nut pocket (features/nutPocketM4.ts).
 export const NP = {
   NUT_AF: M4.nutAF,
   NUT_M: M4.nutM,
@@ -41,7 +41,7 @@ export const HOOK_IF = {
   TONGUE_BACK_GAP: 0.3,    // tongue back 0.3 off the floor
   TONGUE_ARC_R: 23,        // the tongue's top arc (the Ø46 disc)
   TONGUE_CHAMFER: 0.4,     // bottom edges
-  FLANK_RIB_CRUSH: 0.15,   // only with fit 0: two R0.3 ramped ribs (fit-coupon-2 pair 4)
+  FLANK_RIB_CRUSH: 0.15,   // only with fit 0: two R0.3 ramped ribs
   LOCK_Y: 24.5,            // the M3 lock axis (along z)
   LOCK_BORE_R: 1.65, LOCK_BORE_Z0: -27, LOCK_BORE_L: 18,
   LOCK_HEAD_R: 3.15, LOCK_HEAD_Z0: -34, LOCK_HEAD_L: 15,   // the head recess, bearing at z -19

@@ -3,8 +3,7 @@
 //   - the build (demo/serve.mjs) fills the licences page (/licences/: web/licences/index.html's <!--notices-->) from it,
 //     writes each licence text the packages carry beside it (/licences/*.txt; the texts no package carries are
 //     committed there: web/licences/*.txt), and refuses to finish when the list and the built site disagree;
-//   - the repository's THIRD_PARTY_NOTICES.md is written from it (`--write`) and checked against it (`--check`), with
-//     what the repository uses beside the site (the Wood096 textures of the renders);
+//   - the repository's THIRD_PARTY_NOTICES.md is written from it (`--write`) and checked against it (`--check`);
 //   - demo/sitecheck.mjs runs noticeProblems on a built folder, with negatives.
 // The check reads what ships, not package.json: each component has marks, pieces of its own code or strings that
 // survive bundling and linking, in the bundles (generator/app.js, worker.js) and in the OpenCascade wasm (its strings:
@@ -15,8 +14,8 @@
 // licences page must carry every licence text whole, the Open CASCADE exception's notice and the source archives.
 //   node --import ./deps.mjs demo/notices.mjs --write | --check
 //   node --import ./deps.mjs demo/notices.mjs --library-changed "<what your build changes>"   (the notice's replacement steps)
-// The OpenCascade section is demo/notice-opencascade.md (its revisions, the upstream changes, the corresponding source
-// and how to rebuild or replace the library), from the source work of 2026-11-28; {{lgpl}} and {{own}} are its links.
+// The OpenCascade section is demo/notice-opencascade.md (revisions, upstream changes, corresponding source,
+// and rebuild/replacement instructions); {{lgpl}} and {{own}} are its link placeholders.
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -346,9 +345,8 @@ ${items}
 </section>`;
 }
 
-/** The repository's THIRD_PARTY_NOTICES.md: the same list, and what the repository uses beside the site. */
-export function noticesMarkdown(root, read) {
-  const tex = JSON.parse(readFileSync(join(root, 'drawings', 'textures', 'LICENSE.json'), 'utf8'));
+/** The repository's THIRD_PARTY_NOTICES.md: generated from the same list checked against the built site. */
+export function noticesMarkdown(_root, read) {
   const fence = (s) => ['```text', s.trim(), '```'];
   const parts = ['# Third-party notices', '',
     'This project\'s own code is under the MIT licence (`LICENSE`); its parts, drawings, pictures and texts, and the files',
@@ -366,10 +364,6 @@ export function noticesMarkdown(root, read) {
     }
     for (const t of c.texts) parts.push(`#### ${t.title}`, '', ...fence(textOf(t, read)), '');
   }
-  parts.push('## Used by the repository, not shipped by the website', '',
-    `### ${tex.asset} textures (${tex.author})`, '', `Used for ${tex.use}. Not part of the website.`, '',
-    `- Licence: ${tex.license} (${tex.license_url}).`, `- Source: ${tex.source}`, `- Download: ${tex.download}`,
-    ...tex.files.map((f) => `- \`drawings/textures/${f.file}\`: sha256 ${f.sha256}`), '');
   return parts.join('\n');
 }
 

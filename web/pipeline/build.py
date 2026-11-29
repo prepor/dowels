@@ -11,8 +11,6 @@ import json, math, os, time
 from collections.abc import Mapping
 from pathlib import Path
 import numpy as np
-import shapely
-from shapely.geometry import Polygon
 import draw
 import scenes
 
@@ -134,7 +132,7 @@ def make(scene, lname, view, seed, k=1.0, wob=0.35, fill=False, hatch=True, ss=2
          tone_fn=None, extra_fam=()):
     L = RAW[scene]['layers'][lname]
     lay = draw.Layer(L, view, ss=ss, seed=seed, sil_gap=sil_gap)
-    lines = lay.lines(min_len=lw_min) + lay.mesh_lines()
+    lines = lay.lines(min_len=lw_min)
     tone, mats = lay.tone()
     if tone_fn:
         tone = tone_fn(lay, tone, mats)
@@ -148,7 +146,6 @@ def make(scene, lname, view, seed, k=1.0, wob=0.35, fill=False, hatch=True, ss=2
 
 
 ROLE_W = {'heavy': 'w3', 'edge': 'w2', 'soft': 'w1', 'echo': 'e2', 'room': 'wr'}
-RANK = {'heavy': 0, 'edge': 1, 'room': 1, 'soft': 2, 'echo': 3}
 
 
 def emit_lines(lines):
@@ -214,14 +211,7 @@ def room_tone_fn(scene, view):
     f, E = sc['f'], np.array(sc['eye'])
     M = np.array(camera(scene))
     sun = np.array(scenes.SUN); sun = sun / np.linalg.norm(sun)
-    patches = []
-    for pane in scenes.window_panes():
-        P = np.array(pane, float)
-        t = (scenes.FLOOR - P[:, 2]) / sun[2]
-        Q = P + t[:, None] * sun
-        patches.append(Polygon(Q[:, :2]))
-    patch = shapely.union_all(patches)
-    wc = np.array(scenes.light_centre())
+    wc = np.array(scenes.LIGHT)
 
     def fn(lay, tone, mats):
         R = lay.R
@@ -245,29 +235,27 @@ def room_tone_fn(scene, view):
         right = wall & (nw[..., 0] > 0.7) & (x < scenes.ROOM_X[0] + 5)
         t[right] = 0.5
         reveal = wall & (y < -1) & (np.abs(nw[..., 1]) < 0.5)
-        t[reveal & (nw[..., 0] > 0.5)] = 0.62                    # the reveal side the sun does not reach
+        t[reveal & (nw[..., 0] > 0.5)] = 0.62
         t[reveal & (nw[..., 0] < -0.5)] = 0.06
         t[reveal & (nw[..., 2] < -0.5)] = 0.55
         t[reveal & (nw[..., 2] > 0.5)] = 0.05
         floor = mats == 'floor'
         fd = np.hypot(x - wc[0], y)
         t[floor] = (0.30 + 0.25 * np.clip(fd / 3000, 0, 1))[floor]
-        lit = floor & shapely.contains_xy(patch, x, y)
-        t[lit] = 0.02
         frame = mats == 'frame'
         lam = np.clip(-(nw @ sun), 0, 1)
         t[frame] = (0.05 + 0.32 * (1 - lam))[frame]
-        t[mats == 'leaf'] = 0.06                         # a door leaf (variant h2): background, nearly paper, as glass was
-        lay.wash = dict(back=back & ~reveal, left=left, right=right, floor=floor & ~lit,
+        t[mats == 'leaf'] = 0.06
+        lay.wash = dict(back=back & ~reveal, left=left, right=right, floor=floor,
                         shade=reveal & ((nw[..., 0] > 0.5) | (nw[..., 2] < -0.5)))
         return t
     return fn
 
 
 def wash_svg(lay, scene, view, W, H):
-    """Soft graphite tone (a blended-pencil wash) on walls and floor; sun patches and the window stay paper."""
+    """Soft graphite wash on walls and floor."""
     from skimage import measure
-    lc = scenes.light_centre()
+    lc = scenes.LIGHT
     win = view.px(project(scene, [(lc[0], -100, lc[1])])[0])[0]
     defs = (f'<defs><radialGradient id="wb" gradientUnits="userSpaceOnUse" cx="{win[0]:.0f}" cy="{win[1]:.0f}" r="{1.05 * W:.0f}">'
             '<stop offset=".12" stop-opacity="0"/><stop offset=".55" stop-opacity=".07"/><stop offset="1" stop-opacity=".16"/></radialGradient>'
@@ -425,16 +413,6 @@ def hero_finish(scene, state, W, Hh, view, lay, hat, pl, seed):
         for yb in np.arange(rng.uniform(200, 900), depth, rng.uniform(900, 1300)):
             fb += visible_runs(scene, view, R, densify([(x, yb, scenes.FLOOR + 0.5), (x + 142, yb, scenes.FLOOR + 0.5)], 10))
     extra.append(f'<path class="fb" d="{draw.d_of([draw.pencil(p, rng, 0.3) for p in fb])}"/>')
-    # glass: two short glints per pane
-    gl = []
-    for pane in scenes.window_panes():
-        P = np.array(pane, float)
-        x0, x1, z0, z1 = P[0, 0], P[1, 0], P[0, 2], P[2, 2]
-        for k in (0, 1):
-            a = (x0 + (0.22 + 0.12 * k) * (x1 - x0), -116, z0 + (0.5 + 0.08 * k) * (z1 - z0))
-            b = (x0 + (0.42 + 0.12 * k) * (x1 - x0), -116, z0 + (0.78 + 0.08 * k) * (z1 - z0))
-            gl += visible_runs(scene, view, R, densify([a, b], 10), rel=0.01)
-    extra.append(f'<path class="cn" d="{draw.d_of(gl)}"/>')
     if state == 'use':
         # the rackets' string beds (finer than their frames) and the overgrip wrap on their grips
         st, wr = [], []
@@ -453,16 +431,12 @@ def hero_finish(scene, state, W, Hh, view, lay, hat, pl, seed):
         extra.append(f'<path class="ln w1" d="{draw.d_of(cl)}"/>')
     body = (f'<rect class="paper" width="{W}" height="{Hh}"/>{wash_svg(lay, scene, view, W, Hh)}<g class="hx">{emit_hatch(hat)}</g>'
             + ''.join(extra) + f'<g class="lx">{emit_lines(pl)}</g>')
-    # Historical h2 title: preserve the approved hero bytes (the names describe its example objects).
     title = {'use': 'The wall in use: five wooden rods on band wall clamps; a baseball cap hanging from a hook by '
                     'its strap, a tote and keys on hooks, a shelf with books and a plant, a tennis and a squash racket '
-                    'in their holder and a floor pump standing in its holder, in a room with a sunny window.',
+                    'in their holder and a floor pump hanging in its holder, beside an interior door.',
              'system': 'The system alone: rods, wall clamps, hook clamps, hooks, shelf brackets, '
-                       'the pump holder and the racket holder, in a room with a window.',
-             'frame': 'The frame alone: five wooden rods on their band wall clamps, in a room with a window.'}[state]
-    if scenes.OPENING == 'door':                         # (a variant) the door instead of the window, the pump hanging
-        title = (title.replace('in a room with a sunny window', 'beside an interior door').replace('in a room with a window', 'beside an interior door')
-                 .replace('a floor pump standing in its holder', 'a floor pump hanging in its holder'))
+                       'the pump holder and the racket holder, beside an interior door.',
+             'frame': 'The frame alone: five wooden rods on their band wall clamps, beside an interior door.'}[state]
     size = write(f'hero-{scene}-{state}', W, Hh, body, 'dw-hero', title)
     if os.environ.get('DOWELS_OCCLUSION_CACHE'):
         occlusion_cache(scene, state, view, R, lines)
@@ -653,61 +627,6 @@ FAMILY_TALL = dict(size=(760, 1360), s=2.6, clamp=(390, 250), clamp_layer='clamp
     'hook-j': (290, 70), 'hook-j-deep': (640, 70), 'hook-horn-35': (290, 450), 'hook-soft-45': (640, 450),
     'ring-holder': (300, 660), 'yours': (660, 660), 'shelf': (300, 880), 'u-holder': (690, 900)})
 
-def SPEC_PARTS(scene):
-    return scenes.spec()['scenes'][scene]['layers']['v']['own']
-
-
-@timed('cap view')
-def capview(scene, s=3.6, seed=31):
-    """an orthographic pencil close-up of the cap and everything around it (front, side, top), from the hero's solids"""
-    L = RAW[scene]['layers']['v']
-    bb = own_bbox(L)
-    view = draw.View.fit(bb, s, (30, 30, 30, 30))
-    lay, fl, hat, pl = make(scene, 'v', view, seed=seed, k=0.9, wob=0.25, lw_min=0.8)
-    rng = np.random.default_rng(seed + 3)
-    sm = []
-    zmax = max(p['wclip'][1][2] for p in SPEC_PARTS(scene))
-    for line in scenes.bcap_seams():
-        line = np.array(line)
-        line = line[line[:, 2] <= zmax]                    # the top view is cut at z 1300: no seam above the cut
-        if len(line) > 1:
-            sm += [draw.pencil(r, rng, 0.2) for r in visible_runs(scene, view, lay.R, densify(line, 3), tol=0.6, min_len=2)]
-    body = (f'<rect class="paper" width="{view.w}" height="{view.h}"/><g class="hx">{emit_hatch(hat)}</g>'
-            f'<g class="lx">{emit_lines(pl)}</g><path class="ln w1" d="{draw.d_of(sm)}"/>')
-
-    out = HERE / 'views'
-    out.mkdir(exist_ok=True)
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {view.w} {view.h}" width="{view.w}" height="{view.h}">'
-           f'<title>{scene}</title><style>{draw.STYLE}</style>{body}</svg>')
-    (out / f'{scene}.svg').write_text(svg)
-    print(f'        views/{scene}.svg {len(svg) / 1024:.0f} KB')
-
-
-@timed('option panel')
-def option_panel(name, crop, W0=1100, aspect=1.15, seed=21):
-    """a garment option on the top hook, cropped from the hero's own camera and scale (for the comparison sheet)"""
-    v0, H0 = hero_view('opts', W0, aspect, name)
-    x0f, y0f, x1f, y1f = crop
-    Wp, Hp = int((x1f - x0f) * W0), int((y1f - y0f) * H0)
-    view = draw.View(v0.s, v0.x0 + x0f * W0 / v0.s, v0.y1 - y0f * H0 / v0.s, Wp, Hp)
-    lay, fl, hat, pl = make('opts', name, view, seed=seed, k=0.9, wob=0.3, lw_min=1.0, sil_gap=60.0,
-                            tone_fn=room_tone_fn('opts', view), extra_fam=ROOM_FAM)
-    extra = ''
-    if name == 'bcap':                                   # the crown's panel seams
-        rng = np.random.default_rng(seed + 3)
-        sm = []
-        for line in scenes.bcap_seams():
-            sm += [draw.pencil(r, rng, 0.2) for r in visible_runs('opts', view, lay.R, densify(np.array(line), 3), rel=0.0015, min_len=2)]
-        extra = f'<path class="ln w1" d="{draw.d_of(sm)}"/>'
-    body = (f'<rect class="paper" width="{Wp}" height="{Hp}"/>{wash_svg(lay, "opts", view, Wp, Hp)}'
-            f'<g class="hx">{emit_hatch(hat)}</g><g class="lx">{emit_lines(pl)}</g>{extra}')
-    n = {}
-    for l in pl:
-        if l.get('kind') == 'mesh':
-            n[l['role']] = n.get(l['role'], 0) + 1
-    print(f'        {name}: garment lines by weight {n}')
-    write(f'opt-{name}', Wp, Hp, body, 'dw-hero', f'Garment option: {name} on the top hook')
-
 
 if __name__ == '__main__':
     t = time.time()
@@ -717,10 +636,9 @@ if __name__ == '__main__':
         META.update(json.loads(mp.read_text()))
     want = lambda n: not only or n in only
     if want('hero'):
-        with scenes.hero():                              # the page's hero: scenes.HEROES[scenes.HERO]
-            for st, seed in (('use', 11), ('system', 12), ('frame', 13)):
-                hero('room', st, 1100, 1.15, seed)
-                hero('room_m', st, 780, 0.8, seed)
+        for st, seed in (('use', 11), ('system', 12), ('frame', 13)):
+            hero('room', st, 1100, 1.15, seed)
+            hero('room_m', st, 780, 0.8, seed)
     if want('xhook'):
         exploded('xhook', scenes.AXES_HOOK, 'Exploded hook clamp: the rear half and its two M4 nuts behind the rod, the front '
                  'and its two M4 bolts, the cover, the J hook dropping into the slot, its M3 nut and the M3 lock screw from below.')
@@ -738,8 +656,5 @@ if __name__ == '__main__':
         family(FAMILY_TALL, 'family-tall')
     if want('print'):
         print_bed()
-    if want('capviews'):
-        for sc in ('capfront', 'capside', 'captop'):
-            capview(sc)
     mp.write_text(json.dumps(META, indent=1))
     print(f'build total {time.time() - t:.1f} s')

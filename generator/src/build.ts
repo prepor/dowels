@@ -1,16 +1,8 @@
-// Build every part of the chosen families at one rod diameter (Node), guard each, export it:
-//   node --import ./deps.mjs src/build.ts [--family band|hook-clamp|all] [--rod 22] [--options '{"n": 7}'] [--out out]
-//     [--serial] [--if-stale]
-// --options: the family's own parameters (rail C: n, pitch, maxLen), JSON, default the family's defaults.
-// Per part: the STEP file in the clamp-local frame (as cad/**/*.step) and the print-pose STL at the FreeCAD part's own
-// tessellation (as print/**/*.stl), in out/<family>/; out/<family>/build.json records the audit, the timings, the
-// print translation and the datums the parity harness needs. Exits 1 if any part fails its guard.
-// Every part builds in its own process (`--part <family>/<code>`), all in parallel: the stage takes its slowest part's
-// time, not its slowest family's (the machine is often loaded by other work; AGENTS.md budgets). --serial: one process.
-// A family with prepare steps (src/lib/family.ts sweep.prepare: rail C's band support; the U holder's collar,
-// cavities and body, the ring coupon's ring groups) runs them first, each stage in its own process, the waves in
-// turn, into a run cache its parts read (never one worker for the whole U holder). Each process stops at 30 s (a failed
-// part, not a hung stage).
+// Build and export STEP + print-pose STL files for one or more families at a given dowel diameter:
+//   node --import ./deps.mjs src/build.ts [--family band|hook-clamp|all] [--rod 22] [--options '{"n": 7}']
+//     [--out out] [--serial] [--if-stale]
+// Each part builds in its own child process with a 30 s limit (or sequentially with --serial) and writes
+// out/<family>/{<code>.step,<code>.stl,build.json}. Exits 1 if any part fails its geometry guard.
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +13,6 @@ const ms = (t: number) => Math.round((performance.now() - t) * 10) / 10;
 const argv = process.argv.slice(2);
 const arg = (name: string, dflt: string) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : dflt);
 const HERE = dirname(fileURLToPath(import.meta.url));
-// DOWEL_OUT: another out/ (a run beside another, a test): every stage reads and writes there
 const OUT = resolve(arg('--out', process.env.DOWEL_OUT ?? join(HERE, '..', 'out')));
 const ROD = Number(arg('--rod', '22'));
 const OPTIONS = JSON.parse(arg('--options', '{}')) as Record<string, unknown>;
@@ -29,13 +20,12 @@ const load0 = loadavg()[0];
 
 const { FAMILIES, family } = await import('./families/index.ts');
 const { partsOf, runCache } = await import('./lib/family.ts');
-// DOWEL_BUILD_LIMIT_MS: a shorter limit, for the orchestration's own negative (src/families/accessories/runner_check.py)
 const PROCESS_LIMIT_MS = Number(process.env.DOWEL_BUILD_LIMIT_MS ?? 30_000);
 const which = arg('--family', 'all');
 const ids = which === 'all' ? FAMILIES.map((f) => f.id) : which.split(',');
 const partFile = (id: string, code: string) => join(OUT, id, `part-${code}.json`);
 
-/** Build, guard and export one part in this process; its record goes to out/<family>/part-<code>.json. */
+/** Build, guard and export one part in this process; writes out/<family>/part-<code>.json. */
 async function buildOne(id: string, code: string) {
   const f = family(id), p = f.params(ROD, undefined, OPTIONS);
   const spec = partsOf(f, p).find((s) => s.code === code)!;
@@ -51,17 +41,13 @@ async function buildOne(id: string, code: string) {
     t = performance.now();
     const step = await stepBytes(shape);
     writeFileSync(join(dir, `${code}.step`), step);
-    const { bytes: stl, dropped, translation } = printStl(shape, spec.printRotation, spec.mesh, `dowel generator ${code}`,
-      spec.pose ?? 'centre');
+    const { bytes: stl, dropped, translation } = printStl(shape, spec.printRotation, spec.mesh, `dowel generator ${code}`);
     writeFileSync(join(dir, `${code}.stl`), stl);
     const exportMs = ms(t);
     rec = { ok: true, build_ms: buildMs, export_ms: exportMs, ...audit, print_rotation: spec.printRotation,
       print_translation: translation, mesh: spec.mesh, step: `${id}/${code}.step`, stl: `${id}/${code}.stl`,
       step_bytes: step.length, stl_bytes: stl.length, stl_triangles: stl.readUInt32LE(80),
-      stl_zero_area_triangles_dropped: dropped, freecad: spec.freecad ?? null, parity: spec.parity,
-      expected_solids: spec.solids ?? 1, inner_shells: spec.innerShells ?? 0, print_budget: spec.printBudget ?? 'one',
-      pose: spec.pose ?? 'centre', ...(spec.feature ? { feature: true } : {}),
-      // the params' warnings (the accessories': fits outside the CAD qualification band, the plug clearance)
+      stl_zero_area_triangles_dropped: dropped, expected_solids: spec.solids ?? 1, inner_shells: spec.innerShells ?? 0,
       ...((p as { warnings?: string[] }).warnings?.length ? { warnings: (p as { warnings: string[] }).warnings } : {}) };
     console.log(`PASS ${id} ${code}: build ${buildMs} ms, export ${exportMs} ms, volume ${audit.volume.toFixed(3)} mm³, `
       + `${audit.faces} faces, ${stl.readUInt32LE(80)} triangles`);
@@ -70,16 +56,14 @@ async function buildOne(id: string, code: string) {
     rec = { ok: false, error: String((err as Error).message ?? err) };
     console.log(`FAIL ${id} ${code} Ø${ROD}: ${(err as Error).message ?? err}`);
   }
-  // test hooks (src/buildNegatives.ts): exit 0 without a record; die after a successful record. Neither may pass.
+  // Test hooks for tests/build-negatives.ts.
   if (process.env.DOWEL_BUILD_INJECT === `exit-before-record:${id}/${code}`) process.exit(0);
   writeFileSync(partFile(id, code), JSON.stringify(rec));
-  // test hook (src/buildNegatives.ts): the process dies after its successful record, which must not pass the part
   if (process.env.DOWEL_BUILD_INJECT === `signal-after-record:${id}/${code}`) process.kill(process.pid, 'SIGTERM');
   return rec.ok === true;
 }
 
-/** out/<family>/build.json from its parts' records. A part passes only when its record says so AND its process
- *  exited 0 (`exits`: each part process's exit, 'ok' or why not; a record written before a crash proves nothing). */
+/** Combine per-part records into out/<family>/build.json. A part passes only if its record is ok AND its process exited 0. */
 function writeReport(id: string, codes: string[], occt: unknown, familyMs: number, exits?: Map<string, string>) {
   const f = family(id), p = f.params(ROD, undefined, OPTIONS);
   const parts: Record<string, unknown> = {};
@@ -93,17 +77,16 @@ function writeReport(id: string, codes: string[], occt: unknown, familyMs: numbe
     }
   }
   const report = { family: id, label: f.label, rod_d: ROD, options: OPTIONS, fits: (p as { fits: unknown }).fits,
-    notes: f.notes(p), datums: f.datums(p), node: process.version, replicad: '1.2.0', 'replicad-opencascadejs': '1.1.0',
+    notes: f.notes(p), node: process.version, replicad: '1.2.0', 'replicad-opencascadejs': '1.1.0',
     load_1min: [load0, loadavg()[0]], timing_ms: { family: familyMs, occt }, parts };
   writeFileSync(join(OUT, id, 'build.json'), JSON.stringify(report, null, 2) + '\n');
   console.log(`${id}: ${familyMs} ms -> ${join(OUT, id, 'build.json')}`);
   return Object.values(parts).every((x) => (x as { ok: boolean }).ok);
 }
 
-// --if-stale (parity.sh after check.sh): reuse out/ when every family's build.json is at these parameters, lists exactly
-// the family's parts at them, every one built ok, and every part's STEP and STL exists and is newer than every source file
-// of the generator (src/, package-lock.json); else build. A self-test runs every time: the same out/ with one expected
-// STEP missing must be stale.
+// --if-stale: reuse out/ when every family's build.json matches these parameters, lists every expected part as ok,
+// and all STEP/STL files are newer than generator sources (src/, package-lock.json); otherwise rebuild.
+// Includes an automatic self-test that missing STEP files are detected as stale.
 if (argv.includes('--if-stale')) {
   const { existsSync, readdirSync, statSync } = await import('node:fs');
   const newest = (dir: string): number => readdirSync(dir, { withFileTypes: true }).reduce((m, e) => Math.max(m,

@@ -8,10 +8,10 @@ name: Build and deploy dowels.prepor.dev
 # The Pages project (prepor-dev-dowels), its custom domain (dowels.prepor.dev) and its DNS record are made once by
 # hand, not here. No step prints an API response, an account or zone id, or anything derived from a secret.
 #
-# What runs here needs neither FreeCAD nor the maintainer's Mac. The timed check scripts (generator/*.sh,
+# What runs here needs neither FreeCAD nor the maintainer's Mac. The timed check scripts (generator/scripts/*.sh,
 # web/check.sh) stay local gates: their 30 s limits are tuned for that machine and most need FreeCAD or Chrome. The
 # names scan here reads only the built files: it does NOT cover what the generator page makes in a browser (the kit
-# zip, STL and STEP files and their names). That is the `names` check of generator/page.sh, a local gate before a push.
+# zip, STL and STEP files and their names). That is the `names` check of generator/scripts/page.sh, a local gate.
 
 on:
   push:

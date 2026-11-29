@@ -1,5 +1,5 @@
-// scripts/accessories.py build(), the hook clamp (M4 only): clamp-rear, clamp-front, cover. Same order of operations,
-// same tools, same fits as FreeCAD; every number comes from hookClampParams(rodDiameter, fits).
+// Hook clamp (M4): rear saddle, upright front with dovetail receiver and hidden M3 lock, optional cover.
+// Every dimension comes from hookClampParams(rodDiameter, fits).
 import type { Shape3D } from 'replicad';
 import { box, chamferWhere, cyl, filletWhere } from '../../lib/geom.ts';
 import { outlinePrism, supportFreeSegments } from '../../lib/features/outlines.ts';
@@ -26,8 +26,8 @@ export function buildFront(p: HookClampParams): Shape3D {
   const depth = 33.3 + p.DY;                   // ACC 33.3 - FRONT_SETBACK: back face -5.3 to the face
   // ACC fuses the disc with the outline's foot below z -14 (FrontLowerFoot). That union IS the outline prism: the
   // outline is the disc's arc above its 45-deg tangent points (z -R / sqrt 2 < -14 for every disc >= Ø40). replicad's
-  // refined fuse of the two coincident cylinder faces returns an invalid solid here (48186.97 instead of 47868.59 mm³,
-  // FreeCAD's FrontUprightBlank), so the port extrudes the outline directly: the same solid, no fragile boolean.
+  // refined fuse of the two coincident cylinder faces returns an invalid solid here (48186.97 instead of 47868.59 mm³),
+  // so the front extrudes the outline directly: the same solid, no fragile boolean.
   if (!(p.DISC_R / Math.SQRT2 > -p.FRONT_FOOT_TOP)) throw new Error(`disc R${p.DISC_R}: the foot reaches above z ${p.FRONT_FOOT_TOP}`);
   let front = outlinePrism(supportFreeSegments(p.OUTLINE), p.FRONT_BACK, depth);
   front = filletWhere(front, 1.5, (b) => b.yLen < 0.01 && !(b.zLen < 0.01 && Math.abs(b.zMin + p.DISC_R) < 0.01),
@@ -39,8 +39,8 @@ export function buildFront(p: HookClampParams): Shape3D {
   return receiver(front, p.DY, true);
 }
 
-/** The open-top U cover: 4.3 on the front face, built in ACC's legacy frame (face at y 28) and moved by DY, as
- *  FreeCAD's App::Link. */
+/** The open-top U cover: 4.3 on the front face, built in the hook's own frame (face at y 28) and moved by
+ *  DY. */
 export function buildCover(p: HookClampParams): Shape3D {
   const faceY = HOOK_IF.FACE_Y, bedY = faceY + p.COVER_T;
   let cover = outlinePrism(supportFreeSegments(p.OUTLINE), faceY, p.COVER_T);
@@ -53,7 +53,7 @@ export function buildCover(p: HookClampParams): Shape3D {
   // ACC: "Retain the primitive-by-primitive union: OCC fails when refined, pre-fused tangent rib/cone seams are joined
   // at the seating plane." The hook cover's leads have a 0.15 flat tip.
   cover = fusePlugs(cover, plugPrimitives([-p.BOLT_X, p.BOLT_X], faceY - p.PLUG_L, { crush: p.COVER_PLUG_CRUSH, leadTipR: 0.15 }));
-  // From a 0.50 grip the webs join the standing-off ribs to the core (none at Andrey's 0.25)
+  // From 0.50 grip up, attachment webs join standing-off ribs to the core (none at default 0.25)
   for (const web of plugWebs([-p.BOLT_X, p.BOLT_X], faceY - p.PLUG_L, p.COVER_PLUG_CRUSH)) cover = cover.fuse(web);
   return cover.translate([0, p.DY, 0]);
 }

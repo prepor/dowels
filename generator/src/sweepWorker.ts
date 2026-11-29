@@ -30,8 +30,8 @@ const msg = (e: unknown) => (e instanceof Error ? e.message : `OCCT exception ${
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 function buildAll(f: Family<any>, p: any, rod: number, row: RodRow, builders?: Record<string, (p: any) => Shape3D>, share = false) {
   const shapes: Record<string, Shape3D> = {};
-  const specs = partsOf(f, p), printed = specs.filter((s) => !s.feature);
-  for (const [code, build] of Object.entries(builders ?? Object.fromEntries(printed.map((s) => [s.code, s.build])))) {
+  const specs = partsOf(f, p);
+  for (const [code, build] of Object.entries(builders ?? Object.fromEntries(specs.map((s) => [s.code, s.build])))) {
     const t = performance.now();
     try {
       const shape = build(p);

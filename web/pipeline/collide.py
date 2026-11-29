@@ -1,34 +1,17 @@
-"""Physical-plausibility check for the hero wall: nothing cuts into anything, nothing floats, every hook is placeable.
+"""Physical-plausibility check for the hero wall: no collisions, no floating items, valid hook placement.
 
     DOWELS_HERE=pipeline DOWELS_SPEC=spec.json freecadcmd pipeline/collide.py
-    (DOWELS_SCENE / DOWELS_LAYER check another layer, e.g. opts / hoodie for the garment-options sheet;
-     DOWELS_VARIANTS=list.json with DOWELS_SPEC=hero-variants/build/spec_full.json checks the hero variants;
-     DOWELS_COLLIDE_FULL=1 is the slow --full run: every distance again on the whole solids, as before the speed-up)
+    (DOWELS_COLLIDE_FULL=1 re-measures every distance on whole solids for verification)
 
-Exact FreeCAD solids from the scene spec, the very solids the hero drawings are made from, every boolean solid by
-solid (fc_extract.contact): a boolean against a compound of overlapping solids comes back empty, which is how the
-revision-5 cap went through rods 4 and 5 and the wall unseen.
-  1. Collisions: every held object (each book on its own, the board, plant, keys, the cap, tote, pump, both rackets)
-     against every other object: rods, wall clamps, hook clamps, covers, heads, the shelf, the other held objects,
-     and every room part in the scene (walls, floor, window or door, skirting, switch, ceiling). A penetration whose
-     estimated depth (fc_extract.contact) is over 0.5 mm fails; shallower overlaps are listed as contacts.
-  2. Supports: each held object must touch (within 0.3 mm) everything scenes.HELD_SUPPORTS names for it (the distance
-     is the exact solid-to-solid one, measured on the faces near each other: gap / solid_gap, self-tested at start);
-     'on:' means it rests on it (a 0.3 mm drop would cut into it); 'group:part' names one part of a group.
-     'clear:floor:30' means it hangs at least 30 mm above the floor (the hanging pump of hero variant v1).
-  3. Placement: every hook clamp inside the band-clamp height windows (README, kept 10 mm inside), at least 135 mm
-     from the next one on its rod, holders on neighbouring rods separated by their footprint, height and lift path.
-  4. States: in the scene specs, "The system" is "In use" without the held objects, "The frame" is a subset of the
-     system, and the phone camera's spec lists the same parts as the desktop one (the drawings are not compared).
-  5. Negatives (always run; only the moved object is re-tested): Andrey's case (the revision-5 cap), the cap pushed 5 mm
-     into rod 4, sunk into the Horn, lifted off it, a racket sunk into its rims or lifted off them, a book pushed into
-     its neighbour, a racket 0.39 mm and the tote 1.08 mm off their supports (inside and just past the distance's
-     first face margin), the U holder back at z 100, two hooks 60 mm apart on one rod; with a hanging pump (the
-     page's hero h2) also the pump standing on the floor, lifted off its ring, and lowered 3 mm into the floor. Each must
-     fail with the problem it was made for, not just any problem. The variants run adds two room negatives (a pump sunk
-     into the floor, the shelf board pushed into the corner wall); a hanging pump is first lowered by its clearance.
-The page's hero is checked in its own layout (scenes.hero(): scenes.HEROES[scenes.HERO]).
-Exits 1 if the wall fails or a negative passes. Prints the time of every step.
+Checks exact FreeCAD solids built from the scene spec (solid by solid):
+  1. Collisions: every held object against every other object and room surface (> 0.5 mm penetration fails).
+  2. Supports: each held object touches its declared support(s) within 0.3 mm ('on:' verifies vertical support;
+     'clear:floor:30' verifies hanging clearance above the floor).
+  3. Placement: hook clamps inside band-clamp height windows (>= 10 mm margin), >= 135 mm spacing per dowel,
+     neighbouring holders separated by footprint/height/lift path.
+  4. States: frame <= system <= use, and desktop/phone specs list identical wall parts.
+  5. Negatives: colliding cap, pushed/sunk/lifted items, invalid placements, pump touching/sunk into floor.
+Exits non-zero if any check fails or any negative is missed.
 """
 import json, math, os, sys, time
 sys.argv = [sys.argv[0]]
@@ -36,19 +19,17 @@ HERE = os.environ['DOWELS_HERE']
 SPEC = json.load(open(os.environ['DOWELS_SPEC']))
 exec(open(os.path.join(HERE, 'fc_extract.py')).read().split("only = [x for x")[0])
 sys.path.insert(0, HERE)
-import numpy as np
 import scenes
 import Part
 import FreeCAD as App
 
-TOUCH, DEPTH, ATTACH, SAMPLE_DEPTH = 0.3, 0.5, 4.0, 1.0
+TOUCH, DEPTH = 0.3, 0.5
 T0 = time.time()
 FULL = os.environ.get('DOWELS_COLLIDE_FULL') == '1'
-FULL_DIFF = []                   # --full: (fast, reference) for every distance measured
+FULL_DIFF = []
 
 
 def box_dist(b1, b2):
-    """the distance between two bounding boxes: no point of the shapes inside them is closer than this"""
     dx = max(0.0, b1.XMin - b2.XMax, b2.XMin - b1.XMax)
     dy = max(0.0, b1.YMin - b2.YMax, b2.YMin - b1.YMax)
     dz = max(0.0, b1.ZMin - b2.ZMax, b2.ZMin - b1.ZMax)
@@ -62,22 +43,13 @@ def near_faces(s, box, r):
 
 
 def inside(x, y):
-    """some boundary piece of x lies inside the solid y: one point of every shell of x (of every face, or edge, when x
-    has no shells), each tested against y. When the two boundaries do not meet, each connected shell lies wholly inside
-    y or wholly outside it, so one point a shell decides it, cavity shells included."""
     if not y.Solids or not x.BoundBox.intersect(y.BoundBox):
         return False
     return any(y.isInside(c.Vertexes[0].Point, 0.0, True) for c in (x.Shells or x.Faces or x.Edges) if c.Vertexes)
 
 
 def solid_gap(sa, sb):
-    """exactly sa.distToShape(sb)[0], measured only on the faces near the other solid. The faces whose boxes come within
-    r of the other solid's box hold the two closest boundary points whenever those are within r, so a face distance
-    d <= r is the boundary distance itself; otherwise r grows (x4) up to the whole solids. Two solids whose boundaries
-    stay d > 0 apart still overlap if a boundary piece of one lies inside the other (a solid inside another, or
-    through a cavity): then, as OpenCascade gives for solids, the distance is 0. If the two overlap and their boundaries
-    do not meet, the overlap's own boundary is made of boundary points of one lying inside the other, so some whole
-    shell lies inside the other solid and `inside` finds it."""
+    """Exact minimum boundary distance between two solids via expanding nearby-face search, with shell-containment check."""
     r = box_dist(sa.BoundBox, sb.BoundBox) + 1.0
     na, nb = len(sa.Faces), len(sb.Faces)
     while True:
@@ -95,12 +67,7 @@ def solid_gap(sa, sb):
 
 
 def gap(a, b):
-    """the smallest distance between two shapes, solid by solid (0 when they touch or overlap). fc_extract.gap
-    measured every pair of whole solids with OpenCascade (34 s of the live hero's 50 s); here solid pairs go nearest
-    bounding box first, a pair whose boxes are farther than the best so far is skipped, and each pair is measured on its
-    nearby faces only, its overlap decided shell by shell (solid_gap). The same number wherever OpenCascade's own
-    answer is right. For hollow solids OpenCascade depends on shell order (two overlapping hollow boxes: 2 mm in
-    one order, 0 in the other); this one gives 0 in both, as their 5824 mm^3 overlap says."""
+    """Smallest distance between two shapes, solid by solid (0 when touching or overlapping)."""
     pairs = sorted(((box_dist(sa.BoundBox, sb.BoundBox), i, j, sa, sb) for i, sa in enumerate(solids_of(a))
                     for j, sb in enumerate(solids_of(b))), key=lambda t: t[:3])
     best = math.inf
@@ -112,7 +79,7 @@ def gap(a, b):
             break
     if FULL:
         whole = min(sa.distToShape(sb)[0] for sa in solids_of(a) for sb in solids_of(b))
-        if abs(whole - best) > 1e-6:                # OpenCascade disagrees: the overlap volume says who is right
+        if abs(whole - best) > 1e-6:
             vol = sum(sa.common(sb).Volume for sa in solids_of(a) for sb in solids_of(b)
                       if sa.Solids and sb.Solids and sa.BoundBox.intersect(sb.BoundBox))
             whole = 0.0 if vol > 1e-6 else whole
@@ -121,11 +88,7 @@ def gap(a, b):
 
 
 def gap_selftest():
-    """solid_gap against the whole-solid distance: boxes just inside and just past the first face margin (1 mm), a
-    solid wholly inside another (both ways), a curved face; and hollow solids: two
-    hollow boxes whose boundaries stay 2 mm apart but whose walls overlap by 5824 mm^3, in both shell orders, must be
-    0; a box sitting free inside the other's cavity must be 2; a face inside a box, 0. Returns the failing cases and
-    the measured distances of the overlapping hollow boxes."""
+    """Verify solid_gap against whole-solid distances and overlapping/nested hollow solids."""
     box = lambda x, y, z, s=10.0: Part.makeBox(s, s, s, App.Vector(x, y, z))
     cube = lambda lo, hi: Part.makeBox(hi - lo, hi - lo, hi - lo, App.Vector(lo, lo, lo))
     hollow_a = cube(-10, 30).cut(cube(-6, 14))
@@ -142,9 +105,9 @@ def gap_selftest():
     bad, hollow_gaps = [], []
     for i, (a, b, want) in enumerate(cases):
         fast = solid_gap(a, b)
-        if want is None:                          # single-shell solids: OpenCascade's whole-solid distance is the truth
+        if want is None:
             ok_ = abs(fast - a.distToShape(b)[0]) <= 1e-6
-        else:                                     # hollow ones: the truth is the overlap volume (0 if they overlap)
+        else:
             vol = a.common(b).Volume if a.Solids and b.Solids else 0.0
             ok_ = abs(fast - want) <= 1e-6 and ((vol > 1e-6) == (want == 0.0) or not (a.Solids and b.Solids))
         if not ok_:
@@ -152,11 +115,12 @@ def gap_selftest():
         if 9 <= i <= 11:
             hollow_gaps.append((fast, a.distToShape(b)[0]))
     return bad, len(cases), hollow_gaps
+
+
 SC, LAYER = os.environ.get('DOWELS_SCENE', 'room'), os.environ.get('DOWELS_LAYER', 'use')
-ALL = SPEC['scenes'][SC]['layers'][LAYER]['own'] if SC in SPEC['scenes'] else []   # (the variants spec has its own)
+ALL = SPEC['scenes'][SC]['layers'][LAYER]['own']
 HELD = set(scenes.HELD_SUPPORTS)
-CACHE = {}
-PAIRS = {}                       # (object key, object key) -> (volume, depth): the variants share the system's pairs
+CACHE, PAIRS, KEYS = {}, {}, {}
 
 
 def step(msg, t):
@@ -164,7 +128,6 @@ def step(msg, t):
 
 
 def obj_of(p):
-    """one physical object: each book on its own, each room part on its own, everything else by its group"""
     if p.get('grp') == 'books':
         return p['id']
     if p.get('grp') == 'room':
@@ -179,38 +142,20 @@ def solid_of(p):
     return CACHE[key]
 
 
-def load_obj(path):
-    V, F = [], []
-    for line in open(path):
-        if line.startswith('v '):
-            V.append([float(x) for x in line.split()[1:4]])
-        elif line.startswith('f '):
-            F.append([int(x.split('/')[0]) - 1 for x in line.split()[1:4]])
-    return np.array(V), np.array(F)
-
-
 def build(parts, moves=None):
-    """solids per object (a list each, never one compound), and the cloth meshes {object: (V, F)}"""
     moves = moves or {}
-    shapes, meshes = {}, {}
+    shapes = {}
     KEYS.clear()
     for p in parts:
         o = obj_of(p)
         d = moves.get(o, (0, 0, 0))
         KEYS.setdefault(o, []).append(json.dumps(p, sort_keys=True) + json.dumps(list(d)))
-        if p.get('kind') == 'mesh':
-            V, F = load_obj(os.path.join(SPEC['project'], p['file']))
-            meshes[o] = (V + np.array(d) + np.array(p.get('move', (0, 0, 0))), F)
-            continue
         s = solid_of(p)
         if any(d):
             s = s.copy()
             s.translate(App.Vector(*d))
         shapes.setdefault(o, []).extend(solids_of(s))
-    return shapes, meshes
-
-
-KEYS = {}
+    return shapes
 
 
 def okey(o):
@@ -229,9 +174,7 @@ def compound(solids):
     return solids[0] if len(solids) == 1 else Part.makeCompound(solids)
 
 
-def collisions(shapes, meshes, only=None):
-    """penetrations deeper than DEPTH between a held object and anything; (problems, close pairs measured, contacts
-    within the allowance). Pairs whose bounding boxes are more than 0.5 mm apart cannot touch and are not measured."""
+def collisions(shapes, only=None):
     problems, pairs, contacts, done = [], 0, [], set()
     names = list(shapes)
     boxes = {k: bbox(v, 0.5) for k, v in shapes.items()}
@@ -253,28 +196,10 @@ def collisions(shapes, meshes, only=None):
                 contacts.append((a, b, round(vol, 2), round(depth, 2)))
             if depth > DEPTH:
                 problems.append(f'COLLISION {a} / {b}: about {depth:.1f} mm deep (estimated), {vol:.0f} mm^3')
-    for m, (V, F) in meshes.items():                       # a cloth: samples on it, inside any solid near it
-        if only and m not in only:
-            continue
-        E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]])
-        S = np.concatenate([V, V[F].mean(1), (V[E[:, 0]] + V[E[:, 1]]) / 2])
-        lo, hi = S.min(0) - 2, S.max(0) + 2
-        for name, solids in shapes.items():
-            for sub in solids:
-                bb = sub.BoundBox
-                if bb.XMax < lo[0] or bb.XMin > hi[0] or bb.YMax < lo[1] or bb.YMin > hi[1] or bb.ZMax < lo[2] or bb.ZMin > hi[2]:
-                    continue
-                sel = ((S[:, 0] > bb.XMin) & (S[:, 0] < bb.XMax) & (S[:, 1] > bb.YMin) & (S[:, 1] < bb.YMax)
-                       & (S[:, 2] > bb.ZMin) & (S[:, 2] < bb.ZMax))
-                skin = Part.makeCompound(sub.Faces)
-                deepest = max([skin.distToShape(Part.Vertex(App.Vector(*q)))[0] for q in S[sel]
-                               if sub.isInside(App.Vector(*q), 0.01, False)] or [0.0])
-                if deepest > SAMPLE_DEPTH:
-                    problems.append(f'COLLISION {m} cloth / {name}: {deepest:.1f} mm deep')
     return problems, pairs, contacts
 
 
-def supports(shapes, meshes, parts, only=None):
+def supports(shapes, parts, only=None):
     problems = []
 
     def support(sup):
@@ -282,24 +207,19 @@ def supports(shapes, meshes, parts, only=None):
             return shapes[sup]
         g, i = sup.split(':')
         return [s for p in parts if p.get('grp') == g and p.get('id') == i for s in solids_of(solid_of(p))]
-    for a in [k for k in list(shapes) + list(meshes) if k in HELD]:
+
+    for a in [k for k in shapes if k in HELD]:
         if only and a not in only:
             continue
         for sup in scenes.HELD_SUPPORTS[a]:
-            if sup.startswith('clear:'):                  # it hangs: at least this far above the floor (clear:floor:30)
+            if sup.startswith('clear:'):
                 _, what, mm = sup.split(':')
                 g = bbox(shapes[a]).ZMin - scenes.FLOOR
                 if g < float(mm):
-                    problems.append(f'TOUCHES {a}: {max(g, 0.0):.1f} mm above the {what}; it must hang at least {mm} mm clear')
+                    problems.append(f'TOUCHES {a}: {max(g, 0.0):.1f} mm above the {what}; must hang at least {mm} mm clear')
                 continue
             rests = sup.startswith('on:')
             sup = sup[3:] if rests else sup
-            if a in meshes:                                 # a cloth-only garment: its nearest samples
-                V = meshes[a][0]
-                d = min(compound(support(sup)).distToShape(Part.Vertex(App.Vector(*q)))[0] for q in V[::25])
-                if d > ATTACH:
-                    problems.append(f'FLOATS {a}: {d:.1f} mm from {sup}')
-                continue
             if sup == 'floor':
                 d = bbox(shapes[a]).ZMin - scenes.FLOOR
                 if d > TOUCH:
@@ -319,7 +239,6 @@ def supports(shapes, meshes, parts, only=None):
 
 
 def placement(wall_set):
-    """hook clamps: inside the height windows, spaced on their rod, U holders staggered on neighbouring rods"""
     problems, clamps = [], []
     for k, z, kind in wall_set:
         clamps.append((k, z, kind))
@@ -347,7 +266,6 @@ def placement(wall_set):
 
 
 def states(desk='room', phone='room_m'):
-    """in the scene specs: the three hero states list the same wall, each with less of it, on both cameras"""
     problems = []
     key = lambda L: {json.dumps(p, sort_keys=True) for p in L if p.get('grp') != 'room'}
     for cam in (desk, phone):
@@ -362,33 +280,32 @@ def states(desk='room', phone='room_m'):
             problems.append(f'STATES {cam}: a held object in "The system"')
     for st in ('use', 'system', 'frame'):
         if key(SPEC['scenes'][desk]['layers'][st]['own']) != key(SPEC['scenes'][phone]['layers'][st]['own']):
-            problems.append(f'STATES {st}: the phone camera\'s spec lists other parts than the desktop one')
+            problems.append(f'STATES {st}: the phone camera spec lists different parts from desktop')
     return problems
 
 
 def check(label, parts=ALL, moves=None, only=None, wall_set=None, quiet=False):
     t = time.time()
-    shapes, meshes = build(parts, moves)
-    problems, pairs, contacts = collisions(shapes, meshes, only)
-    problems += supports(shapes, meshes, parts, only)
+    shapes = build(parts, moves)
+    problems, pairs, contacts = collisions(shapes, only)
+    problems += supports(shapes, parts, only)
     if wall_set is not None:
         problems += placement(wall_set)
-    held = sorted(k for k in list(shapes) + list(meshes) if k in HELD and (not only or k in only))
+    held = sorted(k for k in shapes if k in HELD and (not only or k in only))
     hollow = sorted({k for k, v in shapes.items() for x in v if len(x.Shells) > 1}) if not only else []
     what = (f'{len(held)} held objects' if not only else 're-tested: ' + ', '.join(held)) if parts else 'placement only'
     step(f'{label}: {len(parts)} parts, {what}, {pairs} close pairs measured; {len(problems)} problems', t)
     if parts and not only:
-        print(f'      objects with a hollow (more than one shell) solid: {", ".join(hollow) or "none"}', flush=True)
+        print(f'      objects with a hollow solid: {", ".join(hollow) or "none"}', flush=True)
     if not quiet:
         for c in contacts:
-            print(f'      overlap within the {DEPTH} mm allowance: {c[0]} / {c[1]}, {c[2]} mm^3, about {c[3]} mm', flush=True)
+            print(f'      overlap within {DEPTH} mm allowance: {c[0]} / {c[1]}, {c[2]} mm^3, about {c[3]} mm', flush=True)
     for pr in problems:
         print('     ', pr, flush=True)
     return problems
 
 
 def negative(label, expect, **kw):
-    """a broken variant: it must fail with the problem it was made for (`expect` begins one of its problem lines)"""
     found = check('negative: ' + label, quiet=True, **kw)
     caught = any(pr.startswith(expect) for pr in found)
     print(f'      -> {"caught" if caught else "MISSED"} (needs a problem starting "{expect}")', flush=True)
@@ -398,93 +315,50 @@ def negative(label, expect, **kw):
 ok = True
 t = time.time()
 bad, n, hollow_gaps = gap_selftest()
-step(f'distance self-test: {n} cases against the whole-solid distance or, for hollow solids, the overlap volume; '
-     f'{len(bad)} wrong {bad or ""}', t)
-print(f'      overlapping hollow boxes (3 shell orders): ' + ', '.join(f'{f:g} mm' for f, w in hollow_gaps) +
+step(f'distance self-test: {n} cases; {len(bad)} wrong {bad or ""}', t)
+print('      overlapping hollow boxes (3 shell orders): ' + ', '.join(f'{f:g} mm' for f, w in hollow_gaps) +
       ' (must be 0); OpenCascade\'s whole-solid distance for them: ' + ', '.join(f'{w:g} mm' for f, w in hollow_gaps), flush=True)
 ok &= not bad
-VARIANTS = os.environ.get('DOWELS_VARIANTS')
-if SC == 'room' and not VARIANTS:                 # the page's hero: its layout for the whole run (held: a context
-    HERO = scenes.hero()                          # dropped at once would put the defaults back as it is collected)
-    HERO.__enter__()
-if VARIANTS:                     # the hero variants: every variant's wall in use, its states, two room negatives
-    todo = json.loads(open(VARIANTS).read())
-    for name, v in todo.items():
-        desk, phone = v['scenes']
-        with scenes.variant(**v.get('layout', {})):
-            t = time.time()
-            parts = SPEC['scenes'][desk]['layers']['use']['own']
-            ok &= not check(f'{name} / use', parts=parts, wall_set=scenes.WALL_SET)
-            st = states(desk, phone)
-            step(f'{name} states: use / system / frame, desktop / phone specs; {len(st)} problems', time.time())
-            for pr in st:
-                print('     ', pr, flush=True)
-            ok &= not st
-            if scenes.PUMP_MODE == 'hang':                # the hanging pump: it must hang from the ring, clear of the floor
-                shapes_, _ = build(parts)
-                g = bbox(shapes_['pump']).ZMin - scenes.FLOOR
-                ok &= negative(f'{name}: the pump standing on the floor (lowered {g:.0f} mm)', 'TOUCHES pump',
-                               parts=parts, moves={'pump': (0, 0, -g)}, only={'pump'})
-                ok &= negative(f'{name}: the pump lifted 2 mm off the ring', 'FLOATS pump',
-                               parts=parts, moves={'pump': (0, 0, 2)}, only={'pump'})
-            if v.get('negatives'):
-                if scenes.PUMP_MODE == 'hang':              # a hanging pump: lowered its clearance, then 3 mm into the floor
-                    shapes_, _ = build(parts)
-                    drop = bbox(shapes_['pump']).ZMin - scenes.FLOOR + 3.0
-                    ok &= negative(f'{name}: the pump lowered {drop:.0f} mm, 3 mm into the floor', 'COLLISION pump / room:floor',
-                                   parts=parts, moves={'pump': (0, 0, -drop)}, only={'pump'})
-                else:
-                    ok &= negative(f'{name}: the pump sunk 3 mm into the floor', 'COLLISION pump / room:floor',
-                                   parts=parts, moves={'pump': (0, 0, -3)}, only={'pump'})
-                if any(p.get('id') == 'sidewall' for p in parts):
-                    ok &= negative(f'{name}: the shelf board pushed 200 mm into the corner wall', 'COLLISION board / room:sidewall',
-                                   parts=parts, moves={'board': (-200, 0, 0)}, only={'board'})
-            step(f'{name}: total', t)
-else:
-    ok &= not check(f'{SC} / {LAYER}', wall_set=scenes.WALL_SET if SC == 'room' else None)
-if SC == 'room' and not VARIANTS:
+
+ok &= not check(f'{SC} / {LAYER}', wall_set=scenes.WALL_SET if SC == 'room' else None)
+if SC == 'room':
     t = time.time()
     st = states()
     step(f'states: use / system / frame, desktop / phone specs; {len(st)} problems', t)
     for pr in st:
         print('     ', pr, flush=True)
     ok &= not st
-    # negatives: each must fail, with its own problem
     base = [p for p in ALL if p.get('grp') != 'cap']
-    rev5 = base + scenes.garment_parts('bcap_rev5', grp='cap')
-    shapes, _ = build(ALL)
+    colliding_cap = base + scenes.bcap_part(colliding=True, grp='cap')
+    shapes = build(ALL)
     rod4_gap = gap(compound(shapes['cap']), compound(shapes['rod4']))
     k, zr, _ = [w for w in scenes.WALL_SET if w[2] == 'u-holder'][0]
     bad_racket = [w if w[2] != 'u-holder' else (k, 100, 'u-holder') for w in scenes.WALL_SET]
     bad_spacing = scenes.WALL_SET + [(5, scenes.WALL_SET[1][1] - 60, 'hook')]
+    g = bbox(shapes['pump']).ZMin - scenes.FLOOR
     negatives = [
-        ("Andrey's case: the cap as it was (revision 5)", 'COLLISION cap / rod4', dict(parts=rev5, only={'cap'})),
+        ('colliding cap regression pose', 'COLLISION cap / rod4', dict(parts=colliding_cap, only={'cap'})),
         ('cap pushed 5 mm into rod 4', 'COLLISION cap / rod4', dict(moves={'cap': (0, -(rod4_gap + 5.0), 0)}, only={'cap'})),
         ('cap sunk 3 mm into the Horn', 'COLLISION cap / acc1', dict(moves={'cap': (0, 0, -3)}, only={'cap'})),
         ('cap lifted 2 mm off the Horn', 'FLOATS cap', dict(moves={'cap': (0, 0, 2)}, only={'cap'})),
         ('tennis racket sunk 3 mm into its rims', 'COLLISION racket_t / acc7', dict(moves={'racket_t': (0, 0, -3)}, only={'racket_t'})),
         ('squash racket lifted 2 mm off its rims', 'FLOATS racket_s', dict(moves={'racket_s': (0, 0, 2)}, only={'racket_s'})),
         ('a book pushed 10 mm into its neighbour', 'COLLISION book1 / book0', dict(moves={'book1': (-10, 0, 0)}, only={'book1'})),
-        # the near-face distance (gap): a support gap inside its first 1 mm face margin, and one past it
-        ('squash racket lifted 0.8 mm off its rims (a 0.39 mm gap, inside the 1 mm face margin)', 'FLOATS racket_s',
+        ('squash racket lifted 0.8 mm off its rims (inside 1 mm face margin)', 'FLOATS racket_s',
          dict(moves={'racket_s': (0, 0, 0.8)}, only={'racket_s'})),
-        ('tote lifted 1.2 mm off its hook (past the 1 mm face margin)', 'FLOATS tote', dict(moves={'tote': (0, 0, 1.2)}, only={'tote'})),
-        ('the U holder back at z 100 (revision 5)', 'PLACEMENT u-holder on rod 5', dict(parts=[], wall_set=bad_racket)),
-        ('a hook 60 mm under the Horn on rod 5', 'PLACEMENT rod 5', dict(parts=[], wall_set=bad_spacing)),
+        ('tote lifted 1.2 mm off its hook (past 1 mm face margin)', 'FLOATS tote', dict(moves={'tote': (0, 0, 1.2)}, only={'tote'})),
+        ('U holder outside band window at z 100', 'PLACEMENT u-holder on rod 5', dict(parts=[], wall_set=bad_racket)),
+        ('hook 60 mm under the Horn on rod 5', 'PLACEMENT rod 5', dict(parts=[], wall_set=bad_spacing)),
+        (f'pump standing on the floor (lowered {g:.0f} mm)', 'TOUCHES pump', dict(moves={'pump': (0, 0, -g)}, only={'pump'})),
+        ('pump lifted 2 mm off the ring', 'FLOATS pump', dict(moves={'pump': (0, 0, 2)}, only={'pump'})),
+        (f'pump lowered {g + 3.0:.0f} mm (3 mm into the floor)', 'COLLISION pump / room:floor',
+         dict(moves={'pump': (0, 0, -(g + 3.0))}, only={'pump'})),
     ]
-    if scenes.PUMP_MODE == 'hang':                # the hanging pump: it must hang from the ring, clear of the floor
-        g = bbox(shapes['pump']).ZMin - scenes.FLOOR
-        negatives += [
-            (f'the pump standing on the floor (lowered {g:.0f} mm)', 'TOUCHES pump', dict(moves={'pump': (0, 0, -g)}, only={'pump'})),
-            ('the pump lifted 2 mm off the ring', 'FLOATS pump', dict(moves={'pump': (0, 0, 2)}, only={'pump'})),
-            (f'the pump lowered {g + 3.0:.0f} mm, 3 mm into the floor', 'COLLISION pump / room:floor',
-             dict(moves={'pump': (0, 0, -(g + 3.0))}, only={'pump'})),
-        ]
     for label, expect, kw in negatives:
         ok &= negative(label, expect, **kw)
-if FULL:                         # opt-in: every distance measured above, again on the whole solids
+if FULL:
     worst = max((abs(f - w) for f, w in FULL_DIFF), default=0.0)
-    print(f'  --full: {len(FULL_DIFF)} distances re-measured on the whole solids; largest difference {worst:.2e} mm', flush=True)
+    print(f'  --full: {len(FULL_DIFF)} distances re-measured on whole solids; largest diff {worst:.2e} mm', flush=True)
     ok &= worst <= 0.01
 print(f'collide: {"OK" if ok else "FAIL"} ({time.time() - T0:.1f} s)', flush=True)
 os._exit(0 if ok else 1)

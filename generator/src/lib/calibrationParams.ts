@@ -1,9 +1,7 @@
-// The calibration coupons' definitions: the one source of the fits the generator accepts (src/lib/fits.ts FIT_RANGES).
-// Each coupon prints six variants around a seed (FIT_OFFSETS / GRIP_OFFSETS, loose to tight, 0.20 a step over 1.00, the
-// calculated optimum second: AGENTS.md "Coupons must span a wide range"). Three seeds exist: Andrey's values (the
-// default) and the loose and tight ends of the CAD qualification band. A printer's pick is any variant of any seed, so
-// the accepted range is the extreme variants over the three seeds. The seeds come from the qualification band and the
-// defaults, never from an accepted value, so an extreme pick can't widen the range recursively.
+// Calibration coupon definitions: single source of truth for the accepted fit ranges (src/lib/fits.ts FIT_RANGES).
+// Each coupon prints six variants around a seed (0.20 mm/side steps over 1.00 mm/side, nominal second: AGENTS.md).
+// Three seeds exist: the default picks plus the loose and tight ends of FIT_QUALIFIED. Accepted ranges are the outer
+// envelope across all three seeds, derived strictly from defaults + FIT_QUALIFIED so ranges never widen recursively.
 import type { Fits } from './fits.ts';
 
 export interface Band { min: number; max: number }
@@ -18,7 +16,7 @@ export const GRIP_OFFSETS = [-0.2, 0, 0.2, 0.4, 0.6, 0.8] as const;      // cove
 export interface Seed { dovetail: number; coverPlugCrush: number; itemDiameter: number; preload: number; opening: number }
 const r9 = (v: number) => Math.round(v * 1e9) / 1e9;
 
-/** The three coupon seeds: the defaults (Andrey's picks), the qualification band's loose and its tight end. */
+/** The three coupon seeds: default picks, qualification band loose end, and tight end. */
 export function calibrationSeeds(f: Fits, q: Qualified): { default: Seed; loose: Seed; tight: Seed } {
   return {
     default: { dovetail: f.dovetail, coverPlugCrush: f.coverPlugCrush, itemDiameter: f.ringItemDiameter,

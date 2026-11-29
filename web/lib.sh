@@ -28,7 +28,7 @@ need_venv() {
     exit 1
   fi
 }
-# check.sh's steps, as the generator's (../generator/lib.sh): run one, print its time and the 1-minute load average
+# check.sh's steps, as the generator's (../generator/scripts/lib.sh): run one, print its time and the 1-minute load average
 # before and after, stop at the first failure. AGENTS.md: each step <= 30 s, the script <= 2 min in its default mode:
 # an overrun FAILS the run (--full, from the script's --full argument only, only reports it). A watchdog stops a step
 # that hangs.
