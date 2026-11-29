@@ -79,28 +79,46 @@ export function buildPathProblems(src) {
 /** The preload a traced build runs first (node --import <it> --import ./deps.mjs ...). It wraps every function and
  *  class that node:fs, node:fs/promises, node:child_process and worker_threads export, and every method of the
  *  FileHandles node:fs/promises opens, before any of the build's modules load (syncBuiltinESMExports: their named
- *  imports see the wrappers too). A call is let through unrecorded only when it is on READS: it reads (a stat, a read,
- *  a listing, an existence or access test, a real path, an open for reading, a close, a read stream); every other call
- *  is recorded, with its arguments, the real paths of its first two (resolved, the existing part's real path taken),
- *  the caller (the first frame outside node and this file) and what it returned, and is judged by traceProblems: a
- *  kind it does not know fails. So a function Node adds later is caught by default. Calls made inside a call already
- *  wrapped (the opens writeFileSync makes itself) are not seen again. The calls still run: the trace records what the
- *  build does, it does not stop it. */
+ *  imports see the wrappers too). A call is let through unrecorded only when it is on READS (a stat, a read, a
+ *  listing, an existence or access test, a real path, an open, a close, a read stream) and its arguments only read
+ *  (READ_ARGS): the names that take a flag or options that can make them create, truncate or write (readFile in its
+ *  three forms, open and openSync and the promise open, createReadStream, a read stream constructed) pass only with
+ *  the flag absent or exactly a read flag, and a stream only without a file system of its own. Every other call is
+ *  recorded, with its arguments, the real paths of its first two (resolved, the existing part's real path taken), the
+ *  caller (the first frame outside node and this file) and what it returned, and is judged by traceProblems: a kind
+ *  it does not know fails. So a function Node adds later is caught by default. What a recorded call does itself (the
+ *  opens writeFileSync makes) is its own and not recorded again; a call made while an allowed read runs (inside Node's
+ *  own code, or a getter of its options) is judged by itself, recorded unless it reads too, and marked as made within
+ *  that read. A read's work that Node does without an export (the callback and promise readFile open through
+ *  internal bindings) is judged by the read's arguments alone. The calls still run: the trace records what the build
+ *  does, it does not stop it. */
 export const TRACE_MODULE = String.raw`import fs from 'node:fs'; import fsp from 'node:fs/promises'; import cp from 'node:child_process';
 import wt from 'node:worker_threads'; import path from 'node:path'; import { syncBuiltinESMExports } from 'node:module';
 const log = globalThis.__buildTrace = [], lstat = fs.lstatSync.bind(fs), realpath = fs.realpathSync.bind(fs);
-let depth = 0, reads = 0;
+let inside = 0, within = null, reads = 0;   // inside: a recorded call running; within: the outermost allowed read running
 globalThis.__buildTraceReads = () => reads;
-// what only reads, by name (an open, only for reading); the classes whose construction reads or writes nothing
+// what only reads, by name (with READ_ARGS: an open only for reading); the classes whose construction reads or writes nothing
 const READS = new Set(['access', 'accessSync', 'exists', 'existsSync', 'stat', 'statSync', 'lstat', 'lstatSync', 'fstat', 'fstatSync',
   'readFile', 'readFileSync', 'readdir', 'readdirSync', 'readlink', 'readlinkSync', 'realpath', 'realpathSync', 'read', 'readSync',
   'open', 'openSync', 'close', 'closeSync', 'createReadStream', 'opendir', 'opendirSync']);
-const HANDLE_READS = new Set(['read', 'readFile', 'stat', 'close', 'createReadStream', 'constructor']);
+const HANDLE_READS = new Set(['read', 'readFile', 'stat', 'close', 'createReadStream']);
 const READ_CLASSES = new Set(['Dirent', 'Stats', 'Dir', 'ReadStream', 'FileReadStream']);
 const show = (a) => (typeof a === 'string' ? a : Buffer.isBuffer(a) || ArrayBuffer.isView(a) ? '<' + a.byteLength + ' bytes>' : a instanceof URL ? a.href
   : a && typeof a === 'object' ? JSON.stringify(a, (k, v) => (typeof v === 'function' ? '<fn>' : v)) : typeof a === 'function' ? '<fn>' : String(a));
 const caller = () => (new Error().stack.split('\n').slice(2).find((l) => !l.includes('build-trace.mjs') && !/\(node:|at node:/.test(l)) || '').trim().replace(/^at /, '');
-const writes = (flags) => (typeof flags === 'number' ? (flags & (fs.constants.O_WRONLY | fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_TRUNC | fs.constants.O_APPEND)) !== 0 : /[wa+]/.test(String(flags ?? 'r')));
+// a flag that only reads (Node's file system flags): absent, 'r', 'rs' (or 'sr', the same: synchronous), O_RDONLY (with
+// O_SYNC: 'rs'). Anything else ('r+', 'a', 'w+', O_CREAT, O_TRUNC, a flag Node may add) can create, truncate or write.
+const READ_FLAGS = new Set([undefined, null, 'r', 'rs', 'sr', fs.constants.O_RDONLY, fs.constants.O_RDONLY | (fs.constants.O_SYNC ?? 0)]);
+// a read's options: absent, a callback in their place, an encoding, or an object whose flag (its key) is a read flag
+const readOptions = (o, key) => o === undefined || o === null || typeof o === 'function' || typeof o === 'string' || (typeof o === 'object' && READ_FLAGS.has(o[key]));
+// a read stream's: the same, under 'flags', and no file system of its own (options.fs: the stream opens through it)
+const streamReads = (o) => readOptions(o, 'flags') && !(o && typeof o === 'object' && o.fs != null);
+// the reads whose arguments can make them write, by name (node:fs and node:fs/promises alike); the rest of READS
+// take none (access's mode only tests, a stat's, a listing's, a real path's and a link's options only shape the answer)
+const READ_ARGS = { readFile: (a) => readOptions(a[1], 'flag'), readFileSync: (a) => readOptions(a[1], 'flag'),
+  open: (a) => typeof a[1] === 'function' || READ_FLAGS.has(a[1]), openSync: (a) => READ_FLAGS.has(a[1]),
+  createReadStream: (a) => streamReads(a[1]), ReadStream: (a) => streamReads(a[1]), FileReadStream: (a) => streamReads(a[1]) };
+const onlyReads = (name, a) => READ_ARGS[name]?.(a) ?? true;
 // a path as the file system will see it: resolved, the real path of its existing part, the rest appended
 const real = (p) => {
   if (!(typeof p === 'string' && p.length < 4096) && !(p instanceof URL)) return null;
@@ -114,17 +132,22 @@ const real = (p) => {
   }
 };
 const record = (from, call, a) => {
-  const e = { from, call, args: a.map(show), paths: [real(a[0]), real(a[1])], at: caller() };
+  const e = { from, call, args: a.map(show), paths: [real(a[0]), real(a[1])], at: caller(), ...(within ? { within } : {}) };
   if (/^rename/.test(call)) { try { lstat(String(a[1])); e.targetThere = true; } catch { e.targetThere = false; } }
   log.push(e);
   return e;
 };
-const isRead = (name, a) => READS.has(name) && !(/^open(Sync)?$/.test(name) && writes(a[1]));
-// a FileHandle: its methods that only read pass; every other one is recorded
+const isRead = (name, a) => READS.has(name) && onlyReads(name, a);
+// run f: as an allowed read (what it calls is judged by itself), or recorded (what it calls is its own)
+const asRead = (label, f) => { const outer = within; if (outer === null) reads++; within ??= label; try { return f(); } finally { within = outer; } };
+const asRecorded = (f) => { inside++; try { return f(); } finally { inside--; } };
+// a FileHandle: its methods that only read pass (they take no flag: the handle's was the open's); every other one is recorded
 const handle = (h) => (h && typeof h === 'object' ? new Proxy(h, { get(t, k) {
   const v = Reflect.get(t, k, t);
-  if (typeof v !== 'function' || HANDLE_READS.has(k) || typeof k === 'symbol') return typeof v === 'function' ? v.bind(t) : v;
-  return (...a) => { if (depth === 0) record('FileHandle', String(k), a); depth++; try { return v.apply(t, a); } finally { depth--; } };
+  if (typeof v !== 'function' || k === 'constructor') return v;
+  if (typeof k === 'symbol') return v.bind(t);
+  if (HANDLE_READS.has(k)) return (...a) => (inside > 0 ? v.apply(t, a) : asRead('FileHandle ' + k, () => v.apply(t, a)));
+  return (...a) => { if (inside > 0) return v.apply(t, a); record('FileHandle', String(k), a); return asRecorded(() => v.apply(t, a)); };
 } }) : h);
 const unwrapped = globalThis.__buildTraceUnwrapped = [];
 // one export wrapped: a plain value replaced, a getter (an export loaded on first use) made to hand out the wrapper
@@ -140,21 +163,30 @@ const wrap = (obj, from, name, readable) => {
 const proxy = (f, from, name, readable) => {
   return new Proxy(f, {
     apply(t, self, a) {
-      const quiet = depth > 0 || (readable && isRead(name, a));
-      let e = null;
-      if (!quiet) e = record(from, name, a); else if (depth === 0) reads++;
-      depth++;
-      try {
-        const r = Reflect.apply(t, self, a);
-        if (e && typeof r === 'string') e.result = real(r);
-        return from === 'node:fs/promises' && name === 'open' ? r.then(handle) : r;
-      } finally { depth--; }
+      const handed = (r) => (from === 'node:fs/promises' && name === 'open' ? r.then(handle) : r);
+      if (inside > 0) return handed(Reflect.apply(t, self, a));
+      if (readable && isRead(name, a)) return asRead(from + ' ' + name, () => handed(Reflect.apply(t, self, a)));
+      const e = record(from, name, a);
+      return asRecorded(() => { const r = Reflect.apply(t, self, a); if (typeof r === 'string') e.result = real(r); return handed(r); });
     },
     construct(t, a, nt) {
-      if (depth === 0 && !(readable && READ_CLASSES.has(name))) record(from, 'new ' + name, a);
-      return Reflect.construct(t, a, nt);
+      if (inside > 0) return Reflect.construct(t, a, nt);
+      if (readable && READ_CLASSES.has(name) && onlyReads(name, a)) return asRead(from + ' new ' + name, () => Reflect.construct(t, a, nt));
+      record(from, 'new ' + name, a);
+      return asRecorded(() => Reflect.construct(t, a, nt));
     },
   });
+};
+// every process an asynchronous start makes goes through ChildProcess's spawn: spawn, exec, execFile, fork, and the
+// promise forms util.promisify takes from exec and execFile (their [util.promisify.custom], which call the functions
+// unwrapped: a proxy must hand that property out as it is, read-only and fixed). Recorded there, unless a recorded call
+// made it. (The other functions that hang on wrapped ones, exists's promise form and realpath's .native, only read.)
+const CP = cp.ChildProcess.prototype, cpSpawn = CP.spawn;
+CP.spawn = function spawn(...a) {
+  if (inside > 0) return cpSpawn.apply(this, a);
+  const o = a[0] ?? {};
+  record('node:child_process', 'ChildProcess spawn', [o.file, o.args, { shell: o.shell, cwd: o.cwd }]);   // (its environment left out)
+  return asRecorded(() => cpSpawn.apply(this, a));
 };
 for (const n of Object.keys(fs)) wrap(fs, 'node:fs', n, true);
 for (const n of Object.keys(fsp)) wrap(fsp, 'node:fs/promises', n, true);
@@ -169,6 +201,12 @@ const TRACE_RUN = (out, cache) => `const { buildSite } = await import('./demo/se
 const t = globalThis.__buildTrace;
 t.push({ phase: 'build' }); await buildSite(${JSON.stringify(out)}, { cache: ${JSON.stringify(cache)} });
 t.push({ phase: 'again' }); await buildSite(${JSON.stringify(out)}, { cache: ${JSON.stringify(cache)} });
+t.push({ phase: 'end', reads: globalThis.__buildTraceReads(), unwrapped: globalThis.__buildTraceUnwrapped });
+process.stdout.write('\\nTRACE ' + JSON.stringify(t) + '\\n');`;
+/** A negative's child when its change runs as the build's modules load (a module's top level): the build's modules
+ *  loaded (serve.mjs imported, so all it imports), no build (it would add nothing: the call has run). The trace, last. */
+const LOAD_RUN = () => `await import('./demo/serve.mjs');
+const t = globalThis.__buildTrace;
 t.push({ phase: 'end', reads: globalThis.__buildTraceReads(), unwrapped: globalThis.__buildTraceUnwrapped });
 process.stdout.write('\\nTRACE ' + JSON.stringify(t) + '\\n');`;
 /** The one process the build may start: esbuild's own binary, at its real path in the dependency folder (this
@@ -198,7 +236,7 @@ export function traceProblems(trace, { out, cache, service = esbuildService() })
   for (const e of trace) {
     if (e.phase) { for (const u of e.unwrapped ?? []) problems.push(`${u}: an export the trace could not wrap`); phase = e.phase; continue; }
     const [, a1, a2] = e.args ?? [], [p0, p1] = e.paths ?? [];
-    const bad = (why) => problems.push(`${phase}: ${e.from} ${e.call}(${(e.args ?? []).slice(0, 2).join(', ').slice(0, 120)}) ${why} (from ${e.at || 'node itself'})`);
+    const bad = (why) => problems.push(`${phase}: ${e.from} ${e.call}(${(e.args ?? []).slice(0, 2).join(', ').slice(0, 120)}) ${why} (from ${e.at || 'node itself'}${e.within ? `, within ${e.within}` : ''})`);
     if (e.from === 'node:fs' && e.call === 'mkdirSync') {
       const recursive = /"recursive":true/.test(a1 ?? '');
       if (recursive && (ways(CACHE).includes(p0) || p0 === dirname(OUT))) {   // the cache folder, or the output's parent: not this run's to write in
@@ -599,10 +637,10 @@ if (mode === 'static') {
     const w = mkdtempSync(join(realpathSync(tmpdir()), 'dowels-build-trace-'));   // the check's own folder
     writeFileSync(join(w, 'build-trace.mjs'), TRACE_MODULE);
     /** One traced build in `gen` (a generator folder): { trace, code, out, cache, err }. */
-    const traced = (gen, name, env = {}) => new Promise((done) => {
+    const traced = (gen, name, env = {}, run = TRACE_RUN) => new Promise((done) => {
       const out = join(w, name, 'site'), cache = join(w, name, 'cache');
       mkdirSync(join(w, name));
-      const child = spawn(process.execPath, ['--import', join(w, 'build-trace.mjs'), '--import', './deps.mjs', '--input-type=module', '-e', TRACE_RUN(out, cache)],
+      const child = spawn(process.execPath, ['--import', join(w, 'build-trace.mjs'), '--import', './deps.mjs', '--input-type=module', '-e', run(out, cache)],
         { cwd: gen, env: { ...process.env, DOWEL_SITE: SITE, ...env } });
       let so = '', se = '';
       child.stdout.on('data', (b) => { so += b; }); child.stderr.on('data', (b) => { se += b; });
@@ -611,7 +649,8 @@ if (mode === 'static') {
         done({ code, out, cache, err: se.trim().split('\n').slice(-2).join(' '), trace: line ? JSON.parse(line.slice(6)) : null });
       });
     });
-    // negatives: a copy of the generator's code (demo/, src/, deps.mjs) with one module changed, its build traced
+    // negatives: a copy of the generator's code (demo/, src/, deps.mjs) with one module changed, traced (its build, or
+    // its modules loaded: below)
     const copyGen = (name, file, extra, edit = (src) => src + extra) => {
       const gen = join(w, name, 'project', 'generator');
       for (const d of ['demo', 'src']) cpSync(join(GEN, d), join(gen, d), { recursive: true, filter: (f) => !/\/reports(\/|$)/.test(f) });
@@ -633,10 +672,53 @@ if (mode === 'static') {
       ['the callback form of lutimes', 'demo/notices.mjs', "\nimport _f from 'node:fs';\nawait new Promise((ok, no) => _f.lutimes(process.env.DOWEL_TRACE_VICTIM, 1234567890, 1234567890, (e) => (e ? no(e) : ok())));\n", /node:fs lutimes\(.*is not a kind/],
       ['a disposable temporary folder removed', 'demo/notices.mjs', "\nimport _f from 'node:fs';\n_f.mkdtempDisposableSync(process.env.DOWEL_TRACE_VICTIM + '-temp-').remove();\n", /mkdtempDisposableSync\(.*is not a kind/],
       ['a class Node added (Utf8Stream)', 'demo/notices.mjs', "\nimport _f from 'node:fs';\nif (_f.Utf8Stream) { const _u = new _f.Utf8Stream({ dest: process.env.DOWEL_TRACE_VICTIM, sync: true }); _u.write('x'); _u.end(); } else _f.symlinkSync('x', process.env.DOWEL_TRACE_VICTIM + '-link');\n", /new Utf8Stream\(.*is not a kind|symlinkSync\(/],
+      ['readFileSync with flag w+ (it empties the file)', 'demo/notices.mjs', "\nimport _f from 'node:fs';\n_f.readFileSync(process.env.DOWEL_TRACE_VICTIM, { flag: 'w+' });\n", /node:fs readFileSync\(.*outside\.txt.*is not a kind/],
+      ['the callback readFile with flag w+', 'demo/notices.mjs', "\nimport _f from 'node:fs';\nawait new Promise((ok, no) => _f.readFile(process.env.DOWEL_TRACE_VICTIM, { flag: 'w+' }, (e) => (e ? no(e) : ok())));\n", /node:fs readFile\(.*outside\.txt.*is not a kind/],
+      ['the promise readFile with flag w+', 'demo/notices.mjs', "\nimport _f from 'node:fs';\nawait _f.promises.readFile(process.env.DOWEL_TRACE_VICTIM, { flag: 'w+' });\n", /node:fs\/promises readFile\(.*outside\.txt.*is not a kind/],
+      ['a read stream with a writing flag (w+)', 'demo/notices.mjs', "\nimport _f from 'node:fs';\nawait new Promise((ok) => _f.createReadStream(process.env.DOWEL_TRACE_VICTIM, { flags: 'w+' }).on('error', ok).on('close', ok).resume());\n", /node:fs createReadStream\(.*outside\.txt.*is not a kind/],
+      ['an a+ open', 'demo/notices.mjs', "\nimport _f from 'node:fs';\n_f.closeSync(_f.openSync(process.env.DOWEL_TRACE_VICTIM, 'a+'));\n", /node:fs openSync\(.*outside\.txt, a\+\) is not a kind/],
+      ['a write made inside an allowed read (a getter of its options)', 'demo/notices.mjs', "\nimport _f from 'node:fs';\n_f.readFileSync(new URL(import.meta.url), { get encoding() { _f.writeFileSync(process.env.DOWEL_TRACE_VICTIM, 'replaced inside a read'); return 'utf8'; } });\n", /node:fs writeFileSync\(.*outside\.txt.*without an exclusive create.*within node:fs readFileSync/],
       ['a write beside this run\'s folder (dir/../name)', 'demo/serve.mjs', '', /writeFileSync\(.*outside\.extra.*writes outside the folders this run made/, (src) => src.replace('function writeInto(dir, files, record) {\n', 'function writeInto(dir, files, record) {\n  writeFileSync(`${dir}/../${basename(dir)}.outside.extra`, \'beside the folder\', { flag: \'wx\' });\n')],
     ];
-    const [clean, ...negs] = await Promise.all([traced(GEN, 'clean'),
-      ...NEG.map(([, file, extra, , edit], i) => traced(copyGen(`neg${i}`, file, extra, edit), `neg${i}/run`, { DOWEL_TRACE_VICTIM: victim(`neg${i}`) }))]);
+    // the allow-list's arguments, name by name, in one traced child of their own (no build: the rule is the trace's):
+    // each variant that can create, truncate or write must be recorded and judged, each read-only one must pass
+    // unrecorded and leave its file as it was. [label, what a writing variant's problem says (null: a read-only one), code
+    // run on V, a file of its own]
+    const ARG_CASES = [
+      ['readFileSync, flag w+', /node:fs readFileSync\(/, "fs.readFileSync(V, { flag: 'w+' })"],
+      ['readFileSync, flag a+ and an encoding (utf8: Node reads it in one native call)', /node:fs readFileSync\(/, "fs.readFileSync(V, { encoding: 'utf8', flag: 'a+' })"],
+      ['readFileSync, the number O_RDONLY | O_CREAT', /node:fs readFileSync\(/, "fs.readFileSync(V + '.new', { flag: fs.constants.O_RDONLY | fs.constants.O_CREAT })"],
+      ['readFile (callback), flag w+', /node:fs readFile\(/, "await new Promise((ok) => fs.readFile(V, { flag: 'w+' }, ok))"],
+      ['readFile (node:fs/promises), flag r+', /node:fs\/promises readFile\(/, "await fsp.readFile(V, { flag: 'r+' })"],
+      ['readFile (fs.promises), flag w', /node:fs\/promises readFile\(/, "await fs.promises.readFile(V, { flag: 'w' })"],
+      ['openSync, a+', /node:fs openSync\(/, "fs.closeSync(fs.openSync(V, 'a+'))"],
+      ['openSync, rs+', /node:fs openSync\(/, "fs.closeSync(fs.openSync(V, 'rs+'))"],
+      ['openSync, the number O_RDONLY | O_TRUNC', /node:fs openSync\(/, "fs.closeSync(fs.openSync(V, fs.constants.O_RDONLY | fs.constants.O_TRUNC))"],
+      ['open (callback), a+', /node:fs open\(/, "await new Promise((ok) => fs.open(V, 'a+', (e, fd) => (e ? ok() : fs.close(fd, ok))))"],
+      ['open (node:fs/promises), a+', /node:fs\/promises open\(/, "await (await fsp.open(V, 'a+')).close()"],
+      ['createReadStream, flags w+', /node:fs createReadStream\(/, "await drain(fs.createReadStream(V, { flags: 'w+' }))"],
+      ['createReadStream, flags a', /node:fs createReadStream\(/, "await drain(fs.createReadStream(V, { flags: 'a' }))"],
+      ['a read stream constructed, flags w+', /node:fs new ReadStream\(/, "await drain(new fs.ReadStream(V, { flags: 'w+' }))"],
+      ['createReadStream with a file system of its own', /node:fs createReadStream\(/, "await drain(fs.createReadStream(V, { fs: { open: fs.open, read: fs.read, close: fs.close } }))"],
+      ['a write inside an allowed read (a getter of its options)', /node:fs writeFileSync\(.*within node:fs readFileSync/, "fs.readFileSync(V, { get encoding() { fs.writeFileSync(V + '.b', 'x'); return 'utf8'; } })"],
+      ['execFile in the promise form util.promisify takes from it (a property of the function)', /node:child_process ChildProcess spawn\(/, "await promisify(cp.execFile)(process.execPath, ['-e', '0', V])"],
+      ['readFileSync: no options, an encoding, flag r, flag rs', null, "fs.readFileSync(V); fs.readFileSync(V, 'utf8'); fs.readFileSync(V, { flag: 'r' }); fs.readFileSync(V, { encoding: 'utf8', flag: 'rs' })"],
+      ['readFile, callback and promise: no options, an encoding, flag r', null, "await new Promise((ok) => fs.readFile(V, ok)); await new Promise((ok) => fs.readFile(V, 'utf8', ok)); await fsp.readFile(V, { flag: 'r' }); await fs.promises.readFile(V)"],
+      ['open, openSync, the promise open: no flag, r, O_RDONLY; the FileHandle read, stat, close', null, "fs.closeSync(fs.openSync(V)); fs.closeSync(fs.openSync(V, 'r')); fs.closeSync(fs.openSync(V, fs.constants.O_RDONLY)); await new Promise((ok) => fs.open(V, (e, fd) => fs.close(fd, ok))); await new Promise((ok) => fs.open(V, 'r', (e, fd) => fs.close(fd, ok))); const h = await fsp.open(V); await h.readFile(); await h.stat(); await h.close()"],
+      ['read streams: no options, an encoding, flags r, one constructed', null, "await drain(fs.createReadStream(V)); await drain(fs.createReadStream(V, 'utf8')); await drain(fs.createReadStream(V, { flags: 'r' })); await drain(new fs.ReadStream(V))"],
+      ['the other reads: stat, lstat, access W_OK, exists, real path, a listing, a directory', null, "fs.statSync(V); fs.lstatSync(V); fs.accessSync(V, fs.constants.W_OK); fs.existsSync(V); fs.realpathSync(V); fs.readdirSync(V.replace(/[^/]*$/, '')); fs.opendirSync(V.replace(/[^/]*$/, '')).closeSync(); await new Promise((ok) => fs.exists(V, ok)); fs.realpathSync.native(V); await promisify(fs.exists)(V)"],
+    ];
+    const argDir = join(w, 'arg-files'), argFile = (i) => join(argDir, `arg-${i}.txt`);
+    mkdirSync(argDir);
+    ARG_CASES.forEach((c, i) => writeFileSync(argFile(i), 'not the build\'s'));
+    const ARGS_RUN = () => `import fs from 'node:fs'; import fsp from 'node:fs/promises'; import cp from 'node:child_process'; import { promisify } from 'node:util';
+const drain = (s) => new Promise((ok) => s.on('error', ok).on('close', ok).resume());
+${ARG_CASES.map(([, , code], i) => `try { await (async (V) => { ${code}; })(${JSON.stringify(argFile(i))}); } catch { /* the call ran: what it did is in the trace */ }`).join('\n')}
+process.stdout.write('\\nTRACE ' + JSON.stringify(globalThis.__buildTrace) + '\\n');`;
+    // a negative changed at a module's top level loads the build's modules (LOAD_RUN); one changed inside the build's
+    // own code (an edit of serve.mjs's write loop) runs the build (TRACE_RUN)
+    const [clean, args, ...negs] = await Promise.all([traced(GEN, 'clean'), traced(GEN, 'args', {}, ARGS_RUN),
+      ...NEG.map(([, file, extra, , edit], i) => traced(copyGen(`neg${i}`, file, extra, edit), `neg${i}/run`, { DOWEL_TRACE_VICTIM: victim(`neg${i}`) }, edit ? TRACE_RUN : LOAD_RUN))]);
     if (!clean.trace || clean.code !== 0) { good = false; say(`the traced build FAILED (exit ${clean.code}): ${clean.err}`); }
     else {
       const { kinds, problems } = traceProblems(clean.trace, clean);
@@ -658,6 +740,24 @@ if (mode === 'static') {
       const again = [...kinds].filter(([k]) => k.startsWith('again:') && !/nothing made/.test(k));
       good &&= problems.length === 0 && writes > 150 && kinds.get('build: the rename of this run\'s temporary folder onto a free name') === 1 && again.length === 0;
       if (again.length) say(`the second build wrote: ${again.map(([k, n]) => `${n} ${k}`).join(', ')}`);
+    }
+    if (!args.trace) { good = false; say(`the arguments' traced child FAILED (exit ${args.code}): ${args.err}`); }
+    else {
+      ARG_CASES.forEach(([label, want], i) => {
+        // this case's calls: the ones naming its file (in any argument, whole); judged by themselves
+        const mine = (x) => typeof x === 'string' && x.includes(`/arg-${i}.`);
+        const entries = args.trace.filter((e) => !e.phase && [...(e.args ?? []), ...(e.paths ?? [])].some(mine));
+        const seen = traceProblems(entries, args).problems, recorded = entries.length > 0;
+        if (want) {
+          const caught = seen.some((x) => want.test(x));
+          good &&= caught;
+          say(`negative, call by call: ${label}: ${caught ? 'caught' : `MISSED (${seen.join('; ').slice(0, 150) || 'not recorded'})`}`);
+        } else {
+          const right = !recorded && readFileSync(argFile(i), 'utf8') === 'not the build\'s';
+          good &&= right;
+          say(`control, call by call: ${label}: ${right ? 'unrecorded, the file as it was' : `FAILED (${seen.join('; ').slice(0, 150) || 'recorded, or the file changed'})`}`);
+        }
+      });
     }
     NEG.forEach(([label, , , want], i) => {
       const r = negs[i], p = r.trace ? traceProblems(r.trace, r).problems : [];

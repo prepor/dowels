@@ -843,7 +843,12 @@ build never deleting or overwriting (`demo/sitecheck.mjs build`: the real build,
 cache build of its own and then again, run in a child in which every export of `node:fs`, `node:fs/promises`,
 `node:child_process` and `worker_threads`, and every method of the FileHandles it opens, is wrapped before its modules
 load; every call is recorded but the ones on a short list that only read (a stat, a read, a listing, an existence or
-access test, a real path, an open for reading, a close), so a function Node adds later is recorded by default. Each
+access test, a real path, an open, a close, a read stream), and those only with arguments that only read: the ones
+that take a flag or options that can make them create, truncate or write (`readFile` in its three forms, the three
+opens, `createReadStream`, a read stream constructed) pass with the flag absent or exactly a read flag (`r`, `rs`,
+`O_RDONLY`), and a stream without a file system of its own. So a function Node adds later is recorded by default, and
+`readFileSync(f, { flag: 'w+' })` is recorded. What a recorded call does itself (the opens of a `writeFileSync`) is its
+own; a call made while an allowed read runs (in Node's code, or in a getter of its options) is judged by itself. Each
 recorded call must make a folder of this run's, make a temporary folder in the cache, write as an exclusive create or
 copy exclusively into a folder this run made, or be the one rename of this run's temporary folder onto a free
 `built/<digest>` name, every place judged by its real path (a/../b is b); the one process allowed is esbuild's
@@ -852,8 +857,14 @@ bundles with `write: false`; its own file calls, as native code, the trace canno
 other call fails. Negatives, each a copy of the code with one module changed: an imported module overwriting a file
 outside the output, deleting one, an append, a write through `node:fs/promises`, a write stream, a spawned `rm`, a
 FileHandle's `chmod` after an open for reading, the callback form of `lutimes`, a disposable temporary folder removed,
-a `Utf8Stream`, a write to `<this run's folder>/../<name>`; and, judged on the same trace changed: esbuild through a
-shell, a binary of that name elsewhere, its service started twice. Then `serve.mjs` read by its own rule and every module it imports read for
+a `Utf8Stream`, `readFileSync`, the callback `readFile` and the promise `readFile` with flag `w+`, a read stream with
+flag `w+`, an `a+` open, a write made in a getter of an allowed read's options, a write to `<this run's
+folder>/../<name>` (that one runs the build; the others load its modules, where their change runs); the allow-list's
+arguments name by name in one traced child: 16 writing variants recorded, and `execFile` in the promise form
+`util.promisify` takes from it (a property of the function, unwrapped: recorded where every asynchronous process
+start goes, `ChildProcess`'s `spawn`), 5 sets of read-only ones unrecorded with
+their files unchanged; and, judged on the same trace changed: esbuild through a shell, a binary of that name
+elsewhere, its service started twice. Then `serve.mjs` read by its own rule and every module it imports read for
 such calls beyond the known ones the build never reaches, negatives: each kind added; then in folders of its own: someone else's non-empty folder refused byte for byte untouched, a link at
 any level refused, a file saved into the output while the build runs and one saved over a built file left alone with
 the build failed, a second build writing nothing, a changed input giving a new `built/<digest>/`, a build killed
